@@ -9,6 +9,29 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  root "home#index"
+
+  get "entrar", to: "sessions#new", as: :new_session
+  post "entrar", to: "sessions#create", as: :session
+  delete "sair", to: "sessions#destroy", as: :destroy_session
+
+  get "cadastro/:role", to: "registrations#new", as: :sign_up
+  post "cadastro", to: "registrations#create", as: :registrations
+
+  resources :professionals, path: "profissionais", only: [ :index, :show ] do
+    resources :appointment_requests, only: [ :create ]
+  end
+
+  namespace :patient, path: "paciente" do
+    resource :dashboard, only: [ :show ], controller: :dashboard
+    resources :appointment_requests, only: [ :update ]
+  end
+
+  namespace :professional, path: "profissional" do
+    resource :dashboard, only: [ :show ], controller: :dashboard
+    resource :profile, only: [ :edit, :update ], controller: :profile
+    resources :availability_rules, only: [ :create, :destroy ]
+    resources :availability_exceptions, only: [ :create, :destroy ]
+    resources :appointment_requests, only: [ :update ]
+  end
 end

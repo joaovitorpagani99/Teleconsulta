@@ -1,24 +1,27 @@
-# README
+# Telemedicina
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Aplicação Ruby on Rails para gestão de Tele psicologia.
 
-Things you may want to cover:
+## Escopo atual
+- autenticação de usuários
+- cadastro de pacientes
+- cadastro de profissionais
+- agendamento de consultas
+- cancelamento de consultas
 
-* Ruby version
+## Stack
+- Ruby
+- Rails
+- PostgreSQL
+- Tailwind CSS
+- Turbo / Stimulus
+- Devise
+- Pundit
 
-* System dependencies
+## Setup
 
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+```bash
+bundle install
+bin/rails db:create
+bin/rails db:migrate
+bin/rails server
