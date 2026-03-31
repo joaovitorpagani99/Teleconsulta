@@ -33,3 +33,13 @@ juliana:
   specialties: "Ansiedade, Burnout, TCC"
   session_price_cents: 18000
   published: true
+
+marina:
+  user: professional_user_two
+  full_name: "Dra. Marina Tavares"
+  crp: "CRP 06/654321"
+  phone: "11993456789"
+  bio: "Atendimento online para autoestima, relacionamentos e reorganizacao emocional."
+  specialties: "Autoestima, Relacionamentos, Psicoterapia online"
+  session_price_cents: 22000
+  published: false

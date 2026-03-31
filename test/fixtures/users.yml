@@ -22,11 +22,23 @@
 patient_user:
   email: "camila.rocha@example.com"
   full_name: "Camila Rocha"
-  password_digest: "$2a$12$wi2MFjwf0v8hrSK3yiYXxeQuRzcwFCACpfQPlhHTSl4rZTWWDPOo2"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 0
 
 professional_user:
   email: "juliana.prado@example.com"
   full_name: "Juliana Prado"
-  password_digest: "$2a$12$wi2MFjwf0v8hrSK3yiYXxeQuRzcwFCACpfQPlhHTSl4rZTWWDPOo2"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+patient_user_two:
+  email: "rafael.mendes@example.com"
+  full_name: "Rafael Mendes"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 0
+
+professional_user_two:
+  email: "marina.tavares@example.com"
+  full_name: "Marina Tavares"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 1
