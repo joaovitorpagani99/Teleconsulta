@@ -1,4 +1,14 @@
 Rails.application.routes.draw do
+  get "professionals/show"
+  get "professionals/new"
+  get "professionals/create"
+  get "professionals/edit"
+  get "professionals/update"
+  get "patients/show"
+  get "patients/new"
+  get "patients/create"
+  get "patients/edit"
+  get "patients/update"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

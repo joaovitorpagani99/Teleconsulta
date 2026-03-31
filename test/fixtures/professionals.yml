@@ -1,0 +1,35 @@
+# == Schema Information
+#
+# Table name: professionals
+#
+#  id                  :bigint           not null, primary key
+#  bio                 :text
+#  crp                 :string           not null
+#  full_name           :string           not null
+#  phone               :string
+#  published           :boolean          default(FALSE), not null
+#  session_price_cents :integer          default(0), not null
+#  specialties         :string           default(""), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  user_id             :bigint           not null
+#
+# Indexes
+#
+#  index_professionals_on_crp        (crp) UNIQUE
+#  index_professionals_on_published  (published)
+#  index_professionals_on_user_id    (user_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
+juliana:
+  user: professional_user
+  full_name: "Dra. Juliana Prado"
+  crp: "CRP 06/123456"
+  phone: "11991234567"
+  bio: "Psicologa clinica com foco em ansiedade, burnout e transicoes de carreira."
+  specialties: "Ansiedade, Burnout, TCC"
+  session_price_cents: 18000
+  published: true
