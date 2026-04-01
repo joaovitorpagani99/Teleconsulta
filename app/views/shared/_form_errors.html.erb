@@ -1,0 +1,12 @@
+<%# Shared form errors block for Devise-style forms %>
+<% if resource&.errors&.any? %>
+  <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+    <p class="font-medium">Revise os campos abaixo:</p>
+    <ul class="mt-2 list-disc space-y-1 pl-5">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+

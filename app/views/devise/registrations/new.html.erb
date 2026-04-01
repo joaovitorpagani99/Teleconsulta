@@ -14,6 +14,8 @@
 
   <div class="mb-6 border-t border-slate-200"></div>
 
+  <%= render "shared/form_errors", resource: resource %>
+
   <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "space-y-5" }) do |f| %>
     <%= f.hidden_field :role, value: params[:role].presence || resource.role || "patient" %>
 

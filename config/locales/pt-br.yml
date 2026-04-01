@@ -1,10 +1,28 @@
 pt-BR:
   app:
     name: "Telemedicina"
+  errors:
+    messages:
+      blank: "nao pode ficar em branco"
+      taken: "ja esta em uso"
+      invalid: "e invalido"
+      confirmation: "nao confere"
+      too_short: "e muito curto (minimo: %{count} caracteres)"
+
+  activerecord:
+    errors:
+      messages:
+        blank: "nao pode ficar em branco"
+        taken: "ja esta em uso"
+        invalid: "e invalido"
+        confirmation: "nao confere"
+        too_short: "e muito curto (minimo: %{count} caracteres)"
   devise:
+    sessions:
+      signed_in: "Login realizado com sucesso."
+      user:
+        signed_in: "Login realizado com sucesso."
     failure:
       already_authenticated: "Voce ja esta autenticado."
       user:
         already_authenticated: "Voce ja esta autenticado."
-
-

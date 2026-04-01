@@ -20,25 +20,25 @@
 #
 
 patient_user:
-  email: "camila.rocha@example.com"
+  email: "camila.paciente@example.com"
   full_name: "Camila Rocha"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 0
 
 professional_user:
-  email: "juliana.prado@example.com"
+  email: "juliana.profissional@example.com"
   full_name: "Juliana Prado"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 1
 
 patient_user_two:
-  email: "rafael.mendes@example.com"
+  email: "rafael.paciente@example.com"
   full_name: "Rafael Mendes"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 0
 
 professional_user_two:
-  email: "marina.tavares@example.com"
+  email: "marina.profissional@example.com"
   full_name: "Marina Tavares"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 1

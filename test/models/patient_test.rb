@@ -24,4 +24,12 @@ class PatientTest < ActiveSupport::TestCase
   test "is valid with the fixture data" do
     assert patients(:camila).valid?
   end
+
+  test "requires full name" do
+    patient = patients(:camila).dup
+    patient.full_name = nil
+
+    assert_not patient.valid?
+    assert_includes patient.errors[:full_name], "nao pode ficar em branco"
+  end
 end

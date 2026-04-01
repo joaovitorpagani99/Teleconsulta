@@ -14,6 +14,8 @@
 
   <div class="mb-6 border-t border-slate-200"></div>
 
+  <%= render "shared/form_errors", resource: resource %>
+
   <%= form_for(resource, as: resource_name, url: user_registration_path, html: { method: :post, class: "space-y-5" }) do |f| %>
     <% role = session[:sign_up_data]&.dig("role") || resource.role %>
 

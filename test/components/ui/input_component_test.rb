@@ -4,9 +4,7 @@ require "test_helper"
 
 class Ui::InputComponentTest < ViewComponent::TestCase
   def test_component_renders_something_useful
-    # assert_equal(
-    #   %(<span>Hello, components!</span>),
-    #   render_inline(Ui::InputComponent.new(message: "Hello, components!")).css("span").to_html
-    # )
+    rendered = render_inline(Ui::InputComponent.new(label: "Email", name: "user[email]")).to_html
+    assert_includes rendered, "user[email]"
   end
 end

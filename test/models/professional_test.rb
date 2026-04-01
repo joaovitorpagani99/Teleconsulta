@@ -30,4 +30,12 @@ class ProfessionalTest < ActiveSupport::TestCase
   test "is valid with the fixture data" do
     assert professionals(:juliana).valid?
   end
+
+  test "requires crp" do
+    professional = professionals(:juliana).dup
+    professional.crp = nil
+
+    assert_not professional.valid?
+    assert_includes professional.errors[:crp], "nao pode ficar em branco"
+  end
 end
