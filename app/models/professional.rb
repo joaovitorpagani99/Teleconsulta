@@ -28,5 +28,6 @@ class Professional < ApplicationRecord
   belongs_to :user
 
   validates :full_name, :crp, presence: true
-  validates :user_id, :crp, uniqueness: true
+  validates :user_id, uniqueness: true, allow_nil: true
+  validates :crp, uniqueness: true
 end

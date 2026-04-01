@@ -36,9 +36,6 @@ class User < ApplicationRecord
 
   validates :full_name, presence: true
 
-
-  after_initialize :build_default_profile, if: :new_record?
-
   def patient?
     patient.present?
   end
@@ -47,10 +44,4 @@ class User < ApplicationRecord
     professional.present?
   end
 
-  private
-
-  def build_default_profile
-    build_patient unless patient
-    build_professional unless professional
-  end
 end
