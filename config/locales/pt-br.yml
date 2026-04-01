@@ -1,3 +1,10 @@
 pt-BR:
   app:
     name: "Telemedicina"
+  devise:
+    failure:
+      already_authenticated: "Voce ja esta autenticado."
+      user:
+        already_authenticated: "Voce ja esta autenticado."
+
+
