@@ -20,9 +20,13 @@ pt-BR:
   devise:
     sessions:
       signed_in: "Login realizado com sucesso."
+      signed_out: "Voce saiu da sua conta."
       user:
         signed_in: "Login realizado com sucesso."
+        signed_out: "Voce saiu da sua conta."
     failure:
+      unauthenticated: "Voce precisa fazer login para continuar."
       already_authenticated: "Voce ja esta autenticado."
       user:
+        unauthenticated: "Voce precisa fazer login para continuar."
         already_authenticated: "Voce ja esta autenticado."

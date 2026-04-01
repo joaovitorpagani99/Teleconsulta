@@ -25,12 +25,18 @@
 
   <body class="bg-white text-slate-900">
     <% if notice.present? || alert.present? %>
-      <div class="fixed right-4 top-4 z-50 space-y-2">
+      <div data-controller="flash" data-flash-timeout-value="5000" class="fixed right-4 top-4 z-50 space-y-2">
         <% if notice.present? %>
-          <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg shadow-emerald-100"><%= notice %></div>
+          <div data-flash-target="toast" class="flex items-start justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg shadow-emerald-100">
+            <span><%= notice %></span>
+            <button type="button" data-action="flash#dismiss" class="-mr-1 -mt-1 rounded-md px-2 py-1 text-emerald-900/60 hover:text-emerald-900">×</button>
+          </div>
         <% end %>
         <% if alert.present? %>
-          <div class="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-lg shadow-rose-100"><%= alert %></div>
+          <div data-flash-target="toast" class="flex items-start justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-lg shadow-rose-100">
+            <span><%= alert %></span>
+            <button type="button" data-action="flash#dismiss" class="-mr-1 -mt-1 rounded-md px-2 py-1 text-rose-900/60 hover:text-rose-900">×</button>
+          </div>
         <% end %>
       </div>
     <% end %>
