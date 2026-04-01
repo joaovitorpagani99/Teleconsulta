@@ -3,16 +3,16 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def new
     build_resource(sign_up_session_data)
-    resource.role ||= params[:role].presence || session[:sign_up_data]&.dig("role")
-    ensure_role_profile(resource)
+    resource.role ||= normalize_role(params[:role].presence || session[:sign_up_data]&.dig("role"))
     respond_with resource
   end
 
   def account
     build_resource(account_step_params)
+    resource.role = normalize_role(params.dig(:user, :role))
 
     if resource.valid?
-      session[:sign_up_data] = sign_up_session_data.merge(account_step_params.to_h)
+      session[:sign_up_data] = sign_up_session_data.merge(account_step_params.to_h).merge(role: resource.role.to_s)
       redirect_to profile_users_registration_path
     else
       render :new, status: :unprocessable_content
@@ -23,7 +23,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     build_resource(sign_up_session_data)
     ensure_role_profile(resource)
 
-    return redirect_to new_user_registration_path unless session[:sign_up_data].present?
+    redirect_to new_user_registration_path unless session[:sign_up_data].present?
   end
 
   def create
@@ -62,7 +62,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def account_step_params
-    params.require(:user).permit(:full_name, :email, :password, :password_confirmation, :role)
+    params.require(:user).permit(:full_name, :email, :password, :password_confirmation)
   end
 
   def profile_step_params
@@ -86,6 +86,13 @@ class Users::RegistrationsController < Devise::RegistrationsController
     else
       user.build_patient(full_name: user.full_name) unless user.patient
     end
+  end
+
+  def normalize_role(role)
+    role = role.to_s
+    return "professional" if role == "professional"
+
+    "patient"
   end
 
   def sync_profile_names(user)

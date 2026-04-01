@@ -20,10 +20,18 @@ Rails.application.routes.draw do
     get "users/sign_up/profile", to: "users/registrations#profile", as: :profile_users_registration
   end
 
+  namespace :patient_area, path: "app/paciente", as: :patient do
+    root to: "dashboard#show"
+  end
+
+  namespace :professional_area, path: "app/profissional", as: :professional do
+    root to: "dashboard#show"
+  end
+
   get "dashboard", to: "dashboards#show", as: :dashboard
   get "dashboard/patient", to: "dashboards#patient", as: :patient_dashboard
   get "dashboard/professional", to: "dashboards#professional", as: :professional_dashboard
 
-  resources :patient
-  resources :professional
+  resources :patients, only: %i[new create edit update show]
+  resources :professionals, only: %i[new create edit update show]
 end

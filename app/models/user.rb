@@ -43,5 +43,4 @@ class User < ApplicationRecord
   def professional?
     professional.present?
   end
-
 end

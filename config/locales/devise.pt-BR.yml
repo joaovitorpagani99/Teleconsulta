@@ -2,6 +2,13 @@ pt-BR:
   devise:
     failure:
       already_authenticated: "Voce ja esta autenticado."
+      unauthenticated: "Para continuar, faca login ou cadastre-se."
       user:
         already_authenticated: "Voce ja esta autenticado."
-
+        unauthenticated: "Para continuar, faca login ou cadastre-se."
+    sessions:
+      signed_in: "Login efetuado com sucesso."
+      signed_out: "Logout efetuado com sucesso."
+      user:
+        signed_in: "Login efetuado com sucesso."
+        signed_out: "Logout efetuado com sucesso."

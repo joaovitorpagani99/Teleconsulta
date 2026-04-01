@@ -8,8 +8,7 @@ class ApplicationController < ActionController::Base
   private
 
   def dashboard_path_for(user)
-    helpers = Rails.application.routes.url_helpers
-    user&.role.to_s == "professional" ? helpers.professional_dashboard_path : helpers.patient_dashboard_path
+    user&.role.to_s == "professional" ? professional_root_path : patient_root_path
   end
 
   def after_sign_in_path_for(resource_or_scope)
