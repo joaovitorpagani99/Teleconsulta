@@ -1,4 +1,202 @@
-<div>
-  <h1 class="font-bold text-4xl">Home#index</h1>
-  <p>Find me in app/views/home/index.html.erb</p>
+<div class="min-h-screen bg-white text-slate-900">
+  <header class="border-b border-slate-100 bg-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-8">
+      <%= link_to root_path, class: "flex items-center" do %>
+        <%= image_tag "branding/soul-logo.svg", alt: "Soul", class: "h-8 w-auto" %>
+      <% end %>
+
+      <nav class="hidden items-center gap-8 md:flex">
+        <a href="#especialistas" class="text-sm font-medium text-slate-700 transition hover:text-blue-600">
+          Especialistas
+        </a>
+        <a href="#agendar" class="text-sm font-medium text-slate-700 transition hover:text-blue-600">
+          Agendar Consulta
+        </a>
+        <%= link_to "Entrar",
+                    new_user_session_path,
+                    class: "rounded-full bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600" %>
+      </nav>
+
+      <div class="md:hidden">
+        <%= link_to "Entrar",
+                    new_user_session_path,
+                    class: "rounded-full bg-blue-500 px-5 py-2 text-sm font-semibold text-white" %>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="bg-[#EDF7F7]">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div class="max-w-xl">
+          <p class="mb-5 text-sm font-medium uppercase tracking-[0.18em] text-[#2E658E]">
+            Terapia online
+          </p>
+
+          <h1 class="max-w-lg text-4xl font-semibold leading-tight text-[#2E658E] sm:text-5xl">
+            Seu psicólogo a qualquer hora, em qualquer lugar.
+          </h1>
+
+          <div class="mt-8">
+            <a href="#agendar"
+               class="inline-flex rounded-full bg-blue-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-600">
+              Quero uma consulta
+            </a>
+          </div>
+        </div>
+
+        <div class="flex justify-center lg:justify-end">
+          <%= image_tag "home/medic.svg",
+                        alt: "Terapia online",
+                        class: "w-full max-w-xl" %>
+        </div>
+      </div>
+    </section>
+
+    <section id="especialistas" class="bg-[#68C3D4]">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 lg:grid-cols-2 lg:px-8 lg:py-20">
+        <div class="flex justify-center lg:justify-start">
+          <%= image_tag "home/tel.svg",
+                        alt: "Rede de especialistas",
+                        class: "w-full max-w-sm" %>
+        </div>
+
+        <div class="max-w-xl text-white">
+          <h2 class="text-3xl font-semibold leading-tight sm:text-4xl">
+            Melhor rede de especialista em saúde mental do Brasil
+          </h2>
+
+          <p class="mt-5 text-sm leading-7 text-white/90 sm:text-base">
+            Além do alto rigor na seleção e credenciamento dos profissionais,
+            oferecemos oportunidade de desenvolvimento e a melhor remuneração do mercado.
+            Tudo isso em um ambiente 100% seguro para que você inicie sua jornada terapêutica
+            de onde estiver com tranquilidade e ética em todos os níveis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white">
+      <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-20">
+        <h2 class="text-center text-3xl font-semibold text-[#2E658E]">
+          Como começar minha terapia online
+        </h2>
+
+        <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#68C3D4] text-2xl font-bold text-white">
+              1
+            </div>
+            <p class="mx-auto mt-4 max-w-[220px] text-sm leading-6 text-slate-700">
+              Encontre seu psicólogo ideal na SOUL Psicologia
+            </p>
+          </div>
+
+          <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#68C3D4] text-2xl font-bold text-white">
+              2
+            </div>
+            <p class="mx-auto mt-4 max-w-[220px] text-sm leading-6 text-slate-700">
+              Escolha o dia e horário mais convenientes para você
+            </p>
+          </div>
+
+          <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#68C3D4] text-2xl font-bold text-white">
+              3
+            </div>
+            <p class="mx-auto mt-4 max-w-[220px] text-sm leading-6 text-slate-700">
+              Defina o método de pagamento mais confortável para você
+            </p>
+          </div>
+
+          <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#68C3D4] text-2xl font-bold text-white">
+              4
+            </div>
+            <p class="mx-auto mt-4 max-w-[220px] text-sm leading-6 text-slate-700">
+              Em um lugar tranquilo, faça sua sessão do computador ou celular
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="agendar" class="bg-[#1F66D8]">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 lg:grid-cols-2 lg:px-8 lg:py-20">
+        <div class="max-w-xl text-white">
+          <h2 class="text-3xl font-semibold leading-tight sm:text-4xl">
+            Como funciona a terapia online
+          </h2>
+
+          <p class="mt-5 text-sm leading-7 text-white/90 sm:text-base">
+            Na Soul você encontra um ambiente 100% seguro, exclusivo para o seu atendimento.
+            Somente você e o psicólogo têm acesso à sessão e aos dados e informações trocados nela.
+            Nenhuma sessão é gravada, respeitando o princípio da confidencialidade entre psicólogo e cliente.
+          </p>
+
+          <div class="mt-8">
+            <a href="#"
+               class="inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#1F66D8] transition hover:bg-slate-100">
+              Começar agora
+            </a>
+          </div>
+        </div>
+
+        <div class="flex justify-center lg:justify-end">
+          <%= image_tag "home/hero-therapy.svg",
+                        alt: "Privacidade na terapia online",
+                        class: "w-full max-w-sm" %>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#F5F5F5]">
+    <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr]">
+        <div>
+          <%= image_tag "branding/soul-logo.svg", alt: "Soul", class: "h-8 w-auto" %>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Serviços</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li>Produtos</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Atendimentos</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li>Todos os produtos</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Valores</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li>Valores</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col gap-4 border-t border-slate-200 pt-8 text-sm text-slate-600 lg:flex-row lg:flex-wrap lg:items-center lg:gap-8">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white">✉</span>
+          <span>info@exemplo.com</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white">☎</span>
+          <span>44 444444444</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white">⌂</span>
+          <span>Exemplo de Endereço</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 </div>

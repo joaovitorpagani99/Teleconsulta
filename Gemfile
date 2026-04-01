@@ -72,3 +72,5 @@ end
 gem "devise"
 gem "pundit"
 gem "simple_calendar"
+
+gem "heroicon", "~> 1.0"

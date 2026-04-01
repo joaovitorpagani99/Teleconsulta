@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Telemedicina" %></title>
+    <title><%= content_for(:title) || "Soul Psicologia" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Telemedicina">
+    <meta name="application-name" content="Soul Psicologia">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -18,21 +18,23 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <% if notice.present? %>
-        <p><%= notice %></p>
+  <body class="bg-white text-slate-900">
+    <% if notice.present? || alert.present? %>
+      <div class="fixed right-4 top-4 z-50 space-y-2">
+        <% if notice.present? %>
+          <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg shadow-emerald-100"><%= notice %></div>
+        <% end %>
+        <% if alert.present? %>
+          <div class="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-lg shadow-rose-100"><%= alert %></div>
+        <% end %>
+      </div>
     <% end %>
 
-        <% if alert.present? %>
-            <p><%= alert %></p>
-        <% end %>
-      <%= yield %>
-    </main>
+    <%= yield %>
   </body>
 </html>
