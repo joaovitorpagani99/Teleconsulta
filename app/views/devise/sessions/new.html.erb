@@ -1,26 +1,73 @@
-<h2>Log in</h2>
+<%= render "shared/auth_split_layout" do %>
+  <p class="mb-10 text-sm leading-6 text-slate-500">
+    Não tem uma conta?
+    <%= link_to "Cadastre-se",
+                new_user_registration_path,
+                class: "font-medium text-[#1F66D8] hover:underline" %>
+  </p>
 
-<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+  <h1 class="mb-3 text-[32px] font-semibold leading-tight text-slate-900">
+    Bem-vindo de volta!
+  </h1>
+
+  <p class="mb-8 text-base text-slate-500">
+    Para se conectar, selecione o seu tipo de conta.
+  </p>
+
+  <div class="mb-8 flex gap-4">
+    <button
+      type="button"
+      class="flex h-16 w-40 items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 shadow-sm transition hover:border-[#1F66D8] hover:text-[#1F66D8]">
+      <%= heroicon "user", variant: :outline, class: "h-5 w-5" %>
+      Paciente
+    </button>
+
+    <button
+      type="button"
+      class="flex h-16 w-40 items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 shadow-sm transition hover:border-[#1F66D8] hover:text-[#1F66D8]">
+      <%= heroicon "briefcase", variant: :outline, class: "h-5 w-5" %>
+      Psicólogo
+    </button>
   </div>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <p><%= f.password_field :password, autocomplete: "current-password" %></p>
-  </div>
-
-  <% if devise_mapping.rememberable? %>
-    <div class="field">
-      <p><%= f.check_box :remember_me %></p>
-      <p><%= f.label :remember_me %></p>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-5" }) do |f| %>
+    <div>
+      <%= f.label :email, "Email", class: "mb-2 block text-sm font-medium text-slate-700" %>
+      <%= f.email_field :email,
+                        autofocus: true,
+                        autocomplete: "email",
+                        class: "h-14 w-full rounded-xl border border-slate-300 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1F66D8]",
+                        placeholder: "Digite seu e-mail" %>
     </div>
+
+    <div>
+      <div class="mb-2 flex items-center justify-between">
+        <%= f.label :password, "Senha", class: "block text-sm font-medium text-slate-700" %>
+
+        <% if devise_mapping.recoverable? %>
+          <%= link_to "Esqueceu a senha?",
+                      new_password_path(resource_name),
+                      class: "text-sm font-medium text-[#1F66D8] hover:underline" %>
+        <% end %>
+      </div>
+
+      <%= f.password_field :password,
+                           autocomplete: "current-password",
+                           class: "h-14 w-full rounded-xl border border-slate-300 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1F66D8]",
+                           placeholder: "Digite sua senha" %>
+    </div>
+
+    <% if devise_mapping.rememberable? %>
+      <label class="flex items-center gap-2 text-sm text-slate-600">
+        <%= f.check_box :remember_me, class: "rounded border-slate-300 text-[#1F66D8] focus:ring-0" %>
+        Lembrar de mim
+      </label>
+    <% end %>
+
+    <button
+      type="submit"
+      class="flex h-14 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white transition hover:bg-[#1857ba]">
+      Entrar
+    </button>
   <% end %>
-
-  <div class="actions">
-    <%= f.submit "Log in" %>
-  </div>
 <% end %>
-
-<%= render "devise/shared/links" %>

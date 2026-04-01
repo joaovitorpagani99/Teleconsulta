@@ -11,7 +11,14 @@ Rails.application.routes.draw do
 
   root "home#index"
 
-  devise_for :users
+  devise_for :users, controllers: {
+    registrations: "users/registrations"
+  }
+
+  devise_scope :user do
+    post "users/sign_up/account", to: "users/registrations#account", as: :account_users_registration
+    get "users/sign_up/profile", to: "users/registrations#profile", as: :profile_users_registration
+  end
 
   resources :patient
   resources :professional

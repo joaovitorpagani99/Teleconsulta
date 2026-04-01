@@ -73,4 +73,6 @@ gem "devise"
 gem "pundit"
 gem "simple_calendar"
 
-gem "heroicon", "~> 1.0"
+gem "view_component"
+
+gem "heroicon-rails", "~> 0.2.9"

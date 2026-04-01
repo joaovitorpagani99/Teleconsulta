@@ -1,0 +1,82 @@
+<%= render "shared/auth_split_layout" do %>
+  <%= link_to new_user_registration_path, class: "mb-10 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
+    <span>←</span>
+    <span>Voltar</span>
+  <% end %>
+
+  <h1 class="mb-3 text-[32px] font-semibold leading-tight text-slate-900">
+    Complete seu perfil!
+  </h1>
+
+  <p class="mb-6 text-base leading-7 text-slate-500">
+    Para fins de regulamentação do setor, seus dados são necessários.
+  </p>
+
+  <div class="mb-6 border-t border-slate-200"></div>
+
+  <%= form_for(resource, as: resource_name, url: user_registration_path, html: { method: :post, class: "space-y-5" }) do |f| %>
+    <% role = session[:sign_up_data]&.dig("role") || resource.role %>
+
+    <% if role == "professional" %>
+      <%= f.fields_for :professional do |pf| %>
+        <div>
+          <%= pf.label :full_name, "Nome profissional", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.text_field :full_name,
+                            value: pf.object.full_name.presence || session[:sign_up_data]&.dig("full_name"),
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                            placeholder: "Digite seu nome profissional" %>
+        </div>
+
+        <div>
+          <%= pf.label :phone, "Número de Telefone", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.telephone_field :phone,
+                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                                 placeholder: "Digite seu telefone" %>
+        </div>
+
+        <div>
+          <%= pf.label :crp, "CRP", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.text_field :crp,
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                            placeholder: "Digite seu registro profissional" %>
+        </div>
+
+        <div>
+          <%= pf.label :specialties, "Especialidades", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.text_field :specialties,
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                            placeholder: "Ex.: Ansiedade, TCC" %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= f.fields_for :patient do |pf| %>
+        <div>
+          <%= pf.label :phone, "Número de Telefone", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.telephone_field :phone,
+                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                                 placeholder: "Digite seu telefone" %>
+        </div>
+
+        <div>
+          <%= pf.label :full_name, "Nome completo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.text_field :full_name,
+                            value: pf.object.full_name.presence || session[:sign_up_data]&.dig("full_name"),
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                            placeholder: "Digite seu nome" %>
+        </div>
+
+        <div>
+          <%= pf.label :birth_date, "Data de nascimento", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= pf.date_field :birth_date,
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none" %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <button
+      type="submit"
+      class="flex h-16 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white transition hover:bg-[#1857ba]">
+      Salvar & Continuar
+    </button>
+  <% end %>
+<% end %>

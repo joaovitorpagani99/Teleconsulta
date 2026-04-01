@@ -1,29 +1,75 @@
-<h2>Sign up</h2>
+<%= render "shared/auth_split_layout" do %>
+  <%= link_to new_user_session_path, class: "mb-10 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
+    <span>←</span>
+    <span>Voltar</span>
+  <% end %>
 
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+  <h1 class="mb-3 text-[32px] font-semibold leading-tight text-slate-900">
+    Registre uma conta individual!
+  </h1>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
-  </div>
+  <p class="mb-6 text-base leading-7 text-slate-500">
+    Para fins de regulamentação do setor, seus dados são necessários.
+  </p>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <% if @minimum_password_length %>
-      <p><em>(<%= @minimum_password_length %> characters minimum)</em></p>
-    <% end %>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-  </div>
+  <div class="mb-6 border-t border-slate-200"></div>
 
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
+  <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "space-y-5" }) do |f| %>
+    <%= f.hidden_field :role, value: params[:role].presence || resource.role || "patient" %>
 
-  <div class="actions">
-    <%= f.submit "Sign up" %>
-  </div>
+    <div>
+      <%= f.label :full_name, "Nome", class: "mb-2 block text-sm font-medium text-slate-700" %>
+      <%= f.text_field :full_name,
+                       class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
+                       placeholder: "Digite seu nome completo" %>
+    </div>
+
+    <div>
+      <%= f.label :email, "Email*", class: "mb-2 block text-sm font-medium text-slate-700" %>
+      <%= f.email_field :email,
+                        autocomplete: "email",
+                        class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
+                        placeholder: "Digite seu e-mail" %>
+    </div>
+
+    <div>
+      <%= f.label :password, "Crie uma senha*", class: "mb-2 block text-sm font-medium text-slate-700" %>
+      <%= f.password_field :password,
+                           autocomplete: "new-password",
+                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
+                           placeholder: "Digite uma senha" %>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirme sua senha", class: "mb-2 block text-sm font-medium text-slate-700" %>
+      <%= f.password_field :password_confirmation,
+                           autocomplete: "new-password",
+                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
+                           placeholder: "Digite novamente a senha" %>
+    </div>
+
+    <label class="flex items-center gap-3 text-sm text-slate-700">
+      <input type="checkbox" class="h-5 w-5 rounded border-slate-300 text-[#1F66D8] focus:ring-0" required>
+      Eu concordo com os termos e condições
+    </label>
+
+    <button
+      type="submit"
+      class="flex h-16 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white transition hover:bg-[#1857ba]">
+      Registrar conta
+    </button>
+
+    <div class="flex items-center gap-4 py-1">
+      <div class="h-px flex-1 bg-slate-200"></div>
+      <span class="text-sm text-slate-400">Or</span>
+      <div class="h-px flex-1 bg-slate-200"></div>
+    </div>
+
+    <button
+      type="button"
+      class="flex h-16 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:border-slate-400">
+      <span class="text-lg">G</span>
+      Registrar usando Google
+    </button>
+  <% end %>
 <% end %>
-
-<%= render "devise/shared/links" %>

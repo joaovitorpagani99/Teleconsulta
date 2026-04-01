@@ -27,11 +27,30 @@ class User < ApplicationRecord
   has_one :patient, dependent: :destroy
   has_one :professional, dependent: :destroy
 
+  enum :role, { patient: 0, professional: 1 }, validate: true
+
+  normalizes :email, with: ->(value) { value.to_s.strip.downcase }
+
+  accepts_nested_attributes_for :patient
+  accepts_nested_attributes_for :professional
+
+  validates :full_name, presence: true
+
+
+  after_initialize :build_default_profile, if: :new_record?
+
   def patient?
     patient.present?
   end
 
   def professional?
     professional.present?
+  end
+
+  private
+
+  def build_default_profile
+    build_patient unless patient
+    build_professional unless professional
   end
 end
