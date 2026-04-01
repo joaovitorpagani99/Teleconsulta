@@ -5,59 +5,19 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :current_user, :authenticated?, :patient_signed_in?, :professional_signed_in?
-
   private
 
-  def current_user
-    @current_user ||= User.includes(:patient, :professional).find_by(id: session[:user_id]) if session[:user_id]
+  def dashboard_path_for(user)
+    helpers = Rails.application.routes.url_helpers
+    user&.role.to_s == "professional" ? helpers.professional_dashboard_path : helpers.patient_dashboard_path
   end
 
-  def authenticated?
-    current_user.present?
+  def after_sign_in_path_for(resource_or_scope)
+    user = resource_or_scope.is_a?(User) ? resource_or_scope : current_user
+    dashboard_path_for(user)
   end
 
-  def patient_signed_in?
-    current_user&.patient?
-  end
-
-  def professional_signed_in?
-    current_user&.professional?
-  end
-
-  def require_authentication!
-    return if authenticated?
-
-    redirect_to new_session_path, alert: "Entre na sua conta para continuar."
-  end
-
-  def require_patient!
-    require_authentication!
-    return if patient_signed_in?
-
-    redirect_to root_path, alert: "Esta area e exclusiva para pacientes."
-  end
-
-  def require_professional!
-    require_authentication!
-    return if professional_signed_in?
-
-    redirect_to root_path, alert: "Esta area e exclusiva para profissionais."
-  end
-
-  def sign_in!(user)
-    session[:user_id] = user.id
-  end
-
-  def sign_out!
-    reset_session
-  end
-
-  def redirect_after_sign_in
-    if current_user.professional?
-      redirect_to professional_dashboard_path
-    else
-      redirect_to patient_dashboard_path
-    end
+  def after_sign_up_path_for(resource)
+    dashboard_path_for(resource)
   end
 end

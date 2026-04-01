@@ -1,0 +1,7 @@
+pt-BR:
+  devise:
+    failure:
+      already_authenticated: "Voce ja esta autenticado."
+      user:
+        already_authenticated: "Voce ja esta autenticado."
+

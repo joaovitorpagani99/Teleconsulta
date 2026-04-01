@@ -4,6 +4,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def new
     build_resource(sign_up_session_data)
     resource.role ||= params[:role].presence || session[:sign_up_data]&.dig("role")
+    ensure_role_profile(resource)
     respond_with resource
   end
 
@@ -20,6 +21,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def profile
     build_resource(sign_up_session_data)
+    ensure_role_profile(resource)
 
     return redirect_to new_user_registration_path unless session[:sign_up_data].present?
   end
@@ -27,6 +29,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def create
     merged_params = sign_up_session_data.merge(profile_step_params.to_h)
     build_resource(merged_params)
+    ensure_role_profile(resource)
+    sync_profile_names(resource)
 
     resource.save
     yield resource if block_given?
@@ -63,7 +67,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def profile_step_params
     permitted = params.require(:user).permit(
-      patient_attributes: %i[phone birth_date],
+      patient_attributes: %i[full_name phone birth_date],
       professional_attributes: %i[full_name phone crp specialties bio session_price_cents]
     )
 
@@ -72,5 +76,21 @@ class Users::RegistrationsController < Devise::RegistrationsController
     else
       permitted.to_h.merge(role: "professional")
     end
+  end
+
+  def ensure_role_profile(user)
+    role = user.role.to_s
+
+    if role == "professional"
+      user.build_professional(full_name: user.full_name) unless user.professional
+    else
+      user.build_patient(full_name: user.full_name) unless user.patient
+    end
+  end
+
+  def sync_profile_names(user)
+    # Keep profile names in sync with the user name when the form omits them.
+    user.patient.full_name = user.full_name if user.patient && user.patient.full_name.blank?
+    user.professional.full_name = user.full_name if user.professional && user.professional.full_name.blank?
   end
 end
