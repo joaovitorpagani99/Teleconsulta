@@ -34,4 +34,8 @@ Rails.application.routes.draw do
 
   resources :patients, only: %i[new create edit update show]
   resources :professionals, only: %i[new create edit update show]
+
+  if Rails.env.development?
+    mount ViewComponent::Engine, at: "/rails/view_components"
+  end
 end

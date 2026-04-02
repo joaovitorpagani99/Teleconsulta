@@ -1,0 +1,9 @@
+<%= link_to href, class: item_classes, aria: { current: (active ? "page" : nil) } do %>
+  <span class="flex h-5 w-5 shrink-0 items-center justify-center <%= active ? 'text-white' : 'text-slate-400' %>">
+    <%= icon_markup %>
+  </span>
+
+  <span data-sidebar-target="label" class="<%= label_classes %>">
+    <%= label %>
+  </span>
+<% end %> 

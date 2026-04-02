@@ -20,9 +20,14 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-white text-slate-900">
+  <body class="min-h-screen bg-[#E7F2F1] text-slate-900">
     <%= render "shared/flash" %>
-    <%= yield %>
+
+    <div class="flex min-h-screen">
+      <%= render Ui::SidebarComponent.new(home_href: professional_root_path, active: :home) %>
+      <main class="flex-1 px-12 py-7">
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>
-

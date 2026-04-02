@@ -1,7 +1,20 @@
-<div class="mx-auto w-full max-w-[1100px] px-4 py-12 md:px-8">
-  <h1 class="font-[Poppins] text-3xl font-semibold text-[#275c7c]">Dashboard do Paciente</h1>
-  <p class="mt-3 font-[Inter] text-base text-slate-600">
-    Aqui vamos mostrar seus agendamentos e atalhos para marcar uma nova consulta.
-  </p>
-</div>
+<div class="mx-auto w-full max-w-[1092px]">
+  <div class="flex justify-end">
+    <%= link_to "#", class: "grid h-[68px] w-[80px] place-items-center rounded-full bg-white shadow-[9px_9px_70px_0px_rgba(0,0,0,0.10)]", aria: { label: "Notificações" } do %>
+      <%= heroicon "bell", variant: :outline, options: { class: "h-7 w-7 text-[#66BFD2]" } %>
+    <% end %>
+  </div>
 
+  <%= render "shared/dashboard/greeting_card",
+             greeting: "Bom dia, #{current_user&.full_name.presence || "Usuário"}!",
+             subtitle: "Você selecionou o objetivo",
+             chip_label: "Autoestima",
+             sessions_count: 0,
+             illustration: true %>
+
+  <%= render "shared/dashboard/upcoming_consultations",
+             title: "Próximas consultas",
+             empty_message: "Você não tem nenhuma consulta agendada!",
+             button_label: "Encontrar meu Psicólogo",
+             button_href: "#" %>
+</div>
