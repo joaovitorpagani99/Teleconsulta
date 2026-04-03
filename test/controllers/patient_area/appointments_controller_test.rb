@@ -60,7 +60,8 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to patient_appointments_url
-    assert_equal "Consulta agendada com sucesso.", flash[:notice]
+    assert_equal "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional.", flash[:notice]
+    assert Appointment.order(:id).last.status_pending_acceptance?
   end
 
   test "does not create appointment when slot is blocked" do
@@ -105,6 +106,19 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Cancelar consulta", response.body
   end
 
+  test "shows pending acceptance message on patient appointment details" do
+    sign_in users(:patient_user)
+
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :pending_acceptance)
+
+    get patient_appointment_url(appointment)
+
+    assert_response :success
+    assert_match "Aguardando confirmacao", response.body
+    assert_match "depende da confirmacao do profissional", response.body
+  end
+
   test "shows edit screen for scheduled appointment" do
     sign_in users(:patient_user)
 
@@ -130,11 +144,12 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_redirected_to patient_appointment_url(appointment)
-    assert_equal "Consulta reagendada com sucesso.", flash[:notice]
+    assert_equal "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional.", flash[:notice]
 
     appointment.reload
     assert_equal new_scheduled_at.to_i, appointment.scheduled_at.to_i
     assert appointment.session_mode_phone_call?
+    assert appointment.status_pending_acceptance?
   end
 
   test "cancels appointment and redirects to detail page" do

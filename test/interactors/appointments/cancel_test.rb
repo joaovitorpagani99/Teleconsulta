@@ -30,5 +30,15 @@ module Appointments
       assert_equal "not_allowed", result.error
       assert appointment.reload.status_scheduled?
     end
+
+    test "cancels pending appointment" do
+      appointment = appointments(:camila_juliana)
+      appointment.update!(status: :pending_acceptance)
+
+      result = Cancel.call(appointment: appointment, actor: appointment.patient.user)
+
+      assert result.success?
+      assert appointment.reload.status_cancelled?
+    end
   end
 end

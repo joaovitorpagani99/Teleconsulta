@@ -9,12 +9,22 @@
              greeting: "Bom dia, #{current_user&.full_name.presence || "Profissional"}!",
              subtitle: "Aqui está o resumo da sua agenda",
              chip_label: nil,
-             sessions_count: 0,
+             sessions_count: @appointments.size,
              illustration: true %>
 
   <%= render "shared/dashboard/upcoming_consultations",
              title: "Próximas consultas",
-             empty_message: "Você não tem nenhuma consulta agendada!",
+             empty_message: "Você ainda não tem nenhuma consulta em sua agenda.",
              button_label: "Ver minha agenda",
-             button_href: "#" %>
+             button_href: professional_appointments_path %>
+
+  <% if @pending_appointments_count.positive? %>
+    <div class="mt-8 rounded-[24px] border border-amber-200 bg-amber-50 px-6 py-5">
+      <p class="font-[Poppins] text-[22px] font-semibold text-amber-900">Solicitações aguardando aceite</p>
+      <p class="mt-2 font-[Inter] text-sm text-amber-800">
+        Você tem <strong><%= @pending_appointments_count %></strong> solicitação(ões) de consulta aguardando confirmação.
+      </p>
+      <%= link_to "Abrir agenda", professional_appointments_path, class: "mt-4 inline-flex rounded-full bg-amber-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-amber-800" %>
+    </div>
+  <% end %>
 </div>

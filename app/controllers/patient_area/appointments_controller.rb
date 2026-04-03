@@ -38,7 +38,7 @@ module PatientArea
       )
 
       if result.success?
-        redirect_to patient_appointments_path, notice: "Consulta agendada com sucesso."
+        redirect_to patient_appointments_path, notice: "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
       else
         @appointment = result.appointment || build_appointment
         Array(result.errors).each { |error| @appointment.errors.add(:base, error) } if @appointment.errors.empty?
@@ -54,7 +54,7 @@ module PatientArea
       )
 
       if result.success?
-        redirect_to patient_appointment_path(@appointment), notice: "Consulta reagendada com sucesso."
+        redirect_to patient_appointment_path(@appointment), notice: "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
       else
         Array(result.errors).each { |error| @appointment.errors.add(:base, error) } if @appointment.errors.empty?
         render :new, status: :unprocessable_entity

@@ -7,7 +7,7 @@
 #  ends_at         :datetime         not null
 #  scheduled_at    :datetime         not null
 #  session_mode    :integer          default("video_call"), not null
-#  status          :integer          default("scheduled"), not null
+#  status          :integer          default("pending_acceptance"), not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  patient_id      :bigint           not null

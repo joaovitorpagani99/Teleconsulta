@@ -7,7 +7,7 @@
 #  ends_at         :datetime         not null
 #  scheduled_at    :datetime         not null
 #  session_mode    :integer          default("video_call"), not null
-#  status          :integer          default("scheduled"), not null
+#  status          :integer          default("pending_acceptance"), not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  patient_id      :bigint           not null
@@ -32,6 +32,13 @@ class AppointmentTest < ActiveSupport::TestCase
     assert appointments(:camila_juliana).valid?
   end
 
+  test "allows pending acceptance status" do
+    appointment = appointments(:camila_juliana)
+    appointment.status = :pending_acceptance
+
+    assert appointment.valid?
+  end
+
   test "requires a future schedule" do
     appointment = Appointment.new(
       patient: patients(:camila),
@@ -52,6 +59,22 @@ class AppointmentTest < ActiveSupport::TestCase
       professional: appointments(:camila_juliana).professional,
       scheduled_at: appointments(:camila_juliana).scheduled_at,
       ends_at: appointments(:camila_juliana).ends_at,
+      session_mode: :phone_call,
+      status: :scheduled
+    )
+
+    assert_not duplicated_appointment.valid?
+    assert_includes duplicated_appointment.errors[:scheduled_at], "conflita com outra consulta do profissional"
+  end
+
+  test "does not allow conflict with pending appointment" do
+    existing = appointments(:camila_juliana)
+    existing.update!(status: :pending_acceptance)
+    duplicated_appointment = Appointment.new(
+      patient: patients(:rafael),
+      professional: existing.professional,
+      scheduled_at: existing.scheduled_at,
+      ends_at: existing.ends_at,
       session_mode: :phone_call,
       status: :scheduled
     )

@@ -14,7 +14,7 @@ module Appointments
           scheduled_at: context.scheduled_at,
           ends_at: context.ends_at,
           session_mode: context.session_mode,
-          status: :scheduled,
+          status: :pending_acceptance,
           cancelled_at: nil
         )
 
@@ -35,7 +35,7 @@ module Appointments
     end
 
     def overlapping_appointment?
-      context.professional.appointments.scheduled
+      context.professional.appointments.active
              .where.not(id: context.appointment.id)
              .overlapping(context.scheduled_at, context.ends_at)
              .exists?

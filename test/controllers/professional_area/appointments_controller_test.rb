@@ -1,0 +1,64 @@
+require "test_helper"
+
+class ProfessionalArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
+  test "requires login for professional appointments index" do
+    get professional_appointments_url
+
+    assert_redirected_to new_user_session_url
+  end
+
+  test "blocks patient from professional appointments area" do
+    sign_in users(:patient_user)
+
+    get professional_appointments_url
+
+    assert_redirected_to patient_root_url
+    assert_equal "Esta area e exclusiva para profissionais.", flash[:alert]
+  end
+
+  test "lists professional appointments" do
+    sign_in users(:professional_user)
+
+    get professional_appointments_url
+
+    assert_response :success
+    assert_match "Consultas e solicitações", response.body
+    assert_match patients(:camila).user.full_name, response.body
+  end
+
+  test "shows professional appointment details" do
+    sign_in users(:professional_user)
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :pending_acceptance)
+
+    get professional_appointment_url(appointment)
+
+    assert_response :success
+    assert_match patients(:camila).user.full_name, response.body
+    assert_match "Aceitar consulta", response.body
+  end
+
+  test "professional accepts pending appointment" do
+    sign_in users(:professional_user)
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :pending_acceptance)
+
+    patch accept_professional_appointment_url(appointment)
+
+    assert_redirected_to professional_appointment_url(appointment)
+    assert_equal "Consulta aceita com sucesso.", flash[:notice]
+    assert appointment.reload.status_scheduled?
+  end
+
+  test "professional cancels pending appointment" do
+    sign_in users(:professional_user)
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :pending_acceptance)
+
+    patch cancel_professional_appointment_url(appointment)
+
+    assert_redirected_to professional_appointment_url(appointment)
+    assert_equal "Consulta cancelada com sucesso.", flash[:notice]
+    assert appointment.reload.status_cancelled?
+  end
+end

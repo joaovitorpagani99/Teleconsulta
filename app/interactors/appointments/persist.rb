@@ -16,7 +16,7 @@ module Appointments
           scheduled_at: context.scheduled_at,
           ends_at: context.ends_at,
           session_mode: context.session_mode,
-          status: :scheduled
+          status: :pending_acceptance
         )
 
         next if context.appointment.save
@@ -36,7 +36,7 @@ module Appointments
     end
 
     def overlapping_appointment?
-      context.professional.appointments.scheduled.overlapping(context.scheduled_at, context.ends_at).exists?
+      context.professional.appointments.active.overlapping(context.scheduled_at, context.ends_at).exists?
     end
   end
 end

@@ -64,6 +64,12 @@
             as <strong class="font-semibold text-slate-700"><%= @appointment.scheduled_at.strftime("%H:%M") %></strong>.
           </p>
 
+          <% if @appointment.status_pending_acceptance? %>
+            <div class="mt-5 rounded-[18px] border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
+              O horario foi reservado para voce e agora depende da confirmacao do profissional.
+            </div>
+          <% end %>
+
           <% if @appointment.cancelled_at.present? %>
             <p class="mt-4 font-[Inter] text-sm text-slate-500">
               Cancelada em <%= l(@appointment.cancelled_at, format: :short) %>.
@@ -79,7 +85,7 @@
         </p>
 
         <div class="mt-8 space-y-3">
-          <% if @appointment.status_scheduled? %>
+          <% if @appointment.status_scheduled? || @appointment.status_pending_acceptance? %>
             <%= render Ui::ButtonComponent.new(
               label: "Reagendar consulta",
               variant: :primary,
@@ -93,7 +99,7 @@
                           method: :patch,
                           form: { data: { turbo_confirm: "Tem certeza que deseja cancelar esta consulta?" } },
                           class: "inline-flex h-12 w-full items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-6 font-[Inter] text-sm font-semibold text-rose-700 transition hover:bg-rose-100" do %>
-              Cancelar consulta
+              <%= @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : "Cancelar consulta" %>
             <% end %>
           <% else %>
             <div class="rounded-[20px] border border-slate-200 bg-white p-4 text-sm text-slate-600">

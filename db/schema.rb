@@ -22,7 +22,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_235900) do
     t.bigint "professional_id", null: false
     t.datetime "scheduled_at", null: false
     t.integer "session_mode", default: 0, null: false
-    t.integer "status", default: 0, null: false
+    t.integer "status", default: 2, null: false
     t.datetime "updated_at", null: false
     t.index ["patient_id", "scheduled_at"], name: "index_appointments_on_patient_id_and_scheduled_at"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"

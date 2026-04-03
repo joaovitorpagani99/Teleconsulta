@@ -32,6 +32,10 @@ Rails.application.routes.draw do
 
   namespace :professional_area, path: "app/profissional", as: :professional do
     root to: "dashboard#show"
+    resources :appointments, only: %i[index show] do
+      patch :accept, on: :member
+      patch :cancel, on: :member
+    end
   end
 
   if Rails.env.development?

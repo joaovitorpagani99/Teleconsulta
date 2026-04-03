@@ -18,6 +18,7 @@ module Appointments
       assert_equal patients(:rafael), result.appointment.patient
       assert_equal professional, result.appointment.professional
       assert_equal result.appointment.scheduled_at + 60.minutes, result.appointment.ends_at
+      assert result.appointment.status_pending_acceptance?
     end
 
     test "fails when professional does not work on the day" do
