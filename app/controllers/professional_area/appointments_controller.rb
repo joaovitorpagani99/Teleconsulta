@@ -4,6 +4,7 @@ module ProfessionalArea
 
     def index
       @appointments = current_user.professional.appointments.includes(:patient).ordered
+      @active_tab = allowed_tabs.include?(params[:tab]) ? params[:tab] : "upcoming"
     end
 
     def show
@@ -30,6 +31,10 @@ module ProfessionalArea
     end
 
     private
+
+    def allowed_tabs
+      %w[upcoming recurring history]
+    end
 
     def set_appointment
       @appointment = current_user.professional.appointments.includes(patient: :user).find(params[:id])

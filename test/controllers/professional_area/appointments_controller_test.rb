@@ -18,11 +18,39 @@ class ProfessionalArea::AppointmentsControllerTest < ActionDispatch::Integration
 
   test "lists professional appointments" do
     sign_in users(:professional_user)
+    appointments(:camila_juliana).update!(status: :pending_acceptance)
 
     get professional_appointments_url
 
     assert_response :success
     assert_match "Consultas e solicitações", response.body
+    assert_match "Proximas sessoes", response.body
+    assert_match "Recorrencia", response.body
+    assert_match "Historico", response.body
+    assert_match patients(:camila).user.full_name, response.body
+    assert_match "Aceitar consulta", response.body
+  end
+
+  test "shows recurring tab placeholder" do
+    sign_in users(:professional_user)
+
+    get professional_appointments_url(tab: :recurring)
+
+    assert_response :success
+    assert_match "Recorrencia de consultas", response.body
+    assert_match "Planejado para depois", response.body
+  end
+
+  test "shows professional history tab" do
+    sign_in users(:professional_user)
+
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled, cancelled_at: Time.current)
+
+    get professional_appointments_url(tab: :history)
+
+    assert_response :success
+    assert_match "Consultas canceladas", response.body
     assert_match patients(:camila).user.full_name, response.body
   end
 

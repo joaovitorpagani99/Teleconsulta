@@ -35,7 +35,6 @@ class Ui::SidebarPreview < ViewComponent::Preview
       items: [
         { label: "Dashboard", href: "#", icon: :dashboard, active: true },
         { label: "Agenda", href: "#", icon: :calendar, active: false },
-        { label: "Pacientes", href: "#", icon: :users, active: false },
         { label: "Mensagens", href: "#", icon: :messages, active: false },
         { label: "Perfil", href: "#", icon: :stethoscope, active: false }
       ]

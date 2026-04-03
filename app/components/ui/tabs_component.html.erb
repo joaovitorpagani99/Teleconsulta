@@ -1,0 +1,12 @@
+<nav class="<%= container_classes %>" aria-label="Abas">
+  <% items.each do |item| %>
+    <%= link_to item[:href], class: item_classes(item), aria: { current: ("page" if item[:active]) } do %>
+      <span><%= item[:label] %></span>
+      <% if item[:count].present? %>
+        <span class="<%= item[:active] ? "bg-white/15 text-white" : "bg-slate-100 text-slate-600" %> rounded-full px-2 py-0.5 text-xs font-semibold">
+          <%= item[:count] %>
+        </span>
+      <% end %>
+    <% end %>
+  <% end %>
+</nav>

@@ -89,9 +89,35 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     get patient_appointments_url
 
     assert_response :success
+    assert_match "Proximas sessoes", response.body
+    assert_match "Recorrencia", response.body
+    assert_match "Historico", response.body
     assert_match professionals(:juliana).full_name, response.body
     assert_match "Minhas consultas", response.body
     assert_match patient_appointment_path(appointments(:camila_juliana)), response.body
+  end
+
+  test "shows patient recurring tab placeholder" do
+    sign_in users(:patient_user)
+
+    get patient_appointments_url(tab: :recurring)
+
+    assert_response :success
+    assert_match "Recorrencia de consultas", response.body
+    assert_match "proxima iteracao", response.body
+  end
+
+  test "shows patient history tab" do
+    sign_in users(:patient_user)
+
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled, cancelled_at: Time.current)
+
+    get patient_appointments_url(tab: :history)
+
+    assert_response :success
+    assert_match "Consultas canceladas", response.body
+    assert_match appointment.professional.full_name, response.body
   end
 
   test "shows patient appointment details" do
@@ -168,7 +194,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     appointment = appointments(:camila_juliana)
     appointment.update!(status: :cancelled, cancelled_at: Time.current)
 
-    get patient_appointments_url
+    get patient_appointments_url(tab: :history)
 
     assert_response :success
     assert_match "Consultas canceladas", response.body

@@ -13,7 +13,6 @@ module SidebarHelper
     [
       { label: "Dashboard", href: professional_root_path, icon: :dashboard, active: current_path == professional_root_path },
       { label: "Agenda", href: professional_appointments_path, icon: :calendar, active: current_path.start_with?(professional_appointments_path) },
-      { label: "Pacientes", href: "#", icon: :users, active: false },
       { label: "Mensagens", href: "#", icon: :messages, active: false },
       { label: "Perfil", href: "#", icon: :stethoscope, active: false }
     ]

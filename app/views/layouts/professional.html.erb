@@ -11,9 +11,8 @@
 
     <%= yield :head %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= favicon_link_tag "branding/logo_dash.svg", type: "image/svg+xml" %>
+    <%= favicon_link_tag "branding/logo_dash.svg", rel: "apple-touch-icon" %>
 
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -26,7 +25,7 @@
     <div class="flex min-h-screen items-start bg-slate-50">
       <%= render Ui::SidebarComponent.new(title: "Profissional", items: professional_sidebar_items(request.path)) do |sidebar| %>
         <% sidebar.with_brand do %>
-          S
+          <%= image_tag "branding/logo_dash.svg", alt: "Soul", class: "h-8 w-8 object-contain" %>
         <% end %>
 
         <% sidebar.with_footer do %>
