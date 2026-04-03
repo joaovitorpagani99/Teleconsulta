@@ -1,5 +1,8 @@
 <% if notice.present? || alert.present? %>
-  <div class="fixed right-4 top-4 z-50 space-y-2">
+  <div
+    class="fixed right-4 top-4 z-50 space-y-2"
+    data-controller="flash"
+    data-flash-hide-after-value="2200">
     <% if notice.present? %>
       <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg shadow-emerald-100"><%= notice %></div>
     <% end %>
@@ -8,4 +11,3 @@
     <% end %>
   </div>
 <% end %>
-
