@@ -26,6 +26,8 @@ class User < ApplicationRecord
 
   has_one :patient, dependent: :destroy
   has_one :professional, dependent: :destroy
+  has_many :patient_appointments, through: :patient, source: :appointments
+  has_many :professional_appointments, through: :professional, source: :appointments
 
   enum :role, { patient: 0, professional: 1 }, validate: true
 

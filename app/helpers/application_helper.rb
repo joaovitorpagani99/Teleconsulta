@@ -9,18 +9,14 @@ module ApplicationHelper
 
   def appointment_status_label(status)
     {
-      "pending" => "Pendente",
-      "confirmed" => "Confirmada",
-      "declined" => "Recusada",
+      "scheduled" => "Agendada",
       "cancelled" => "Cancelada"
     }.fetch(status.to_s, status.to_s.humanize)
   end
 
   def appointment_status_classes(status)
     {
-      "pending" => "bg-amber-100 text-amber-900 ring-amber-200",
-      "confirmed" => "bg-emerald-100 text-emerald-900 ring-emerald-200",
-      "declined" => "bg-rose-100 text-rose-900 ring-rose-200",
+      "scheduled" => "bg-emerald-100 text-emerald-900 ring-emerald-200",
       "cancelled" => "bg-slate-200 text-slate-700 ring-slate-300"
     }.fetch(status.to_s, "bg-slate-100 text-slate-900 ring-slate-200")
   end

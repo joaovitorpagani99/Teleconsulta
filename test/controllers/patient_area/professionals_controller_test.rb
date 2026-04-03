@@ -33,6 +33,9 @@ class PatientArea::ProfessionalsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match professionals(:juliana).full_name, response.body
+    assert_match "Trajetoria profissional", response.body
+    assert_match "Agendar consulta", response.body
+    assert_match new_patient_professional_appointment_path(professionals(:juliana)), response.body
   end
 
   test "does not show unpublished professional" do

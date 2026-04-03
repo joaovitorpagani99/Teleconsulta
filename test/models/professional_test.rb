@@ -30,4 +30,32 @@ class ProfessionalTest < ActiveSupport::TestCase
   test "is valid with the fixture data" do
     assert professionals(:juliana).valid?
   end
+
+  test "returns available schedule for the requested month" do
+    schedule = professionals(:juliana).available_schedule_for_month(Date.current.beginning_of_month)
+
+    assert schedule.present?
+    assert schedule.keys.all? { |date| date.month == Date.current.month }
+    assert schedule.values.all? { |times| times.keys.sort == %i[afternoon morning night] }
+  end
+
+  test "returns available times for a specific date" do
+    professional = professionals(:juliana)
+    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
+
+    available_times = professional.available_times_for(selected_date)
+
+    assert available_times[:morning].present?
+    assert available_times[:afternoon].present?
+    assert available_times[:night].present?
+  end
+
+  test "removes booked times from availability" do
+    professional = professionals(:juliana)
+    booked_time = appointments(:camila_juliana).scheduled_at.strftime("%H:%M")
+
+    available_times = professional.available_times_for(appointments(:camila_juliana).scheduled_at.to_date)
+
+    assert_not_includes available_times.values.flatten, booked_time
+  end
 end

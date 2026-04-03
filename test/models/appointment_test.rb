@@ -1,0 +1,58 @@
+# == Schema Information
+#
+# Table name: appointments
+#
+#  id              :bigint           not null, primary key
+#  scheduled_at    :datetime         not null
+#  session_mode    :integer          default("video_call"), not null
+#  status          :integer          default("scheduled"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  patient_id      :bigint           not null
+#  professional_id :bigint           not null
+#
+# Indexes
+#
+#  index_appointments_on_patient_id                        (patient_id)
+#  index_appointments_on_patient_id_and_scheduled_at       (patient_id,scheduled_at)
+#  index_appointments_on_professional_id                   (professional_id)
+#  index_appointments_on_professional_id_and_scheduled_at  (professional_id,scheduled_at) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (patient_id => patients.id)
+#  fk_rails_...  (professional_id => professionals.id)
+#
+require "test_helper"
+
+class AppointmentTest < ActiveSupport::TestCase
+  test "is valid with fixture data" do
+    assert appointments(:camila_juliana).valid?
+  end
+
+  test "requires a future schedule" do
+    appointment = Appointment.new(
+      patient: patients(:camila),
+      professional: professionals(:juliana),
+      scheduled_at: 1.hour.ago,
+      session_mode: :video_call,
+      status: :scheduled
+    )
+
+    assert_not appointment.valid?
+    assert_includes appointment.errors[:scheduled_at], "deve ser no futuro"
+  end
+
+  test "does not allow two appointments for the same professional at the same time" do
+    duplicated_appointment = Appointment.new(
+      patient: patients(:rafael),
+      professional: appointments(:camila_juliana).professional,
+      scheduled_at: appointments(:camila_juliana).scheduled_at,
+      session_mode: :phone_call,
+      status: :scheduled
+    )
+
+    assert_not duplicated_appointment.valid?
+    assert duplicated_appointment.errors.added?(:scheduled_at, :taken, value: appointments(:camila_juliana).scheduled_at)
+  end
+end

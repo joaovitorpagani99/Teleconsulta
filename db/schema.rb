@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_233145) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "appointments", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "patient_id", null: false
+    t.bigint "professional_id", null: false
+    t.datetime "scheduled_at", null: false
+    t.integer "session_mode", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["patient_id", "scheduled_at"], name: "index_appointments_on_patient_id_and_scheduled_at"
+    t.index ["patient_id"], name: "index_appointments_on_patient_id"
+    t.index ["professional_id", "scheduled_at"], name: "index_appointments_on_professional_id_and_scheduled_at", unique: true
+    t.index ["professional_id"], name: "index_appointments_on_professional_id"
+  end
 
   create_table "patients", force: :cascade do |t|
     t.date "birth_date"
@@ -54,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_233145) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "appointments", "patients"
+  add_foreign_key "appointments", "professionals"
   add_foreign_key "patients", "users"
   add_foreign_key "professionals", "users"
 end
