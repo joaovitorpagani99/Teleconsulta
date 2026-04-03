@@ -25,12 +25,24 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
   test "shows scheduling screen for published professional" do
     sign_in users(:patient_user)
 
-    get new_patient_professional_appointment_url(professionals(:juliana))
+    professional = professionals(:juliana)
+    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
+    selected_time = professional.available_times_for(selected_date).fetch(:morning).first
+
+    get new_patient_professional_appointment_url(
+      professional,
+      params: {
+        month: selected_date.strftime("%Y-%m"),
+        date: selected_date.iso8601,
+        time: selected_time
+      }
+    )
 
     assert_response :success
     assert_match "Escolha o tipo de sessao ideal", response.body
     assert_match "Selecione Data e Horario", response.body
-    assert_match professionals(:juliana).full_name, response.body
+    assert_match professional.full_name, response.body
+    assert_match 'type="submit"', response.body
   end
 
   test "creates appointment for patient and redirects to appointments index" do

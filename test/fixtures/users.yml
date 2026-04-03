@@ -42,3 +42,33 @@ professional_user_two:
   full_name: "Marina Tavares"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 1
+
+helena_professional_user:
+  email: "helena.neuro@example.com"
+  full_name: "Helena Albuquerque"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+thiago_professional_user:
+  email: "thiago.tcc@example.com"
+  full_name: "Thiago Vasconcelos"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+beatriz_professional_user:
+  email: "beatriz.infantil@example.com"
+  full_name: "Beatriz Monteiro"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+lucas_professional_user:
+  email: "lucas.casais@example.com"
+  full_name: "Lucas Ferraz"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+renata_professional_user:
+  email: "renata.trauma@example.com"
+  full_name: "Renata Siqueira"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1

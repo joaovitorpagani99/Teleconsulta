@@ -29,3 +29,38 @@ camila_juliana:
   scheduled_at: <%= 3.days.from_now.change(hour: 15, min: 0) %>
   session_mode: 0
   status: 0
+
+camila_helena:
+  patient: camila
+  professional: helena
+  scheduled_at: <%= 5.days.from_now.change(hour: 10, min: 30) %>
+  session_mode: 0
+  status: 0
+
+camila_lucas:
+  patient: camila
+  professional: lucas
+  scheduled_at: <%= 8.days.from_now.change(hour: 19, min: 0) %>
+  session_mode: 1
+  status: 0
+
+rafael_thiago:
+  patient: rafael
+  professional: thiago
+  scheduled_at: <%= 4.days.from_now.change(hour: 9, min: 0) %>
+  session_mode: 0
+  status: 0
+
+rafael_beatriz:
+  patient: rafael
+  professional: beatriz
+  scheduled_at: <%= 10.days.from_now.change(hour: 14, min: 0) %>
+  session_mode: 1
+  status: 0
+
+rafael_renata:
+  patient: rafael
+  professional: renata
+  scheduled_at: <%= 12.days.from_now.change(hour: 18, min: 30) %>
+  session_mode: 0
+  status: 0

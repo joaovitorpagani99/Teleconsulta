@@ -29,8 +29,8 @@ juliana:
   full_name: "Dra. Juliana Prado"
   crp: "CRP 06/123456"
   phone: "11991234567"
-  bio: "Psicologa clinica com foco em ansiedade, burnout e transicoes de carreira."
-  specialties: "Ansiedade, Burnout, TCC"
+  bio: "Psicologa clinica com foco em ansiedade, burnout e transicoes de carreira. Conduz psicoterapia online com base em TCC e estrategias praticas para organizacao emocional."
+  specialties: "Ansiedade, Burnout, TCC, Transicao de carreira"
   session_price_cents: 18000
   published: true
 
@@ -39,7 +39,57 @@ marina:
   full_name: "Dra. Marina Tavares"
   crp: "CRP 06/654321"
   phone: "11993456789"
-  bio: "Atendimento online para autoestima, relacionamentos e reorganizacao emocional."
+  bio: "Atendimento online para autoestima, relacionamentos e reorganizacao emocional, com escuta acolhedora e planejamento terapeutico gradual."
   specialties: "Autoestima, Relacionamentos, Psicoterapia online"
   session_price_cents: 22000
   published: false
+
+helena:
+  user: helena_professional_user
+  full_name: "Dra. Helena Albuquerque"
+  crp: "CRP 06/778811"
+  phone: "11995550101"
+  bio: "Neuropsicologa e psicoterapeuta com experiencia em avaliacao cognitiva, memoria, atencao e reabilitacao emocional de adultos e idosos."
+  specialties: "Neuropsicologia, Memoria, Atencao, Reabilitacao cognitiva"
+  session_price_cents: 26000
+  published: true
+
+thiago:
+  user: thiago_professional_user
+  full_name: "Dr. Thiago Vasconcelos"
+  crp: "CRP 06/882244"
+  phone: "11995550202"
+  bio: "Psicologo com atuacao em terapia cognitivo-comportamental para ansiedade, crises de panico, procrastinacao e desenvolvimento de rotina."
+  specialties: "TCC, Ansiedade, Panico, Procrastinacao"
+  session_price_cents: 19000
+  published: true
+
+beatriz:
+  user: beatriz_professional_user
+  full_name: "Dra. Beatriz Monteiro"
+  crp: "CRP 06/991155"
+  phone: "11995550303"
+  bio: "Psicologa infantil e orientadora parental, especializada em acolhimento de familias, regulacao emocional infantil e desenvolvimento socioafetivo."
+  specialties: "Psicologia infantil, Orientacao parental, Regulacao emocional, Desenvolvimento infantil"
+  session_price_cents: 21000
+  published: true
+
+lucas:
+  user: lucas_professional_user
+  full_name: "Dr. Lucas Ferraz"
+  crp: "CRP 06/113355"
+  phone: "11995550404"
+  bio: "Psicoterapeuta focado em terapia de casais, comunicacao nao violenta, vinculos afetivos e reconstrucao de acordos nas relacoes."
+  specialties: "Terapia de casais, Relacionamentos, Comunicacao, Vinculos afetivos"
+  session_price_cents: 24000
+  published: true
+
+renata:
+  user: renata_professional_user
+  full_name: "Dra. Renata Siqueira"
+  crp: "CRP 06/224466"
+  phone: "11995550505"
+  bio: "Psicologa clinica com foco em trauma, luto e violencias psicologicas, com abordagem sensivel, cuidadosa e centrada em seguranca emocional."
+  specialties: "Trauma, Luto, Violencia psicologica, EMDR"
+  session_price_cents: 23000
+  published: true
