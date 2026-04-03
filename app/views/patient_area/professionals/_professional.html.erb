@@ -1,0 +1,73 @@
+<%= render Ui::CardComponent.new(class_name: "h-full") do %>
+  <div id="<%= dom_id professional %>" class="flex h-full flex-col bg-[radial-gradient(circle_at_top,_rgba(231,242,241,0.9),_rgba(255,255,255,1)_58%)] p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="h-20 w-20 overflow-hidden rounded-[24px] border border-white bg-white shadow-[0_12px_30px_rgba(84,136,255,0.12)]">
+          <%= image_tag "branding/professional-avatar-placeholder.svg",
+                        alt: "Foto ficticia de perfil de #{professional.full_name}",
+                        class: "h-full w-full object-cover" %>
+        </div>
+
+        <div>
+          <p class="font-[Poppins] text-xl font-semibold text-slate-900"><%= professional.full_name %></p>
+          <p class="mt-1 font-[Inter] text-sm text-slate-500"><%= professional.crp %></p>
+        </div>
+      </div>
+
+      <div class="rounded-full bg-[#E7F2F1] px-3 py-1 text-xs font-semibold text-[#275C7C] shadow-sm">
+        Online
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-2">
+      <% professional.specialties.to_s.split(",").map(&:strip).reject(&:blank?).first(3).each do |specialty| %>
+        <span class="rounded-full bg-[#F1F7FF] px-3 py-1 text-xs font-semibold text-[#5488FF]">
+          <%= specialty %>
+        </span>
+      <% end %>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <div class="rounded-[18px] bg-white/80 p-4 shadow-sm ring-1 ring-slate-100">
+        <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Formato</p>
+        <p class="mt-2 font-[Poppins] text-base font-semibold text-slate-900">Videochamada</p>
+      </div>
+      <div class="rounded-[18px] bg-white/80 p-4 shadow-sm ring-1 ring-slate-100">
+        <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Sessão</p>
+        <p class="mt-2 font-[Poppins] text-base font-semibold text-[#5488FF]">
+          <%= number_to_currency(professional.session_price_cents / 100.0, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <p class="font-[Inter] text-sm font-semibold uppercase tracking-[0.08em] text-slate-400">Especialidades</p>
+      <p class="mt-2 font-[Inter] text-sm leading-6 text-slate-700">
+        <%= professional.specialties.presence || "Psicoterapia online" %>
+      </p>
+    </div>
+
+    <div class="mt-5">
+      <p class="line-clamp-4 font-[Inter] text-sm leading-6 text-slate-600">
+        <%= professional.bio.presence || "Profissional disponivel para atendimento online." %>
+      </p>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
+      <div class="max-w-[150px]">
+        <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Próximo passo</p>
+        <p class="mt-1 font-[Inter] text-sm leading-5 text-slate-600">
+          Veja o perfil completo e siga para os horários.
+        </p>
+      </div>
+
+      <%= render Ui::ButtonComponent.new(
+        label: "Ver perfil",
+        variant: :primary,
+        pill: true,
+        href: patient_professional_path(professional),
+        class: "min-w-[132px]"
+      ) %>
+    </div>
+  </div>
+<% end %>

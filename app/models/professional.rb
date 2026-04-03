@@ -27,6 +27,17 @@
 class Professional < ApplicationRecord
   belongs_to :user
 
+  scope :listed, -> { where(published: true) }
+  scope :search_by_term, lambda { |query|
+    return all if query.blank?
+
+    term = "%#{sanitize_sql_like(query.strip)}%"
+    where(
+      "full_name ILIKE :term OR specialties ILIKE :term OR bio ILIKE :term",
+      term: term
+    )
+  }
+
   validates :full_name, :crp, presence: true
   validates :user_id, uniqueness: true, allow_nil: true
   validates :crp, uniqueness: true

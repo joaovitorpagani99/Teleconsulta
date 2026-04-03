@@ -3,10 +3,17 @@
 require "test_helper"
 
 class Ui::SidebarComponentTest < ViewComponent::TestCase
-  def test_component_renders_something_useful
-    # assert_equal(
-    #   %(<span>Hello, components!</span>),
-    #   render_inline(Ui::SidebarComponent.new(message: "Hello, components!")).css("span").to_html
-    # )
+  def test_component_renders_title_and_items
+    render_inline(
+      Ui::SidebarComponent.new(
+        title: "Paciente",
+        items: [
+          { label: "Dashboard", href: "/app/paciente", icon: :dashboard, active: true }
+        ]
+      )
+    )
+
+    assert_text "Paciente"
+    assert_link "Dashboard", href: "/app/paciente"
   end
 end

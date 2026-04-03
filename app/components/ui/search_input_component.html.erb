@@ -1,0 +1,33 @@
+<div class="<%= wrapper_classes %>">
+  <label for="<%= input_id %>" class="sr-only"><%= label %></label>
+
+  <% if leading_icon.present? %>
+    <span class="flex h-6 w-6 shrink-0 items-center justify-center text-slate-500">
+      <%= helpers.heroicon leading_icon, variant: :outline, options: { class: "h-6 w-6" } %>
+    </span>
+  <% end %>
+
+  <input
+    id="<%= input_id %>"
+    type="search"
+    name="<%= name %>"
+    value="<%= value %>"
+    placeholder="<%= placeholder %>"
+    class="<%= input_classes %>"
+    <%= tag.attributes(options) %>>
+
+  <% if trailing_icon.present? %>
+    <span class="flex h-6 w-6 shrink-0 items-center justify-center text-slate-500">
+      <%= helpers.heroicon trailing_icon, variant: :outline, options: { class: "h-6 w-6" } %>
+    </span>
+  <% end %>
+
+  <% if submit_icon.present? %>
+    <button
+      type="submit"
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-50 hover:text-[#275C7C]"
+      aria-label="<%= submit_label %>">
+      <%= helpers.heroicon submit_icon, variant: :outline, options: { class: "h-6 w-6" } %>
+    </button>
+  <% end %>
+</div>

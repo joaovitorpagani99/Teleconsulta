@@ -22,18 +22,12 @@ Rails.application.routes.draw do
 
   namespace :patient_area, path: "app/paciente", as: :patient do
     root to: "dashboard#show"
+    resources :professionals, only: %i[index show]
   end
 
   namespace :professional_area, path: "app/profissional", as: :professional do
     root to: "dashboard#show"
   end
-
-  get "dashboard", to: "dashboards#show", as: :dashboard
-  get "dashboard/patient", to: "dashboards#patient", as: :patient_dashboard
-  get "dashboard/professional", to: "dashboards#professional", as: :professional_dashboard
-
-  resources :patients, only: %i[new create edit update show]
-  resources :professionals, only: %i[new create edit update show]
 
   if Rails.env.development?
     mount ViewComponent::Engine, at: "/rails/view_components"

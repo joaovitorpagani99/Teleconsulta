@@ -1,0 +1,92 @@
+<% content_for :title, @professional.full_name %>
+
+<div class="mx-auto w-full max-w-[1080px]">
+  <div class="mb-6">
+    <%= link_to patient_professionals_path, class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-700" do %>
+      <%= heroicon "arrow-left", variant: :outline, options: { class: "h-4 w-4" } %>
+      Voltar para profissionais
+    <% end %>
+  </div>
+
+  <%= render Ui::CardComponent.new do %>
+    <div class="grid gap-10 p-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-center gap-5">
+            <div class="h-24 w-24 overflow-hidden rounded-[28px] border border-white bg-[#E7F2F1] shadow-[0_18px_40px_rgba(84,136,255,0.16)]">
+              <%= image_tag "branding/professional-avatar-placeholder.svg",
+                            alt: "Foto ficticia de perfil de #{@professional.full_name}",
+                            class: "h-full w-full object-cover" %>
+            </div>
+
+            <div>
+              <h1 class="font-[Poppins] text-4xl font-bold text-[#275C7C]"><%= @professional.full_name %></h1>
+              <p class="mt-2 font-[Inter] text-base text-slate-500"><%= @professional.crp %></p>
+            </div>
+          </div>
+
+          <div class="rounded-full bg-[#E7F2F1] px-4 py-2 text-sm font-semibold text-[#275C7C]">
+            Atendimento online
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+          <% @professional.specialties.to_s.split(",").map(&:strip).reject(&:blank?).each do |specialty| %>
+            <span class="rounded-full bg-[#F1F7FF] px-3 py-1 text-xs font-semibold text-[#5488FF]">
+              <%= specialty %>
+            </span>
+          <% end %>
+        </div>
+
+        <div class="mt-8 grid gap-8 md:grid-cols-2">
+          <div>
+            <p class="font-[Inter] text-sm font-semibold uppercase tracking-[0.08em] text-slate-400">Especialidades</p>
+            <p class="mt-3 font-[Inter] text-base leading-7 text-slate-700">
+              <%= @professional.specialties.presence || "Psicoterapia online" %>
+            </p>
+          </div>
+
+          <div>
+            <p class="font-[Inter] text-sm font-semibold uppercase tracking-[0.08em] text-slate-400">Contato</p>
+            <p class="mt-3 font-[Inter] text-base leading-7 text-slate-700">
+              <%= @professional.phone.presence || "Contato indisponivel" %>
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <p class="font-[Inter] text-sm font-semibold uppercase tracking-[0.08em] text-slate-400">Sobre o profissional</p>
+          <p class="mt-3 font-[Inter] text-base leading-8 text-slate-700">
+            <%= @professional.bio.presence || "Profissional disponivel para acompanhamento psicologico online." %>
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <%= render Ui::CardComponent.new(class_name: "border border-slate-100 shadow-none") do %>
+          <div class="p-6">
+            <p class="font-[Inter] text-sm font-semibold uppercase tracking-[0.08em] text-slate-400">Valor da sessao</p>
+            <p class="mt-2 font-[Poppins] text-3xl font-bold text-[#5488FF]">
+              <%= number_to_currency(@professional.session_price_cents / 100.0, unit: "R$ ", separator: ",", delimiter: ".") %>
+            </p>
+
+            <p class="mt-6 font-[Inter] text-sm leading-6 text-slate-600">
+              No proximo passo vamos mostrar os horarios disponiveis e concluir o agendamento.
+            </p>
+
+            <div class="mt-8">
+              <%= render Ui::ButtonComponent.new(
+                label: "Agendar consulta",
+                variant: :primary,
+                size: :lg,
+                pill: true,
+                full_width: true,
+                href: "#"
+              ) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

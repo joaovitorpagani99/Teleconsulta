@@ -29,24 +29,24 @@ class Ui::SidebarNavItemComponent < ViewComponent::Base
     collapsed ? "hidden" : "block truncate"
   end
 
-  def icon_markup
+  def icon_name
     case icon.to_s
     when "dashboard"
-      "▦"
+      "squares-2x2"
     when "calendar"
-      "🗓"
+      "calendar-days"
     when "users"
-      "👥"
+      "users"
     when "messages"
-      "💬"
+      "chat-bubble-left-right"
     when "profile"
-      "👤"
+      "user-circle"
     when "settings"
-      "⚙"
+      "cog-6-tooth"
     when "stethoscope"
-      "🩺"
+      "briefcase"
     else
-      "•"
+      "ellipsis-horizontal-circle"
     end
   end
 end

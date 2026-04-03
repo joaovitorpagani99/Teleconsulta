@@ -1,0 +1,70 @@
+<% content_for :title, "Profissionais" %>
+
+<div class="mx-auto w-full max-w-[1180px]">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-2xl">
+      <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.22em] text-[#66BFD2]">Profissionais</p>
+      <h1 class="mt-3 font-[Poppins] text-4xl font-bold leading-tight text-[#275C7C] lg:text-[44px]">
+        Escolha com calma quem vai te acompanhar
+      </h1>
+      <p class="mt-3 font-[Inter] text-base leading-7 text-slate-600">
+        Veja especialidades, valores e uma breve apresentação antes de entrar no perfil completo do profissional.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+        <span class="text-[#5488FF]"><%= @professionals.size %></span> profissionais disponíveis
+      </div>
+      <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+        Atendimento online
+      </div>
+    </div>
+  </header>
+
+  <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="w-full max-w-[620px]">
+      <%= form_with url: patient_professionals_path, method: :get, class: "w-full" do %>
+        <%= render Ui::SearchInputComponent.new(
+          name: :query,
+          value: @query,
+          placeholder: "Encontre seu Psicólogo",
+          label: "Buscar profissionais",
+          trailing_icon: "arrow-up-right",
+          submit_icon: "funnel"
+        ) %>
+      <% end %>
+    </div>
+
+    <% if @query.present? %>
+      <div class="flex items-center gap-3">
+        <p class="font-[Inter] text-sm text-slate-500">
+          Resultado para <span class="font-semibold text-slate-800">"<%= @query %>"</span>
+        </p>
+
+        <%= link_to "Limpar busca", patient_professionals_path, class: "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @professionals.any? %>
+    <div class="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+      <% @professionals.each do |professional| %>
+        <%= render "professional", professional: professional %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render Ui::CardComponent.new(class_name: "mt-10") do %>
+      <div class="p-10 text-center">
+        <p class="font-[Poppins] text-2xl text-slate-900">
+          <%= @query.present? ? "Nenhum profissional encontrado para essa busca." : "Nenhum profissional disponivel no momento." %>
+        </p>
+        <% if @query.present? %>
+          <p class="mt-3 font-[Inter] text-base text-slate-600">
+            Tente buscar por nome, especialidade ou abordagem.
+          </p>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>
