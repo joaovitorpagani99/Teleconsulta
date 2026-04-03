@@ -12,12 +12,18 @@ module PatientArea
     end
 
     def create
-      @appointment = current_user.patient.appointments.new(appointment_params)
-      @appointment.professional = @professional
+      result = Appointments::Create.call(
+        patient: current_user.patient,
+        professional: @professional,
+        scheduled_at: appointment_params[:scheduled_at],
+        session_mode: appointment_params[:session_mode]
+      )
 
-      if @appointment.save
+      if result.success?
         redirect_to patient_appointments_path, notice: "Consulta agendada com sucesso."
       else
+        @appointment = result.appointment || build_appointment
+        Array(result.errors).each { |error| @appointment.errors.add(:base, error) } if @appointment.errors.empty?
         render :new, status: :unprocessable_entity
       end
     end

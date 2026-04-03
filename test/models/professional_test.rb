@@ -45,9 +45,9 @@ class ProfessionalTest < ActiveSupport::TestCase
 
     available_times = professional.available_times_for(selected_date)
 
-    assert available_times[:morning].present?
-    assert available_times[:afternoon].present?
-    assert available_times[:night].present?
+    assert_equal %i[morning afternoon night], available_times.keys
+    assert available_times.values.flatten.present?
+    assert_equal [], available_times[:night]
   end
 
   test "removes booked times from availability" do
@@ -57,5 +57,14 @@ class ProfessionalTest < ActiveSupport::TestCase
     available_times = professional.available_times_for(appointments(:camila_juliana).scheduled_at.to_date)
 
     assert_not_includes available_times.values.flatten, booked_time
+  end
+
+  test "removes blocked times from availability" do
+    professional = professionals(:juliana)
+    blocked_time = professional_time_offs(:juliana_blocked_slot).starts_at.strftime("%H:%M")
+
+    available_times = professional.available_times_for(professional_time_offs(:juliana_blocked_slot).starts_at.to_date)
+
+    assert_not_includes available_times.values.flatten, blocked_time
   end
 end

@@ -26,8 +26,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:patient_user)
 
     professional = professionals(:juliana)
-    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
-    selected_time = professional.available_times_for(selected_date).fetch(:morning).first
+    selected_date, selected_time = next_available_slot_for(professional)
 
     get new_patient_professional_appointment_url(
       professional,
@@ -49,8 +48,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:patient_user_two)
 
     professional = professionals(:juliana)
-    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
-    selected_time = professional.available_times_for(selected_date).fetch(:morning).first
+    selected_date, selected_time = next_available_slot_for(professional)
 
     assert_difference("Appointment.count", 1) do
       post patient_professional_appointment_url(professional), params: {
@@ -65,6 +63,25 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Consulta agendada com sucesso.", flash[:notice]
   end
 
+  test "does not create appointment when slot is blocked" do
+    sign_in users(:patient_user_two)
+
+    professional = professionals(:juliana)
+    blocked_start = professional_time_offs(:juliana_blocked_slot).starts_at
+
+    assert_no_difference("Appointment.count") do
+      post patient_professional_appointment_url(professional), params: {
+        appointment: {
+          scheduled_at: blocked_start,
+          session_mode: "video_call"
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_match "Esse horario esta indisponivel para o profissional.", response.body
+  end
+
   test "lists patient appointments" do
     sign_in users(:patient_user)
 
@@ -73,5 +90,14 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match professionals(:juliana).full_name, response.body
     assert_match "Minhas consultas", response.body
+  end
+
+  private
+
+  def next_available_slot_for(professional)
+    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
+    selected_time = professional.available_times_for(selected_date).values.flatten.first
+
+    [ selected_date, selected_time ]
   end
 end

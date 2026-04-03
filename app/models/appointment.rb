@@ -3,6 +3,8 @@
 # Table name: appointments
 #
 #  id              :bigint           not null, primary key
+#  cancelled_at    :datetime
+#  ends_at         :datetime         not null
 #  scheduled_at    :datetime         not null
 #  session_mode    :integer          default("video_call"), not null
 #  status          :integer          default("scheduled"), not null
@@ -30,12 +32,16 @@ class Appointment < ApplicationRecord
   enum :session_mode, { video_call: 0, phone_call: 1 }, prefix: true
   enum :status, { scheduled: 0, cancelled: 1 }, prefix: true
 
+  scope :scheduled, -> { where(status: :scheduled) }
   scope :upcoming, -> { where("scheduled_at >= ?", Time.current) }
   scope :ordered, -> { order(:scheduled_at) }
+  scope :overlapping, ->(starts_at, ends_at) { where("scheduled_at < ? AND ends_at > ?", ends_at, starts_at) }
 
-  validates :scheduled_at, presence: true, uniqueness: { scope: :professional_id }
+  validates :scheduled_at, :ends_at, presence: true
   validates :session_mode, :status, presence: true
   validate :scheduled_at_must_be_in_the_future
+  validate :ends_at_must_be_after_scheduled_at
+  validate :does_not_overlap_for_professional
 
   def self.session_mode_options
     [
@@ -50,5 +56,22 @@ class Appointment < ApplicationRecord
     return if scheduled_at.blank? || scheduled_at.future?
 
     errors.add(:scheduled_at, "deve ser no futuro")
+  end
+
+  def ends_at_must_be_after_scheduled_at
+    return if scheduled_at.blank? || ends_at.blank?
+    return if ends_at > scheduled_at
+
+    errors.add(:ends_at, "deve ser maior que o horario inicial")
+  end
+
+  def does_not_overlap_for_professional
+    return if professional.blank? || scheduled_at.blank? || ends_at.blank? || status_cancelled?
+
+    overlapping_scope = professional.appointments.scheduled.overlapping(scheduled_at, ends_at)
+    overlapping_scope = overlapping_scope.where.not(id: id) if persisted?
+    return unless overlapping_scope.exists?
+
+    errors.add(:scheduled_at, "conflita com outra consulta do profissional")
   end
 end

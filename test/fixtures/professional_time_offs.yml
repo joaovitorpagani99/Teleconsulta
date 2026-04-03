@@ -1,0 +1,47 @@
+# == Schema Information
+#
+# Table name: professional_time_offs
+#
+#  id              :bigint           not null, primary key
+#  ends_at         :datetime         not null
+#  kind            :integer          default("personal"), not null
+#  notes           :string
+#  starts_at       :datetime         not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  professional_id :bigint           not null
+#
+# Indexes
+#
+#  index_professional_time_offs_on_professional_and_range  (professional_id,starts_at,ends_at)
+#  index_professional_time_offs_on_professional_id         (professional_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (professional_id => professionals.id)
+#
+<%
+  def next_weekday_time(target_wday, hour:, min: 0, weeks_ahead: 0)
+    date = Date.current + 1.day
+    date += 1.day until date.wday == target_wday
+    date += weeks_ahead.weeks
+    Time.zone.local(date.year, date.month, date.day, hour, min, 0)
+  end
+
+  juliana_block_start = next_weekday_time(2, hour: 9, min: 30)
+  helena_vacation_start = next_weekday_time(3, weeks_ahead: 1, hour: 7, min: 0)
+%>
+
+juliana_blocked_slot:
+  professional: juliana
+  starts_at: <%= juliana_block_start %>
+  ends_at: <%= juliana_block_start + 75.minutes %>
+  kind: 3
+  notes: "Bloqueio para supervisao clinica"
+
+helena_vacation_morning:
+  professional: helena
+  starts_at: <%= helena_vacation_start %>
+  ends_at: <%= helena_vacation_start + 4.hours %>
+  kind: 1
+  notes: "Periodo reservado"

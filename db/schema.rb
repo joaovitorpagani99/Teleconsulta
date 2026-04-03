@@ -10,12 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_233100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "appointments", force: :cascade do |t|
+    t.datetime "cancelled_at"
     t.datetime "created_at", null: false
+    t.datetime "ends_at", null: false
     t.bigint "patient_id", null: false
     t.bigint "professional_id", null: false
     t.datetime "scheduled_at", null: false
@@ -36,6 +38,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_220000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_patients_on_user_id", unique: true
+  end
+
+  create_table "professional_schedules", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.integer "break_duration_minutes", default: 15, null: false
+    t.datetime "created_at", null: false
+    t.time "ends_at", null: false
+    t.time "lunch_ends_at"
+    t.time "lunch_starts_at"
+    t.bigint "professional_id", null: false
+    t.integer "slot_duration_minutes", default: 60, null: false
+    t.time "starts_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "weekday", null: false
+    t.index ["professional_id", "weekday"], name: "index_professional_schedules_on_professional_id_and_weekday", unique: true
+    t.index ["professional_id"], name: "index_professional_schedules_on_professional_id"
+  end
+
+  create_table "professional_time_offs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "ends_at", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "notes"
+    t.bigint "professional_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["professional_id", "starts_at", "ends_at"], name: "index_professional_time_offs_on_professional_and_range"
+    t.index ["professional_id"], name: "index_professional_time_offs_on_professional_id"
   end
 
   create_table "professionals", force: :cascade do |t|
@@ -71,5 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_220000) do
   add_foreign_key "appointments", "patients"
   add_foreign_key "appointments", "professionals"
   add_foreign_key "patients", "users"
+  add_foreign_key "professional_schedules", "professionals"
+  add_foreign_key "professional_time_offs", "professionals"
   add_foreign_key "professionals", "users"
 end

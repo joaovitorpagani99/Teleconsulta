@@ -3,6 +3,8 @@
 # Table name: appointments
 #
 #  id              :bigint           not null, primary key
+#  cancelled_at    :datetime
+#  ends_at         :datetime         not null
 #  scheduled_at    :datetime         not null
 #  session_mode    :integer          default("video_call"), not null
 #  status          :integer          default("scheduled"), not null
@@ -35,6 +37,7 @@ class AppointmentTest < ActiveSupport::TestCase
       patient: patients(:camila),
       professional: professionals(:juliana),
       scheduled_at: 1.hour.ago,
+      ends_at: 1.minute.ago,
       session_mode: :video_call,
       status: :scheduled
     )
@@ -48,11 +51,41 @@ class AppointmentTest < ActiveSupport::TestCase
       patient: patients(:rafael),
       professional: appointments(:camila_juliana).professional,
       scheduled_at: appointments(:camila_juliana).scheduled_at,
+      ends_at: appointments(:camila_juliana).ends_at,
       session_mode: :phone_call,
       status: :scheduled
     )
 
     assert_not duplicated_appointment.valid?
-    assert duplicated_appointment.errors.added?(:scheduled_at, :taken, value: appointments(:camila_juliana).scheduled_at)
+    assert_includes duplicated_appointment.errors[:scheduled_at], "conflita com outra consulta do profissional"
+  end
+
+  test "does not allow overlapping appointments for the same professional" do
+    appointment = Appointment.new(
+      patient: patients(:rafael),
+      professional: appointments(:camila_juliana).professional,
+      scheduled_at: appointments(:camila_juliana).scheduled_at + 30.minutes,
+      ends_at: appointments(:camila_juliana).ends_at + 30.minutes,
+      session_mode: :video_call,
+      status: :scheduled
+    )
+
+    assert_not appointment.valid?
+    assert_includes appointment.errors[:scheduled_at], "conflita com outra consulta do profissional"
+  end
+
+  test "requires ends_at after scheduled_at" do
+    starts_at = 2.days.from_now.change(hour: 9, min: 0, sec: 0)
+    appointment = Appointment.new(
+      patient: patients(:camila),
+      professional: professionals(:juliana),
+      scheduled_at: starts_at,
+      ends_at: starts_at,
+      session_mode: :video_call,
+      status: :scheduled
+    )
+
+    assert_not appointment.valid?
+    assert_includes appointment.errors[:ends_at], "deve ser maior que o horario inicial"
   end
 end

@@ -3,6 +3,8 @@
 # Table name: appointments
 #
 #  id              :bigint           not null, primary key
+#  cancelled_at    :datetime
+#  ends_at         :datetime         not null
 #  scheduled_at    :datetime         not null
 #  session_mode    :integer          default("video_call"), not null
 #  status          :integer          default("scheduled"), not null
@@ -23,44 +25,70 @@
 #  fk_rails_...  (patient_id => patients.id)
 #  fk_rails_...  (professional_id => professionals.id)
 #
+<%
+  def next_weekday(target_wday, weeks_ahead: 0, hour: 9, min: 0)
+    date = Date.current + 1.day
+    date += 1.day until date.wday == target_wday
+    date += weeks_ahead.weeks
+    Time.zone.local(date.year, date.month, date.day, hour, min, 0)
+  end
+
+  def appointment_end(starts_at, minutes = 60)
+    starts_at + minutes.minutes
+  end
+
+  camila_juliana_start = next_weekday(1, hour: 15, min: 30)
+  camila_helena_start = next_weekday(2, hour: 10, min: 45)
+  camila_lucas_start = next_weekday(3, hour: 16, min: 45)
+  rafael_thiago_start = next_weekday(4, hour: 9, min: 30)
+  rafael_beatriz_start = next_weekday(5, hour: 14, min: 15)
+  rafael_renata_start = next_weekday(1, weeks_ahead: 1, hour: 13, min: 0)
+%>
+
 camila_juliana:
   patient: camila
   professional: juliana
-  scheduled_at: <%= 3.days.from_now.change(hour: 15, min: 0) %>
+  scheduled_at: <%= camila_juliana_start %>
+  ends_at: <%= appointment_end(camila_juliana_start) %>
   session_mode: 0
   status: 0
 
 camila_helena:
   patient: camila
   professional: helena
-  scheduled_at: <%= 5.days.from_now.change(hour: 10, min: 30) %>
+  scheduled_at: <%= camila_helena_start %>
+  ends_at: <%= appointment_end(camila_helena_start) %>
   session_mode: 0
   status: 0
 
 camila_lucas:
   patient: camila
   professional: lucas
-  scheduled_at: <%= 8.days.from_now.change(hour: 19, min: 0) %>
+  scheduled_at: <%= camila_lucas_start %>
+  ends_at: <%= appointment_end(camila_lucas_start) %>
   session_mode: 1
   status: 0
 
 rafael_thiago:
   patient: rafael
   professional: thiago
-  scheduled_at: <%= 4.days.from_now.change(hour: 9, min: 0) %>
+  scheduled_at: <%= rafael_thiago_start %>
+  ends_at: <%= appointment_end(rafael_thiago_start) %>
   session_mode: 0
   status: 0
 
 rafael_beatriz:
   patient: rafael
   professional: beatriz
-  scheduled_at: <%= 10.days.from_now.change(hour: 14, min: 0) %>
+  scheduled_at: <%= rafael_beatriz_start %>
+  ends_at: <%= appointment_end(rafael_beatriz_start) %>
   session_mode: 1
   status: 0
 
 rafael_renata:
   patient: rafael
   professional: renata
-  scheduled_at: <%= 12.days.from_now.change(hour: 18, min: 30) %>
+  scheduled_at: <%= rafael_renata_start %>
+  ends_at: <%= appointment_end(rafael_renata_start) %>
   session_mode: 0
   status: 0

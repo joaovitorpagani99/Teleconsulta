@@ -1,0 +1,34 @@
+require "test_helper"
+
+module Appointments
+  class CancelTest < ActiveSupport::TestCase
+    test "allows patient to cancel own appointment" do
+      appointment = appointments(:camila_helena)
+
+      result = Cancel.call(appointment: appointment, actor: appointment.patient.user)
+
+      assert result.success?
+      assert appointment.reload.status_cancelled?
+      assert appointment.cancelled_at.present?
+    end
+
+    test "allows professional to cancel own appointment" do
+      appointment = appointments(:rafael_thiago)
+
+      result = Cancel.call(appointment: appointment, actor: appointment.professional.user)
+
+      assert result.success?
+      assert appointment.reload.status_cancelled?
+    end
+
+    test "blocks unrelated actor" do
+      appointment = appointments(:camila_lucas)
+
+      result = Cancel.call(appointment: appointment, actor: users(:professional_user))
+
+      assert result.failure?
+      assert_equal "not_allowed", result.error
+      assert appointment.reload.status_scheduled?
+    end
+  end
+end

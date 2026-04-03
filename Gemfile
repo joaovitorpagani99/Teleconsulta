@@ -76,3 +76,4 @@ gem "simple_calendar"
 gem "view_component"
 
 gem "heroicon-rails", "~> 0.2.9"
+gem "interactor", "~> 3.2"
