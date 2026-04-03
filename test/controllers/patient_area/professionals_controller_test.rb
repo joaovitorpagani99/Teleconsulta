@@ -24,6 +24,7 @@ class PatientArea::ProfessionalsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match professionals(:juliana).full_name, response.body
     assert_no_match professionals(:marina).full_name, response.body
+    assert_match 'data-turbo-frame="_top"', response.body
   end
 
   test "shows a published professional" do

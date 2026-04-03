@@ -25,3 +25,8 @@ bundle install
 bin/rails db:create
 bin/rails db:migrate
 bin/rails server
+```
+
+## Documentacao
+
+- [Especificacao de requisitos atualizada](docs/especificacao-requisitos.md)

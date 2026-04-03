@@ -27,7 +27,7 @@
   ]
 %>
 
-<div class="mx-auto w-full max-w-[1120px] space-y-8">
+<div class="mx-auto w-full max-w-[1360px] space-y-8 2xl:max-w-[1480px]">
   <div>
     <%= link_to patient_professionals_path, class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "h-4 w-4" } %>
@@ -35,100 +35,139 @@
     <% end %>
   </div>
 
-  <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
-    <section class="overflow-hidden rounded-[32px] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
-      <div class="relative overflow-hidden px-8 py-10 sm:px-10">
-        <div class="absolute inset-x-0 top-0 h-36 bg-[linear-gradient(135deg,#E7F2F1_0%,#F5FBFB_55%,#FFFFFF_100%)]"></div>
-        <div class="absolute -right-10 top-6 h-28 w-28 rounded-full bg-[#66BFD2]/10 blur-2xl"></div>
+  <div class="grid gap-6 lg:gap-8 xl:grid-cols-[minmax(0,1.2fr)_340px] xl:items-start">
+    <div class="space-y-6 lg:space-y-8">
+      <section class="overflow-hidden rounded-[32px] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
+        <div class="relative overflow-hidden px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
+          <div class="absolute inset-x-0 top-0 h-36 bg-[linear-gradient(135deg,#E7F2F1_0%,#F5FBFB_55%,#FFFFFF_100%)]"></div>
+          <div class="absolute -right-10 top-6 h-28 w-28 rounded-full bg-[#66BFD2]/10 blur-2xl"></div>
 
-        <div class="relative">
-          <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-            <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
-              <div class="h-28 w-28 shrink-0 overflow-hidden rounded-[30px] border-[6px] border-white bg-[#E7F2F1] shadow-[0_24px_60px_rgba(84,136,255,0.16)] sm:h-32 sm:w-32">
-                <%= image_tag "branding/professional-avatar-placeholder.svg",
-                              alt: "Foto ficticia de perfil de #{@professional.full_name}",
-                              class: "h-full w-full object-cover" %>
-              </div>
-
-              <div class="max-w-[560px]">
-                <div class="flex flex-wrap items-center gap-3">
-                  <span class="inline-flex items-center rounded-full bg-[#EAF6F9] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#275C7C]">
-                    Atendimento online
-                  </span>
-                  <span class="inline-flex items-center rounded-full bg-[#F4F8FF] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#5488FF]">
-                    CRP <%= @professional.crp %>
-                  </span>
+          <div class="relative">
+            <div class="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+              <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div class="h-28 w-28 shrink-0 overflow-hidden rounded-[30px] border-[6px] border-white bg-[#E7F2F1] shadow-[0_24px_60px_rgba(84,136,255,0.16)] sm:h-32 sm:w-32">
+                  <%= image_tag "branding/professional-avatar-placeholder.svg",
+                                alt: "Foto ficticia de perfil de #{@professional.full_name}",
+                                class: "h-full w-full object-cover" %>
                 </div>
 
-                <h1 class="mt-5 font-[Poppins] text-3xl font-bold leading-tight text-[#16364A] sm:text-4xl">
-                  <%= @professional.full_name %>
-                </h1>
+                <div class="max-w-[680px]">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center rounded-full bg-[#EAF6F9] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#275C7C]">
+                      Atendimento online
+                    </span>
+                    <span class="inline-flex items-center rounded-full bg-[#F4F8FF] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#5488FF]">
+                      CRP <%= @professional.crp %>
+                    </span>
+                  </div>
 
-                <p class="mt-4 max-w-2xl font-[Inter] text-[15px] leading-7 text-slate-600 sm:text-base">
-                  <%= @professional.bio.presence || "Profissional disponivel para acolher sua demanda com escuta cuidadosa, processo estruturado e acompanhamento psicologico online." %>
-                </p>
+                  <h1 class="mt-4 font-[Poppins] text-[30px] font-bold leading-tight text-[#16364A] lg:text-[38px]">
+                    <%= @professional.full_name %>
+                  </h1>
 
-                <div class="mt-6 flex flex-wrap gap-2.5">
-                  <% if specialties.any? %>
-                    <% specialties.each do |specialty| %>
+                  <p class="mt-3 max-w-3xl font-[Inter] text-[15px] leading-7 text-slate-600 sm:text-base">
+                    <%= @professional.bio.presence || "Profissional disponivel para acolher sua demanda com escuta cuidadosa, processo estruturado e acompanhamento psicologico online." %>
+                  </p>
+
+                  <div class="mt-5 flex flex-wrap gap-2.5">
+                    <% if specialties.any? %>
+                      <% specialties.each do |specialty| %>
+                        <span class="rounded-full border border-[#DCE7F5] bg-[#F8FBFF] px-4 py-2 text-sm font-medium text-[#275C7C]">
+                          <%= specialty %>
+                        </span>
+                      <% end %>
+                    <% else %>
                       <span class="rounded-full border border-[#DCE7F5] bg-[#F8FBFF] px-4 py-2 text-sm font-medium text-[#275C7C]">
-                        <%= specialty %>
+                        Psicoterapia online
                       </span>
                     <% end %>
-                  <% else %>
-                    <span class="rounded-full border border-[#DCE7F5] bg-[#F8FBFF] px-4 py-2 text-sm font-medium text-[#275C7C]">
-                      Psicoterapia online
-                    </span>
-                  <% end %>
+                  </div>
                 </div>
+              </div>
+
+              <div class="flex items-center gap-3 self-start xl:pt-1">
+                <% [
+                  [ "phone", @professional.phone.present? ? "Contato disponivel" : "Contato sera liberado no agendamento" ],
+                  [ "chat-bubble-left-right", "Resposta humanizada" ],
+                  [ "calendar-days", "Agenda organizada" ]
+                ].each do |icon, label| %>
+                  <div class="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#66BFD2] hover:text-[#275C7C]">
+                    <%= heroicon icon, variant: :outline, options: { class: "h-5 w-5" } %>
+                    <span class="pointer-events-none absolute -bottom-9 left-1/2 hidden -translate-x-1/2 rounded-full bg-[#16364A] px-3 py-1 text-[11px] font-medium text-white shadow-lg group-hover:block">
+                      <%= label %>
+                    </span>
+                  </div>
+                <% end %>
               </div>
             </div>
 
-            <div class="flex items-center gap-3 self-start">
-              <% [
-                [ "phone", @professional.phone.present? ? "Contato disponivel" : "Contato sera liberado no agendamento" ],
-                [ "chat-bubble-left-right", "Resposta humanizada" ],
-                [ "calendar-days", "Agenda organizada" ]
-              ].each do |icon, label| %>
-                <div class="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#66BFD2] hover:text-[#275C7C]">
-                  <%= heroicon icon, variant: :outline, options: { class: "h-5 w-5" } %>
-                  <span class="pointer-events-none absolute -bottom-9 left-1/2 hidden -translate-x-1/2 rounded-full bg-[#16364A] px-3 py-1 text-[11px] font-medium text-white shadow-lg group-hover:block">
-                    <%= label %>
-                  </span>
-                </div>
-              <% end %>
-            </div>
-          </div>
+            <div class="mt-8 grid gap-4 lg:grid-cols-3">
+              <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
+                <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Formato</p>
+                <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">Consulta online</p>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Encontro por video com acompanhamento individual.</p>
+              </div>
 
-          <div class="mt-10 grid gap-4 sm:grid-cols-3">
-            <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
-              <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Formato</p>
-              <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">Consulta online</p>
-              <p class="mt-2 text-sm leading-6 text-slate-500">Encontro por video com acompanhamento individual.</p>
-            </div>
+              <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
+                <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Contato</p>
+                <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">
+                  <%= @professional.phone.presence || "A combinar" %>
+                </p>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Voce recebe os detalhes completos ao confirmar o agendamento.</p>
+              </div>
 
-            <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
-              <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Contato</p>
-              <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">
-                <%= @professional.phone.presence || "A combinar" %>
-              </p>
-              <p class="mt-2 text-sm leading-6 text-slate-500">Voce recebe os detalhes completos ao confirmar o agendamento.</p>
-            </div>
-
-            <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
-              <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Investimento</p>
-              <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">
-                <%= number_to_currency(@professional.session_price_cents / 100.0, unit: "R$ ", separator: ",", delimiter: ".") %>
-              </p>
-              <p class="mt-2 text-sm leading-6 text-slate-500">Sessao individual pensada para o seu ritmo e objetivo atual.</p>
+              <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
+                <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Investimento</p>
+                <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">
+                  <%= number_to_currency(@professional.session_price_cents / 100.0, unit: "R$ ", separator: ",", delimiter: ".") %>
+                </p>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Sessao individual pensada para o seu ritmo e objetivo atual.</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <aside class="space-y-6">
-      <section class="rounded-[32px] bg-white p-7 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
+      <section class="rounded-[32px] bg-white p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:p-8 lg:p-10">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Trajetoria profissional</p>
+            <h2 class="mt-3 font-[Poppins] text-[30px] font-bold text-[#16364A]">Conheca melhor a abordagem desta profissional</h2>
+          </div>
+
+          <div class="inline-flex items-center gap-2 rounded-full bg-[#EAF6F9] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#275C7C]">
+            <%= heroicon "sparkles", variant: :solid, options: { class: "h-4 w-4" } %>
+            Perfil verificado
+          </div>
+        </div>
+
+        <div class="relative mt-8 space-y-5 before:absolute before:left-[19px] before:top-4 before:h-[calc(100%-32px)] before:w-px before:bg-[#D7E5EF]">
+          <% profile_sections.each_with_index do |section, index| %>
+            <article class="relative flex gap-5">
+              <div class="relative z-10 mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full <%= index.zero? ? "bg-[#275C7C]" : "bg-[#DDECF0]" %>">
+                <span class="h-3 w-3 rounded-full <%= index.zero? ? "bg-white" : "bg-[#275C7C]" %>"></span>
+              </div>
+
+              <div class="w-full rounded-[28px] border border-slate-100 bg-[#FBFDFE] p-5 lg:p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                <h3 class="font-[Poppins] text-xl font-semibold text-[#16364A]"><%= section[:title] %></h3>
+
+                <ul class="mt-4 space-y-3">
+                  <% section[:items].each do |item| %>
+                    <li class="flex items-start gap-3">
+                      <span class="mt-2 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-[#66BFD2]"></span>
+                      <span class="font-[Inter] text-[15px] leading-7 text-slate-600"><%= item %></span>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      </section>
+    </div>
+
+    <aside class="space-y-6 xl:sticky xl:top-6">
+      <section class="rounded-[32px] bg-white p-6 lg:p-7 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
         <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Atendimento</p>
         <h2 class="mt-4 font-[Poppins] text-[32px] font-bold text-[#16364A]">60 minutos</h2>
         <p class="mt-3 font-[Inter] text-sm leading-6 text-slate-500">
@@ -151,7 +190,7 @@
         </div>
       </section>
 
-      <section class="rounded-[32px] bg-[linear-gradient(180deg,#275C7C_0%,#1F4961_100%)] p-7 text-white shadow-[0_24px_80px_rgba(39,92,124,0.24)]">
+      <section class="rounded-[32px] bg-[linear-gradient(180deg,#275C7C_0%,#1F4961_100%)] p-6 lg:p-7 text-white shadow-[0_24px_80px_rgba(39,92,124,0.24)]">
         <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.18em] text-white/65">Especialidades</p>
         <h2 class="mt-4 font-[Poppins] text-[28px] font-bold leading-tight">Areas em que esta profissional pode te acompanhar</h2>
 
@@ -178,48 +217,7 @@
           ) %>
         </div>
       </section>
-    </aside>
-  </div>
-
-  <section class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
-    <div class="rounded-[32px] bg-white p-8 shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:p-10">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Trajetoria profissional</p>
-          <h2 class="mt-3 font-[Poppins] text-[30px] font-bold text-[#16364A]">Conheca melhor a abordagem desta profissional</h2>
-        </div>
-
-        <div class="inline-flex items-center gap-2 rounded-full bg-[#EAF6F9] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#275C7C]">
-          <%= heroicon "sparkles", variant: :solid, options: { class: "h-4 w-4" } %>
-          Perfil verificado
-        </div>
-      </div>
-
-      <div class="relative mt-10 space-y-6 before:absolute before:left-[19px] before:top-4 before:h-[calc(100%-32px)] before:w-px before:bg-[#D7E5EF]">
-        <% profile_sections.each_with_index do |section, index| %>
-          <article class="relative flex gap-5">
-            <div class="relative z-10 mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full <%= index.zero? ? "bg-[#275C7C]" : "bg-[#DDECF0]" %>">
-              <span class="h-3 w-3 rounded-full <%= index.zero? ? "bg-white" : "bg-[#275C7C]" %>"></span>
-            </div>
-
-            <div class="w-full rounded-[28px] border border-slate-100 bg-[#FBFDFE] p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
-              <h3 class="font-[Poppins] text-xl font-semibold text-[#16364A]"><%= section[:title] %></h3>
-
-              <ul class="mt-4 space-y-3">
-                <% section[:items].each do |item| %>
-                  <li class="flex items-start gap-3">
-                    <span class="mt-2 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-[#66BFD2]"></span>
-                    <span class="font-[Inter] text-[15px] leading-7 text-slate-600"><%= item %></span>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
-          </article>
-        <% end %>
-      </div>
-    </div>
-
-    <div class="rounded-[32px] border border-dashed border-[#C8DCE4] bg-[#F8FBFC] p-7">
+      <div class="rounded-[32px] border border-dashed border-[#C8DCE4] bg-[#F8FBFC] p-6 lg:p-7">
       <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Proximo passo</p>
       <h2 class="mt-4 font-[Poppins] text-[28px] font-bold leading-tight text-[#16364A]">Ao continuar, voce escolhe data, horario e modelo de sessao</h2>
       <p class="mt-4 font-[Inter] text-sm leading-7 text-slate-600">
@@ -243,6 +241,7 @@
           </li>
         </ul>
       </div>
-    </div>
-  </section>
+      </div>
+    </aside>
+  </div>
 </div>

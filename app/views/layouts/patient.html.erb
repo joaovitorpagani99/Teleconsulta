@@ -23,7 +23,7 @@
   <body class="min-h-screen bg-[#E7F2F1] text-slate-900">
     <%= render "shared/flash_container" %>
 
-    <div class="flex min-h-screen bg-slate-50">
+    <div class="flex min-h-screen items-start bg-slate-50">
     <%= render Ui::SidebarComponent.new(title: "Paciente", items: patient_sidebar_items(request.path) ) do |sidebar| %>
         <% sidebar.with_brand do %>
         S
@@ -42,7 +42,7 @@
         <% end %>
     <% end %>
 
-    <main class="flex-1 p-6">
+    <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 xl:px-10">
         <%= yield %>
     </main>
     </div>
