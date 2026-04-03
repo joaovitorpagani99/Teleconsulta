@@ -93,3 +93,228 @@ renata:
   specialties: "Trauma, Luto, Violencia psicologica, EMDR"
   session_price_cents: 23000
   published: true
+
+<%
+  extra_professionals = [
+    {
+      key: "amanda",
+      full_name: "Dra. Amanda Queiroz",
+      crp: "CRP 06/300001",
+      phone: "11995550601",
+      bio: "Psicologa clinica com foco em ansiedade generalizada, autoestima e desenvolvimento de autonomia emocional em adultos jovens.",
+      specialties: "Ansiedade, Autoestima, Autonomia emocional, Adultos jovens",
+      session_price_cents: 17500
+    },
+    {
+      key: "bruno",
+      full_name: "Dr. Bruno Alencar",
+      crp: "CRP 06/300002",
+      phone: "11995550602",
+      bio: "Psicologo voltado para saude mental masculina, regulacao emocional, estresse ocupacional e organizacao de rotina.",
+      specialties: "Saude mental masculina, Estresse, Rotina, Regulacao emocional",
+      session_price_cents: 18000
+    },
+    {
+      key: "carolina",
+      full_name: "Dra. Carolina Peixoto",
+      crp: "CRP 06/300003",
+      phone: "11995550603",
+      bio: "Psicoterapeuta especializada em relacionamentos, dependencia emocional e fortalecimento de limites afetivos.",
+      specialties: "Relacionamentos, Dependencia emocional, Limites, Autoestima",
+      session_price_cents: 19500
+    },
+    {
+      key: "daniel",
+      full_name: "Dr. Daniel Matos",
+      crp: "CRP 06/300004",
+      phone: "11995550604",
+      bio: "Psicologo com atuacao em TCC para fobias, ansiedade social e exposicao gradual com acompanhamento estruturado.",
+      specialties: "TCC, Ansiedade social, Fobias, Exposicao gradual",
+      session_price_cents: 18500
+    },
+    {
+      key: "elisa",
+      full_name: "Dra. Elisa Nogueira",
+      crp: "CRP 06/300005",
+      phone: "11995550605",
+      bio: "Especialista em luto, perdas afetivas e reorganizacao emocional em momentos de transicao e despedida.",
+      specialties: "Luto, Perdas, Transicoes, Acolhimento emocional",
+      session_price_cents: 20500
+    },
+    {
+      key: "felipe",
+      full_name: "Dr. Felipe Gandra",
+      crp: "CRP 06/300006",
+      phone: "11995550606",
+      bio: "Atendimento psicologico para procrastinacao, foco, produtividade saudavel e esgotamento por excesso de cobranca.",
+      specialties: "Procrastinacao, Foco, Produtividade, Burnout",
+      session_price_cents: 17800
+    },
+    {
+      key: "gabriela",
+      full_name: "Dra. Gabriela Leme",
+      crp: "CRP 06/300007",
+      phone: "11995550607",
+      bio: "Psicologa perinatal com escuta especializada em gestacao, puerpuerio, maternidade e identidade feminina.",
+      specialties: "Perinatalidade, Maternidade, Puerperio, Identidade feminina",
+      session_price_cents: 22500
+    },
+    {
+      key: "henrique",
+      full_name: "Dr. Henrique Barros",
+      crp: "CRP 06/300008",
+      phone: "11995550608",
+      bio: "Psicologo com pratica em neurodivergencia, TDAH em adultos e adaptacao de rotina com estrategias personalizadas.",
+      specialties: "TDAH, Neurodivergencia, Rotina, Adultos",
+      session_price_cents: 24000
+    },
+    {
+      key: "isabela",
+      full_name: "Dra. Isabela Dantas",
+      crp: "CRP 06/300009",
+      phone: "11995550609",
+      bio: "Psicologa clinica com foco em trauma complexo, seguranca emocional e reconstrucoes pos-relacoes abusivas.",
+      specialties: "Trauma complexo, Seguranca emocional, Relacoes abusivas, EMDR",
+      session_price_cents: 23500
+    },
+    {
+      key: "joao",
+      full_name: "Dr. Joao Vilela",
+      crp: "CRP 06/300010",
+      phone: "11995550610",
+      bio: "Atendimento para adolescentes e jovens adultos com foco em identidade, conflitos familiares e ansiedade escolar.",
+      specialties: "Adolescentes, Conflitos familiares, Identidade, Ansiedade escolar",
+      session_price_cents: 17000
+    },
+    {
+      key: "karina",
+      full_name: "Dra. Karina Xavier",
+      crp: "CRP 06/300011",
+      phone: "11995550611",
+      bio: "Especialista em psicossomatica, escuta corporal e compreensao emocional de sintomas cronicos relacionados ao estresse.",
+      specialties: "Psicossomatica, Corpo e mente, Estresse cronico, Ansiedade",
+      session_price_cents: 21500
+    },
+    {
+      key: "leonardo",
+      full_name: "Dr. Leonardo Pires",
+      crp: "CRP 06/300012",
+      phone: "11995550612",
+      bio: "Psicologo de orientacao fenomenologica para crises existenciais, sentido de vida e tomada de decisao.",
+      specialties: "Crise existencial, Sentido de vida, Decisao, Fenomenologia",
+      session_price_cents: 19000
+    },
+    {
+      key: "manuela",
+      full_name: "Dra. Manuela Faria",
+      crp: "CRP 06/300013",
+      phone: "11995550613",
+      bio: "Psicologa clinica com experiencia em acolhimento de mulheres, autoestima, relacionamentos e dependencia emocional.",
+      specialties: "Mulheres, Autoestima, Dependencia emocional, Relacionamentos",
+      session_price_cents: 19800
+    },
+    {
+      key: "nicolas",
+      full_name: "Dr. Nicolas Rezende",
+      crp: "CRP 06/300014",
+      phone: "11995550614",
+      bio: "Psicoterapeuta com foco em transtornos do humor, depressao e estruturacao de rede de apoio no cotidiano.",
+      specialties: "Depressao, Humor, Rede de apoio, Psicoterapia online",
+      session_price_cents: 18200
+    },
+    {
+      key: "olivia",
+      full_name: "Dra. Olivia Campos",
+      crp: "CRP 06/300015",
+      phone: "11995550615",
+      bio: "Neuropsicologa com enfase em atencao, memoria, envelhecimento saudavel e acompanhamento de familias cuidadoras.",
+      specialties: "Neuropsicologia, Atencao, Memoria, Envelhecimento",
+      session_price_cents: 25500
+    },
+    {
+      key: "patricia",
+      full_name: "Dra. Patricia Azevedo",
+      crp: "CRP 06/300016",
+      phone: "11995550616",
+      bio: "Psicologa infantil com atuacao em manejo comportamental, rotina escolar e desenvolvimento de habilidades sociais.",
+      specialties: "Psicologia infantil, Habilidades sociais, Escola, Comportamento",
+      session_price_cents: 21000
+    },
+    {
+      key: "rafaela",
+      full_name: "Dra. Rafaela Pimentel",
+      crp: "CRP 06/300017",
+      phone: "11995550617",
+      bio: "Psicologa especializada em infertilidade, reproducao assistida e impacto emocional de jornadas reprodutivas.",
+      specialties: "Infertilidade, Reproducao assistida, Luto, Psicologia da mulher",
+      session_price_cents: 22800
+    },
+    {
+      key: "samuel",
+      full_name: "Dr. Samuel Teles",
+      crp: "CRP 06/300018",
+      phone: "11995550618",
+      bio: "Psicologo com foco em compulsao alimentar, imagem corporal e construcao de relacao mais gentil com o corpo.",
+      specialties: "Compulsao alimentar, Imagem corporal, Autoestima, TCC",
+      session_price_cents: 20800
+    },
+    {
+      key: "tatiane",
+      full_name: "Dra. Tatiane Mello",
+      crp: "CRP 06/300019",
+      phone: "11995550619",
+      bio: "Atendimento para transtornos de ansiedade, ataques de panico e desenvolvimento de seguranca interna no dia a dia.",
+      specialties: "Ansiedade, Panico, Seguranca interna, TCC",
+      session_price_cents: 18600
+    },
+    {
+      key: "vinicius",
+      full_name: "Dr. Vinicius Braga",
+      crp: "CRP 06/300020",
+      phone: "11995550620",
+      bio: "Psicologo clinico especializado em terapia de casais, sexualidade e restauracao de dialogo nos vinculos afetivos.",
+      specialties: "Terapia de casais, Sexualidade, Comunicacao, Vinculos",
+      session_price_cents: 24500
+    },
+    {
+      key: "yasmin",
+      full_name: "Dra. Yasmin Duarte",
+      crp: "CRP 06/300021",
+      phone: "11995550621",
+      bio: "Psicologa de orientacao psicanalitica com foco em repeticoes afetivas, sofrimento amoroso e elaboracao subjetiva.",
+      specialties: "Psicanalise, Sofrimento amoroso, Repeticao afetiva, Escuta clinica",
+      session_price_cents: 20000
+    },
+    {
+      key: "aline",
+      full_name: "Dra. Aline Resende",
+      crp: "CRP 06/300022",
+      phone: "11995550622",
+      bio: "Psicologa voltada para carreira, sindrome da impostora, autoconfianca profissional e comunicacao no trabalho.",
+      specialties: "Carreira, Sindrome da impostora, Autoconfianca, Trabalho",
+      session_price_cents: 19200
+    },
+    {
+      key: "caio",
+      full_name: "Dr. Caio Moreira",
+      crp: "CRP 06/300023",
+      phone: "11995550623",
+      bio: "Neuropsicologo e terapeuta com experiencia em reabilitacao cognitiva, planejamento executivo e adaptacao funcional.",
+      specialties: "Neuropsicologia, Funcoes executivas, Reabilitacao cognitiva, Planejamento",
+      session_price_cents: 26500
+    }
+  ]
+%>
+
+<% extra_professionals.each do |professional| %>
+<%= professional[:key] %>:
+  user: <%= "#{professional[:key]}_professional_user" %>
+  full_name: "<%= professional[:full_name] %>"
+  crp: "<%= professional[:crp] %>"
+  phone: "<%= professional[:phone] %>"
+  bio: "<%= professional[:bio] %>"
+  specialties: "<%= professional[:specialties] %>"
+  session_price_cents: <%= professional[:session_price_cents] %>
+  published: true
+
+<% end %>

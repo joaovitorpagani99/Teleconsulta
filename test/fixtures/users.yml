@@ -72,3 +72,40 @@ renata_professional_user:
   full_name: "Renata Siqueira"
   encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
   role: 1
+
+<%
+  extra_professional_users = [
+    { key: "amanda", name: "Amanda Queiroz", email: "amanda.psicologia@example.com" },
+    { key: "bruno", name: "Bruno Alencar", email: "bruno.psicologia@example.com" },
+    { key: "carolina", name: "Carolina Peixoto", email: "carolina.psicologia@example.com" },
+    { key: "daniel", name: "Daniel Matos", email: "daniel.psicologia@example.com" },
+    { key: "elisa", name: "Elisa Nogueira", email: "elisa.psicologia@example.com" },
+    { key: "felipe", name: "Felipe Gandra", email: "felipe.psicologia@example.com" },
+    { key: "gabriela", name: "Gabriela Leme", email: "gabriela.psicologia@example.com" },
+    { key: "henrique", name: "Henrique Barros", email: "henrique.psicologia@example.com" },
+    { key: "isabela", name: "Isabela Dantas", email: "isabela.psicologia@example.com" },
+    { key: "joao", name: "Joao Vilela", email: "joao.psicologia@example.com" },
+    { key: "karina", name: "Karina Xavier", email: "karina.psicologia@example.com" },
+    { key: "leonardo", name: "Leonardo Pires", email: "leonardo.psicologia@example.com" },
+    { key: "manuela", name: "Manuela Faria", email: "manuela.psicologia@example.com" },
+    { key: "nicolas", name: "Nicolas Rezende", email: "nicolas.psicologia@example.com" },
+    { key: "olivia", name: "Olivia Campos", email: "olivia.psicologia@example.com" },
+    { key: "patricia", name: "Patricia Azevedo", email: "patricia.psicologia@example.com" },
+    { key: "rafaela", name: "Rafaela Pimentel", email: "rafaela.psicologia@example.com" },
+    { key: "samuel", name: "Samuel Teles", email: "samuel.psicologia@example.com" },
+    { key: "tatiane", name: "Tatiane Mello", email: "tatiane.psicologia@example.com" },
+    { key: "vinicius", name: "Vinicius Braga", email: "vinicius.psicologia@example.com" },
+    { key: "yasmin", name: "Yasmin Duarte", email: "yasmin.psicologia@example.com" },
+    { key: "aline", name: "Aline Resende", email: "aline.psicologia@example.com" },
+    { key: "caio", name: "Caio Moreira", email: "caio.psicologia@example.com" }
+  ]
+%>
+
+<% extra_professional_users.each do |user| %>
+<%= "#{user[:key]}_professional_user" %>:
+  email: "<%= user[:email] %>"
+  full_name: "<%= user[:name] %>"
+  encrypted_password: <%= Devise::Encryptor.digest(User, "123456") %>
+  role: 1
+
+<% end %>
