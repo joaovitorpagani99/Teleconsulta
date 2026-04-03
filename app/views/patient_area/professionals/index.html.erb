@@ -1,70 +1,68 @@
 <% content_for :title, "Profissionais" %>
 
-<div class="mx-auto w-full max-w-[1180px]">
-  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-    <div class="max-w-2xl">
-      <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.22em] text-[#66BFD2]">Profissionais</p>
-      <h1 class="mt-3 font-[Poppins] text-4xl font-bold leading-tight text-[#275C7C] lg:text-[44px]">
-        Escolha com calma quem vai te acompanhar
-      </h1>
-      <p class="mt-3 font-[Inter] text-base leading-7 text-slate-600">
-        Veja especialidades, valores e uma breve apresentação antes de entrar no perfil completo do profissional.
-      </p>
-    </div>
-
-    <div class="flex flex-wrap gap-3">
-      <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
-        <span class="text-[#5488FF]"><%= @professionals.size %></span> profissionais disponíveis
-      </div>
-      <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
-        Atendimento online
-      </div>
-    </div>
-  </header>
-
-  <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <div class="w-full max-w-[620px]">
-      <%= form_with url: patient_professionals_path, method: :get, class: "w-full" do %>
-        <%= render Ui::SearchInputComponent.new(
-          name: :query,
-          value: @query,
-          placeholder: "Encontre seu Psicólogo",
-          label: "Buscar profissionais",
-          trailing_icon: "arrow-up-right",
-          submit_icon: "funnel"
-        ) %>
-      <% end %>
-    </div>
-
-    <% if @query.present? %>
-      <div class="flex items-center gap-3">
-        <p class="font-[Inter] text-sm text-slate-500">
-          Resultado para <span class="font-semibold text-slate-800">"<%= @query %>"</span>
-        </p>
-
-        <%= link_to "Limpar busca", patient_professionals_path, class: "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900" %>
-      </div>
-    <% end %>
-  </div>
-
-  <% if @professionals.any? %>
-    <div class="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
-      <% @professionals.each do |professional| %>
-        <%= render "professional", professional: professional %>
-      <% end %>
-    </div>
-  <% else %>
-    <%= render Ui::CardComponent.new(class_name: "mt-10") do %>
-      <div class="p-10 text-center">
-        <p class="font-[Poppins] text-2xl text-slate-900">
-          <%= @query.present? ? "Nenhum profissional encontrado para essa busca." : "Nenhum profissional disponivel no momento." %>
-        </p>
-        <% if @query.present? %>
-          <p class="mt-3 font-[Inter] text-base text-slate-600">
-            Tente buscar por nome, especialidade ou abordagem.
+<div class="mx-auto w-full max-w-[1320px]">
+  <div class="space-y-8">
+    <section>
+      <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.22em] text-[#66BFD2]">Profissionais</p>
+          <h1 class="mt-3 font-[Poppins] text-4xl font-bold leading-tight text-[#275C7C] lg:text-[44px]">
+            Escolha com calma quem vai te acompanhar
+          </h1>
+          <p class="mt-3 font-[Inter] text-base leading-7 text-slate-600">
+            Busque por especialidade, refine pelos filtros laterais e compare perfis antes de seguir para o agendamento.
           </p>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
+        </div>
+
+        <div class="flex w-full max-w-[760px] items-center gap-3">
+          <%= form_with url: patient_professionals_path, method: :get, class: "flex-1", data: { turbo_stream: true } do %>
+            <%= render Ui::SearchInputComponent.new(
+              name: "q[full_name_or_specialties_or_bio_i_cont]",
+              value: params.dig(:q, :full_name_or_specialties_or_bio_i_cont),
+              placeholder: "Encontre seu Psicólogo",
+              label: "Buscar profissionais",
+              trailing_icon: "arrow-up-right",
+              submit_icon: "magnifying-glass"
+            ) %>
+
+            <% Array(params.dig(:q, :gender_in)).each do |value| %>
+              <%= hidden_field_tag "q[gender_in][]", value %>
+            <% end %>
+            <% Array(params.dig(:q, :audiences_i_cont_any)).each do |value| %>
+              <%= hidden_field_tag "q[audiences_i_cont_any][]", value %>
+            <% end %>
+            <%= hidden_field_tag "q[specialties_or_bio_i_cont]", params.dig(:q, :specialties_or_bio_i_cont) %>
+            <%= hidden_field_tag "q[session_price_cents_gteq]", @selected_min_price %>
+            <%= hidden_field_tag "q[session_price_cents_lteq]", @selected_max_price %>
+          <% end %>
+
+          <%= render Ui::DrawerComponent.new(
+            title: "Filtros",
+            frame_id: "professionals-filters-drawer",
+            side: :right
+          ) do |drawer| %>
+            <% drawer.with_trigger do %>
+              <button type="button" class="inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-full border border-[#D9E7EE] bg-white px-6 font-[Inter] text-[15px] font-semibold text-[#1E1E1E] shadow-[0_12px_30px_rgba(39,92,124,0.08)] transition hover:border-[#BCD4E3] hover:bg-slate-50">
+                <%= heroicon "funnel", variant: :outline, options: { class: "h-5 w-5 text-[#5488FF]" } %>
+                Filtros
+              </button>
+            <% end %>
+
+            <%= render "filters_form",
+                       specialty_options: @specialty_options,
+                       gender_options: @gender_options,
+                       audience_options: @audience_options,
+                       price_floor: @price_floor,
+                       price_ceiling: @price_ceiling,
+                       selected_min_price: @selected_min_price,
+                       selected_max_price: @selected_max_price %>
+          <% end %>
+        </div>
+      </header>
+
+      <%= turbo_frame_tag "professionals-search-results" do %>
+        <%= render "results" %>
+      <% end %>
+    </section>
+  </div>
 </div>

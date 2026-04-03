@@ -1,0 +1,30 @@
+<div class="mt-6 flex flex-wrap items-center gap-3">
+  <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+    <span class="text-[#5488FF]"><%= @professionals.size %></span> profissionais encontrados
+  </div>
+
+  <% if params[:q].present? %>
+    <div class="rounded-full border border-[#D9E7EE] bg-[#F7FAFF] px-4 py-2 text-sm text-slate-600 shadow-sm">
+      Filtros aplicados
+    </div>
+  <% end %>
+</div>
+
+<% if @professionals.any? %>
+  <div class="mt-8 grid gap-7 md:grid-cols-2 2xl:grid-cols-3">
+    <% @professionals.each do |professional| %>
+      <%= render "professional", professional: professional %>
+    <% end %>
+  </div>
+<% else %>
+  <%= render Ui::CardComponent.new(class_name: "mt-10") do %>
+    <div class="p-10 text-center">
+      <p class="font-[Poppins] text-2xl text-slate-900">
+        Nenhum profissional encontrado para os filtros selecionados.
+      </p>
+      <p class="mt-3 font-[Inter] text-base text-slate-600">
+        Ajuste a especialidade, faixa de preço ou público atendido para ampliar os resultados.
+      </p>
+    </div>
+  <% end %>
+<% end %>

@@ -49,10 +49,73 @@ class PatientArea::ProfessionalsControllerTest < ActionDispatch::IntegrationTest
   test "filters professionals by search term" do
     sign_in users(:patient_user)
 
-    get patient_professionals_url, params: { query: "Ansiedade" }
+    get patient_professionals_url, params: { q: { full_name_or_specialties_or_bio_i_cont: "Ansiedade" } }
 
     assert_response :success
     assert_match professionals(:juliana).full_name, response.body
     assert_no_match professionals(:marina).full_name, response.body
+  end
+
+  test "filters professionals by specialty" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url, params: { q: { specialties_or_bio_i_cont: "Neuropsicologia" } }
+
+    assert_response :success
+    assert_match professionals(:helena).full_name, response.body
+    assert_no_match professionals(:juliana).full_name, response.body
+  end
+
+  test "filters professionals by gender" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url, params: { q: { gender_in: [ "male" ] } }
+
+    assert_response :success
+    assert_match professionals(:thiago).full_name, response.body
+    assert_no_match professionals(:juliana).full_name, response.body
+  end
+
+  test "filters professionals by audiences" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url, params: { q: { audiences_i_cont_any: [ "Criancas" ] } }
+
+    assert_response :success
+    assert_match professionals(:beatriz).full_name, response.body
+    assert_no_match professionals(:juliana).full_name, response.body
+  end
+
+  test "filters professionals by price ceiling" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url, params: { q: { session_price_cents_lteq: 18_000 } }
+
+    assert_response :success
+    assert_match professionals(:juliana).full_name, response.body
+    assert_no_match professionals(:helena).full_name, response.body
+  end
+
+  test "updates professionals list with turbo stream when applying filters" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url(format: :turbo_stream),
+        params: { q: { specialties_or_bio_i_cont: "Neuropsicologia" } }
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html; charset=utf-8", response.media_type + "; charset=utf-8"
+    assert_match "professionals-search-results", response.body
+    assert_match "flash_messages", response.body
+    assert_match(/profissionais? encontrados? com os filtros aplicados\./, response.body)
+  end
+
+  test "shows turbo feedback when filters return no professionals" do
+    sign_in users(:patient_user)
+
+    get patient_professionals_url(format: :turbo_stream),
+        params: { q: { specialties_or_bio_i_cont: "Nao existe" } }
+
+    assert_response :success
+    assert_match "Nenhum profissional encontrado com os filtros aplicados.", response.body
   end
 end

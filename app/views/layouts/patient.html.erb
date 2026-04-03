@@ -21,7 +21,7 @@
   </head>
 
   <body class="min-h-screen bg-[#E7F2F1] text-slate-900">
-    <%= render "shared/flash" %>
+    <%= render "shared/flash_container" %>
 
     <div class="flex min-h-screen bg-slate-50">
     <%= render Ui::SidebarComponent.new(title: "Paciente", items: patient_sidebar_items(request.path) ) do |sidebar| %>

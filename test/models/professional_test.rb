@@ -3,9 +3,11 @@
 # Table name: professionals
 #
 #  id                  :bigint           not null, primary key
+#  audiences           :string           default(""), not null
 #  bio                 :text
 #  crp                 :string           not null
 #  full_name           :string           not null
+#  gender              :string           default(""), not null
 #  phone               :string
 #  published           :boolean          default(FALSE), not null
 #  session_price_cents :integer          default(0), not null
@@ -17,6 +19,7 @@
 # Indexes
 #
 #  index_professionals_on_crp        (crp) UNIQUE
+#  index_professionals_on_gender     (gender)
 #  index_professionals_on_published  (published)
 #  index_professionals_on_user_id    (user_id) UNIQUE
 #

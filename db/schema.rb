@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_233100) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_235900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,10 +69,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_233100) do
   end
 
   create_table "professionals", force: :cascade do |t|
+    t.string "audiences", default: "", null: false
     t.text "bio"
     t.datetime "created_at", null: false
     t.string "crp", null: false
     t.string "full_name", null: false
+    t.string "gender", default: "", null: false
     t.string "phone"
     t.boolean "published", default: false, null: false
     t.integer "session_price_cents", default: 0, null: false
@@ -80,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_233100) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["crp"], name: "index_professionals_on_crp", unique: true
+    t.index ["gender"], name: "index_professionals_on_gender"
     t.index ["published"], name: "index_professionals_on_published"
     t.index ["user_id"], name: "index_professionals_on_user_id", unique: true
   end
