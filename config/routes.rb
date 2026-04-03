@@ -22,7 +22,9 @@ Rails.application.routes.draw do
 
   namespace :patient_area, path: "app/paciente", as: :patient do
     root to: "dashboard#show"
-    resources :appointments, only: :index
+    resources :appointments, only: %i[index show edit update] do
+      patch :cancel, on: :member
+    end
     resources :professionals, only: %i[index show] do
       resource :appointment, only: %i[new create], controller: "appointments", path: "agendamento", path_names: { new: "" }
     end

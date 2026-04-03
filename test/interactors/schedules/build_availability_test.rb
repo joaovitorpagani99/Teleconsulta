@@ -20,5 +20,18 @@ module Schedules
       assert_not_includes result.slots_by_date.fetch(blocked_date).values.flatten, professional_time_offs(:juliana_blocked_slot).starts_at.strftime("%H:%M")
       assert_not_includes result.slots_by_date.fetch(booked_date).values.flatten, "12:00"
     end
+
+    test "keeps current appointment slot available when excluding appointment" do
+      appointment = appointments(:camila_juliana)
+
+      result = BuildAvailability.call(
+        professional: appointment.professional,
+        month: Date.current.beginning_of_month,
+        excluded_appointment: appointment
+      )
+
+      assert result.success?
+      assert_includes result.slots_by_date.fetch(appointment.scheduled_at.to_date).values.flatten, appointment.scheduled_at.strftime("%H:%M")
+    end
   end
 end

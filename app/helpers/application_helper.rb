@@ -21,6 +21,10 @@ module ApplicationHelper
     }.fetch(status.to_s, "bg-slate-100 text-slate-900 ring-slate-200")
   end
 
+  def appointment_session_mode_label(appointment)
+    appointment.session_mode_video_call? ? "Ligacao de video" : "Ligacao Telefonica"
+  end
+
   def weekday_name(day_index)
     I18n.t("date.day_names")[day_index]
   end

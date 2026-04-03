@@ -1,0 +1,107 @@
+<% content_for :title, "Detalhes da consulta" %>
+
+<div class="mx-auto w-full max-w-[1120px]">
+  <div class="mb-6">
+    <%= link_to patient_appointments_path, class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700" do %>
+      <%= heroicon "arrow-left", variant: :outline, options: { class: "h-4 w-4" } %>
+      Voltar para minhas consultas
+    <% end %>
+  </div>
+
+  <section class="overflow-hidden rounded-[28px] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
+    <div class="grid gap-0 lg:grid-cols-[minmax(0,1.2fr)_360px]">
+      <div class="p-8 lg:p-10">
+        <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div class="flex items-start gap-4">
+            <div class="grid h-20 w-20 place-items-center rounded-[24px] bg-[#E7F2F1]">
+              <%= image_tag "branding/professional-avatar-placeholder.svg",
+                            alt: "Foto ficticia de perfil de #{@appointment.professional.full_name}",
+                            class: "h-14 w-14 object-cover" %>
+            </div>
+
+            <div>
+              <p class="font-[Inter] text-sm font-medium uppercase tracking-[0.16em] text-slate-400">Consulta com</p>
+              <h1 class="mt-2 font-[Poppins] text-[34px] font-bold leading-tight text-[#16364A]"><%= @appointment.professional.full_name %></h1>
+              <p class="mt-2 font-[Inter] text-sm text-slate-500"><%= @appointment.professional.crp %></p>
+            </div>
+          </div>
+
+          <span class="<%= [ "inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(@appointment.status) ].join(" ") %>">
+            <%= appointment_status_label(@appointment.status) %>
+          </span>
+        </div>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <div class="rounded-[22px] border border-[#E7EEF8] bg-[#F8FBFF] p-5">
+            <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Data</p>
+            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]"><%= @appointment.scheduled_at.strftime("%d/%m/%Y") %></p>
+          </div>
+
+          <div class="rounded-[22px] border border-[#E7EEF8] bg-[#F8FBFF] p-5">
+            <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Horario</p>
+            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]">
+              <%= @appointment.scheduled_at.strftime("%H:%M") %> - <%= @appointment.ends_at.strftime("%H:%M") %>
+            </p>
+          </div>
+
+          <div class="rounded-[22px] border border-[#E7EEF8] bg-[#F8FBFF] p-5">
+            <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Modalidade</p>
+            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]"><%= appointment_session_mode_label(@appointment) %></p>
+          </div>
+
+          <div class="rounded-[22px] border border-[#E7EEF8] bg-[#F8FBFF] p-5">
+            <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Valor</p>
+            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]"><%= formatted_price(@appointment.professional.session_price_cents) %></p>
+          </div>
+        </div>
+
+        <div class="mt-10 rounded-[24px] border border-slate-100 bg-slate-50 p-6">
+          <p class="font-[Poppins] text-[22px] font-semibold text-[#16364A]">Resumo da consulta</p>
+          <p class="mt-4 font-[Inter] text-[15px] leading-7 text-slate-600">
+            Sua consulta esta vinculada ao perfil de <strong class="font-semibold text-slate-700"><%= @appointment.professional.full_name %></strong>,
+            com atendimento em <strong class="font-semibold text-slate-700"><%= appointment_session_mode_label(@appointment).downcase %></strong>
+            no dia <strong class="font-semibold text-slate-700"><%= @appointment.scheduled_at.strftime("%d/%m/%Y") %></strong>
+            as <strong class="font-semibold text-slate-700"><%= @appointment.scheduled_at.strftime("%H:%M") %></strong>.
+          </p>
+
+          <% if @appointment.cancelled_at.present? %>
+            <p class="mt-4 font-[Inter] text-sm text-slate-500">
+              Cancelada em <%= l(@appointment.cancelled_at, format: :short) %>.
+            </p>
+          <% end %>
+        </div>
+      </div>
+
+      <aside class="border-t border-slate-100 bg-[#F8FBFF] p-8 lg:border-l lg:border-t-0">
+        <p class="font-[Poppins] text-[24px] font-semibold text-[#16364A]">Acoes</p>
+        <p class="mt-3 font-[Inter] text-sm leading-6 text-slate-600">
+          Reagende a consulta caso precise ajustar seu horario ou cancele caso nao possa comparecer.
+        </p>
+
+        <div class="mt-8 space-y-3">
+          <% if @appointment.status_scheduled? %>
+            <%= render Ui::ButtonComponent.new(
+              label: "Reagendar consulta",
+              variant: :primary,
+              size: :lg,
+              pill: true,
+              href: edit_patient_appointment_path(@appointment),
+              class: "w-full justify-center"
+            ) %>
+
+            <%= button_to cancel_patient_appointment_path(@appointment),
+                          method: :patch,
+                          form: { data: { turbo_confirm: "Tem certeza que deseja cancelar esta consulta?" } },
+                          class: "inline-flex h-12 w-full items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-6 font-[Inter] text-sm font-semibold text-rose-700 transition hover:bg-rose-100" do %>
+              Cancelar consulta
+            <% end %>
+          <% else %>
+            <div class="rounded-[20px] border border-slate-200 bg-white p-4 text-sm text-slate-600">
+              Esta consulta ja foi cancelada e nao pode mais ser reagendada.
+            </div>
+          <% end %>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>

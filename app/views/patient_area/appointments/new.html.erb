@@ -1,10 +1,10 @@
-<% content_for :title, "Agendar consulta" %>
+<% content_for :title, appointment_title %>
 
 <div class="mx-auto w-full max-w-[1120px]">
   <div class="mb-6">
-    <%= link_to patient_professional_path(@professional), class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700" do %>
+    <%= link_to appointment_back_path, class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "h-4 w-4" } %>
-      Voltar para o perfil
+      <%= appointment_back_label %>
     <% end %>
   </div>
 
@@ -20,13 +20,7 @@
 
           <div class="mt-6 space-y-3">
             <% @availability.session_types.each do |label, value| %>
-              <%= link_to new_patient_professional_appointment_path(
-                            @professional,
-                            month: @availability.month.strftime("%Y-%m"),
-                            date: @availability.selected_date&.iso8601,
-                            time: @availability.selected_time,
-                            session_mode: value
-                          ),
+              <%= link_to appointment_scheduling_path(session_mode: value),
                           class: "flex items-center gap-3" do %>
                 <span class="inline-flex h-4 w-4 items-center justify-center rounded border <%= @appointment.session_mode == value ? "border-[#5488FF] bg-[#5488FF]" : "border-slate-300 bg-white" %>">
                   <% if @appointment.session_mode == value %>
@@ -56,10 +50,10 @@
 
           <div class="mt-8">
             <div class="flex items-center justify-between">
-              <%= link_to new_patient_professional_appointment_path(
-                            @professional,
+              <%= link_to appointment_scheduling_path(
                             month: @availability.previous_month.strftime("%Y-%m"),
-                            session_mode: @appointment.session_mode
+                            date: nil,
+                            time: nil
                           ),
                           class: "inline-flex h-[38px] w-[38px] items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" do %>
                 <%= heroicon "chevron-left", variant: :outline, options: { class: "h-5 w-5" } %>
@@ -67,10 +61,10 @@
 
               <p class="font-[Poppins] text-[16px] font-medium text-[#1A1A1A]"><%= @availability.month_label %></p>
 
-              <%= link_to new_patient_professional_appointment_path(
-                            @professional,
+              <%= link_to appointment_scheduling_path(
                             month: @availability.next_month.strftime("%Y-%m"),
-                            session_mode: @appointment.session_mode
+                            date: nil,
+                            time: nil
                           ),
                           class: "inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#EEF4FF] text-[#5488FF] transition hover:bg-[#DFEAFF]" do %>
                 <%= heroicon "chevron-right", variant: :outline, options: { class: "h-5 w-5" } %>
@@ -86,12 +80,9 @@
                 <% @availability.calendar_weeks.flatten.each do |day| %>
                   <div class="flex justify-center">
                     <% if day[:available] %>
-                      <%= link_to new_patient_professional_appointment_path(
-                                    @professional,
-                                    month: @availability.month.strftime("%Y-%m"),
+                      <%= link_to appointment_scheduling_path(
                                     date: day[:date].iso8601,
-                                    time: (day[:selected] ? @availability.selected_time : nil),
-                                    session_mode: @appointment.session_mode
+                                    time: (day[:selected] ? @availability.selected_time : nil)
                                   ),
                                   class: [
                                     "inline-flex h-11 w-11 items-center justify-center rounded-full font-[Poppins] text-[16px] transition",
@@ -120,13 +111,7 @@
 
                   <div class="mt-4 space-y-4">
                     <% group[:times].each do |time| %>
-                      <%= link_to new_patient_professional_appointment_path(
-                                    @professional,
-                                    month: @availability.month.strftime("%Y-%m"),
-                                    date: @availability.selected_date&.iso8601,
-                                    time: time,
-                                    session_mode: @appointment.session_mode
-                                  ),
+                      <%= link_to appointment_scheduling_path(time: time),
                                   class: [
                                     "inline-flex rounded-full px-3 py-1.5 font-[Poppins] text-[16px] transition",
                                     @availability.selected_time == time ? "bg-[#D9F6D8] font-semibold text-[#1565D8]" : "text-slate-500 hover:bg-slate-100"
@@ -150,12 +135,12 @@
 
           <div class="mt-8 flex justify-end">
             <% if @availability.scheduled_at.present? %>
-              <%= form_with model: [ :patient_area, @professional, @appointment ], url: patient_professional_appointment_path(@professional), class: "flex justify-end" do |form| %>
+              <%= form_with model: @appointment, url: appointment_submission_path, method: appointment_submission_method, class: "flex justify-end" do |form| %>
                 <%= form.hidden_field :scheduled_at, value: @availability.scheduled_at %>
                 <%= form.hidden_field :session_mode, value: @appointment.session_mode %>
 
                 <%= render Ui::ButtonComponent.new(
-                  label: "Proximo passo",
+                  label: appointment_submit_label,
                   variant: :primary,
                   size: :lg,
                   pill: true,
@@ -167,7 +152,7 @@
               <button type="button"
                       disabled
                       class="inline-flex h-12 cursor-not-allowed items-center justify-center rounded-full bg-[#D9E7FF] px-8 font-[Inter] text-[15px] font-medium text-[#7A97C7]">
-                Proximo passo
+                <%= appointment_submit_label %>
               </button>
             <% end %>
           </div>

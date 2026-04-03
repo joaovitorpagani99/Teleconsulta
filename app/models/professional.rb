@@ -73,12 +73,16 @@ class Professional < ApplicationRecord
     GENDER_OPTIONS
   end
 
-  def available_schedule_for_month(month)
-    Schedules::BuildAvailability.call(professional: self, month: month).slots_by_date
+  def available_schedule_for_month(month, excluded_appointment: nil)
+    Schedules::BuildAvailability.call(
+      professional: self,
+      month: month,
+      excluded_appointment: excluded_appointment
+    ).slots_by_date
   end
 
-  def available_times_for(date)
-    available_schedule_for_month(date.beginning_of_month)[date] || empty_schedule
+  def available_times_for(date, excluded_appointment: nil)
+    available_schedule_for_month(date.beginning_of_month, excluded_appointment: excluded_appointment)[date] || empty_schedule
   end
 
   def schedule_for(date)

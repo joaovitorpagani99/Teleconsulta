@@ -1,3 +1,32 @@
 pt-BR:
   app:
     name: "Telemedicina"
+  date:
+    month_names:
+      - ~
+      - Janeiro
+      - Fevereiro
+      - Marco
+      - Abril
+      - Maio
+      - Junho
+      - Julho
+      - Agosto
+      - Setembro
+      - Outubro
+      - Novembro
+      - Dezembro
+    day_names:
+      - Domingo
+      - Segunda-feira
+      - Terca-feira
+      - Quarta-feira
+      - Quinta-feira
+      - Sexta-feira
+      - Sabado
+    formats:
+      short: "%d/%m/%Y"
+  time:
+    formats:
+      short: "%d/%m/%Y às %H:%M"
+      slot: "%H:%M"

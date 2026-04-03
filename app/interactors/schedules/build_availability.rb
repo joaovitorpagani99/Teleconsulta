@@ -26,6 +26,10 @@ module Schedules
       context.month
     end
 
+    def excluded_appointment
+      context.excluded_appointment
+    end
+
     def build_slots_by_date
       (context.month.beginning_of_month..context.month.end_of_month).each_with_object({}) do |date, slots|
         schedule = professional.schedule_for(date)
@@ -40,7 +44,9 @@ module Schedules
 
     def slots_for(date, schedule)
       daily_range = schedule.time_range_for(date)
-      booked_ranges = professional.appointments.scheduled.overlapping(daily_range.fetch(:starts_at), daily_range.fetch(:ends_at)).pluck(:scheduled_at, :ends_at)
+      booked_scope = professional.appointments.scheduled.overlapping(daily_range.fetch(:starts_at), daily_range.fetch(:ends_at))
+      booked_scope = booked_scope.where.not(id: excluded_appointment.id) if excluded_appointment.present?
+      booked_ranges = booked_scope.pluck(:scheduled_at, :ends_at)
       blocked_ranges = professional.professional_time_offs.overlapping(daily_range.fetch(:starts_at), daily_range.fetch(:ends_at)).pluck(:starts_at, :ends_at)
       grouped_slots = { morning: [], afternoon: [], night: [] }
 

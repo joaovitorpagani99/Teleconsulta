@@ -3,10 +3,10 @@ class AppointmentAvailability
 
   attr_reader :professional, :month, :selected_date, :selected_time
 
-  def initialize(professional:, month:, selected_date: nil, selected_time: nil)
+  def initialize(professional:, month:, selected_date: nil, selected_time: nil, excluded_appointment: nil)
     @professional = professional
     @month = month.beginning_of_month
-    @availability = professional.available_schedule_for_month(@month)
+    @availability = professional.available_schedule_for_month(@month, excluded_appointment: excluded_appointment)
     @available_dates = @availability.keys.sort
     @selected_date = valid_selected_date(selected_date) || @available_dates.first
     @selected_time = valid_selected_time(selected_time)
