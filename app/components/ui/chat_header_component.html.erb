@@ -1,0 +1,16 @@
+<div class="flex items-center justify-between gap-4">
+  <div class="flex min-w-0 items-center gap-4">
+    <div class="<%= [avatar_tone, 'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold'].join(' ') %>">
+      <%= avatar_initials %>
+    </div>
+
+    <div class="min-w-0">
+      <p class="truncate font-[Poppins] text-[28px] font-semibold text-[#16364A]"><%= name %></p>
+      <p class="truncate text-sm text-slate-400"><%= subtitle %></p>
+    </div>
+  </div>
+
+  <span class="inline-flex shrink-0 items-center rounded-full border border-[#C9D8E4] px-4 py-2 text-sm font-semibold text-slate-500">
+    <%= badge_label %>
+  </span>
+</div>

@@ -1,0 +1,46 @@
+<% selected_conversation ||= @selected_conversation %>
+
+<% if selected_conversation.present? %>
+  <section class="flex h-full min-h-0 flex-col bg-white">
+    <div class="border-b border-[#DCE7EE] px-6 py-5">
+      <%= render Ui::ChatHeaderComponent.new(
+        name: selected_conversation.counterpart_name,
+        subtitle: selected_conversation.counterpart_meta,
+        badge_label: selected_conversation.role_badge,
+        avatar_tone: selected_conversation.avatar_tone
+      ) %>
+    </div>
+
+    <div data-controller="chat-thread" class="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+      <div class="mx-auto flex max-w-4xl flex-col gap-5">
+        <div class="flex items-center gap-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-slate-300">
+          <span class="h-px flex-1 bg-slate-200"></span>
+          <span>Historico recente</span>
+          <span class="h-px flex-1 bg-slate-200"></span>
+        </div>
+
+        <% selected_conversation.messages.each do |message| %>
+          <%= render Ui::MessageBubbleComponent.new(
+            body: message.body,
+            timestamp: message.meta,
+            outbound: message.outbound
+          ) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="border-t border-[#DCE7EE] px-6 py-5">
+      <%= render Ui::MessageComposerComponent.new %>
+    </div>
+  </section>
+<% else %>
+  <section class="flex h-full min-h-0 flex-col items-center justify-center bg-white px-8 text-center">
+    <div class="flex h-20 w-20 items-center justify-center rounded-full bg-[#EEF3FF] text-[#4F7DF3]">
+      <%= heroicon "chat-bubble-oval-left-ellipsis", variant: :outline, options: { class: "h-10 w-10" } %>
+    </div>
+    <h2 class="mt-6 font-[Poppins] text-[34px] font-semibold text-[#16364A]">Escolha uma conversa</h2>
+    <p class="mt-3 max-w-lg text-[15px] leading-7 text-slate-500">
+      Assim que voce selecionar um contato com consulta ativa, o historico aparece aqui com a mesma estrutura do chat.
+    </p>
+  </section>
+<% end %>

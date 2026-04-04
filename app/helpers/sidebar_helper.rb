@@ -4,7 +4,7 @@ module SidebarHelper
       { label: "Dashboard", href: patient_root_path, icon: :dashboard, active: current_path == patient_root_path },
       { label: "Profissionais", href: patient_professionals_path, icon: :users, active: current_path.start_with?(patient_professionals_path) },
       { label: "Consultas", href: patient_appointments_path, icon: :calendar, active: current_path.start_with?(patient_appointments_path) },
-      { label: "Mensagens", href: "#", icon: :messages, active: false },
+      { label: "Mensagens", href: patient_messages_path, icon: :messages, active: current_path.start_with?(patient_messages_path) },
       { label: "Perfil", href: patient_profile_path, icon: :profile, active: current_path.start_with?(patient_profile_path) }
     ]
   end
@@ -13,7 +13,7 @@ module SidebarHelper
     [
       { label: "Dashboard", href: professional_root_path, icon: :dashboard, active: current_path == professional_root_path },
       { label: "Agenda", href: professional_appointments_path, icon: :calendar, active: current_path.start_with?(professional_appointments_path) },
-      { label: "Mensagens", href: "#", icon: :messages, active: false },
+      { label: "Mensagens", href: professional_messages_path, icon: :messages, active: current_path.start_with?(professional_messages_path) },
       { label: "Perfil", href: professional_profile_path, icon: :stethoscope, active: current_path.start_with?(professional_profile_path) }
     ]
   end

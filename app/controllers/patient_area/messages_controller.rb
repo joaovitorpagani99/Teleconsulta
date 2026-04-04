@@ -1,0 +1,17 @@
+module PatientArea
+  class MessagesController < BaseController
+    def index
+      inbox = Messages::Inbox.for_patient(
+        patient: current_user.patient,
+        query: params[:query],
+        selected_conversation_id: params[:conversation_id]
+      )
+
+      @query = params[:query].to_s
+      @conversations = inbox.conversations
+      @selected_conversation = inbox.selected_conversation
+
+      render partial: "shared/messages/panel", locals: { selected_conversation: @selected_conversation }, layout: false if turbo_frame_request?
+    end
+  end
+end

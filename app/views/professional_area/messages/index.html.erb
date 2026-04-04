@@ -1,0 +1,9 @@
+<% content_for :title, "Mensagens" %>
+
+<%= render "shared/messages/workspace",
+           scope_name: :professional,
+           description: "Conversas com pacientes vinculados a sua agenda.",
+           query: @query,
+           conversations: @conversations,
+           selected_conversation: @selected_conversation,
+           messages_path_resolver: ->(**params) { professional_messages_path(params.compact_blank) } %>

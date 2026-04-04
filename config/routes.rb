@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   namespace :patient_area, path: "app/paciente", as: :patient do
     root to: "dashboard#show"
     resource :profile, only: %i[show edit update], path: "perfil"
+    resources :messages, only: :index, path: "mensagens"
     resources :appointments, only: %i[index show edit update] do
       patch :cancel, on: :member
     end
@@ -34,6 +35,7 @@ Rails.application.routes.draw do
   namespace :professional_area, path: "app/profissional", as: :professional do
     root to: "dashboard#show"
     resource :profile, only: %i[show edit update], path: "perfil"
+    resources :messages, only: :index, path: "mensagens"
     resources :appointments, only: %i[index show] do
       patch :accept, on: :member
       patch :cancel, on: :member

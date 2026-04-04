@@ -1,0 +1,80 @@
+<div class="mx-auto flex h-[calc(100vh-3rem)] min-h-[720px] w-full max-w-[1280px] overflow-hidden rounded-[36px] border border-[#D6E7ED] bg-white shadow-[0_28px_80px_rgba(39,92,124,0.12)]">
+  <aside class="flex w-full max-w-[320px] shrink-0 flex-col border-r border-[#DCE7EE] bg-white">
+    <div class="flex items-center justify-between gap-4 px-6 py-6">
+      <div class="min-w-0">
+        <div class="flex items-center gap-3">
+          <h1 class="truncate font-[Poppins] text-[32px] font-semibold text-[#16364A]">Mensagens</h1>
+          <span class="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-500">
+            <%= conversations.size %>
+          </span>
+        </div>
+        <p class="mt-1 text-sm text-slate-400"><%= description %></p>
+      </div>
+
+      <button
+        type="button"
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white shadow-[0_12px_30px_rgba(79,125,243,0.24)]"
+        aria-label="Nova conversa"
+        disabled>
+        <%= heroicon "plus", variant: :solid, options: { class: "h-5 w-5" } %>
+      </button>
+    </div>
+
+    <div class="px-5">
+      <%= form_with url: messages_path_resolver.call, method: :get, local: true, class: "space-y-3" do %>
+        <% if selected_conversation.present? %>
+          <%= hidden_field_tag :conversation_id, selected_conversation.id %>
+        <% end %>
+
+        <%= render Ui::SearchInputComponent.new(
+          name: :query,
+          value: query,
+          placeholder: "Pesquise mensagens",
+          label: "Pesquisar mensagens",
+          leading_icon: "magnifying-glass",
+          input_id: "#{scope_name}_messages_query"
+        ) %>
+
+        <% if query.present? %>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">Busca ativa para "<%= query %>"</p>
+            <%= link_to "Limpar", messages_path_resolver.call, class: "text-xs font-semibold text-[#4F7DF3]" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+      <% if conversations.any? %>
+        <div class="space-y-2">
+          <% conversations.each do |conversation| %>
+            <%= render Ui::ConversationListItemComponent.new(
+              name: conversation.counterpart_name,
+              meta: conversation.counterpart_meta,
+              preview: conversation.preview,
+              href: messages_path_resolver.call(query: query.presence, conversation_id: conversation.id),
+              active: selected_conversation&.id == conversation.id,
+              timestamp: conversation.activity_label,
+              unread_count: conversation.unread_count,
+              avatar_tone: conversation.avatar_tone
+            ) %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-[28px] border border-dashed border-[#D8E5EF] bg-slate-50 px-6 text-center">
+          <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#4F7DF3]">
+            <%= heroicon "chat-bubble-left-right", variant: :outline, options: { class: "h-7 w-7" } %>
+          </div>
+          <p class="mt-5 font-[Poppins] text-xl font-semibold text-[#16364A]">Nenhuma conversa encontrada</p>
+          <p class="mt-2 text-sm leading-6 text-slate-500">
+            Ajuste a busca ou aguarde novas consultas para abrir um historico de mensagens.
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </aside>
+
+  <%= turbo_frame_tag "messages_panel", class: "min-w-0 flex-1 bg-white" do %>
+    <%= render "shared/messages/panel", selected_conversation: selected_conversation %>
+  <% end %>
+</div>
