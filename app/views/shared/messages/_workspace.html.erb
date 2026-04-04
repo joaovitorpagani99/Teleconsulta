@@ -1,3 +1,5 @@
+<%= turbo_stream_from [ current_user, :messages_inbox ] %>
+
 <div class="mx-auto flex h-[calc(100vh-3rem)] min-h-[720px] w-full max-w-[1280px] overflow-hidden rounded-[36px] border border-[#D6E7ED] bg-white shadow-[0_28px_80px_rgba(39,92,124,0.12)]">
   <aside class="flex w-full max-w-[320px] shrink-0 flex-col border-r border-[#DCE7EE] bg-white">
     <div class="flex items-center justify-between gap-4 px-6 py-6">
@@ -23,7 +25,7 @@
     <div class="px-5">
       <%= form_with url: messages_path_resolver.call, method: :get, local: true, class: "space-y-3" do %>
         <% if selected_conversation.present? %>
-          <%= hidden_field_tag :conversation_id, selected_conversation.id %>
+          <%= hidden_field_tag :conversation_id, selected_conversation.record.id %>
         <% end %>
 
         <%= render Ui::SearchInputComponent.new(
@@ -46,20 +48,11 @@
 
     <div class="mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-4">
       <% if conversations.any? %>
-        <div class="space-y-2">
-          <% conversations.each do |conversation| %>
-            <%= render Ui::ConversationListItemComponent.new(
-              name: conversation.counterpart_name,
-              meta: conversation.counterpart_meta,
-              preview: conversation.preview,
-              href: messages_path_resolver.call(query: query.presence, conversation_id: conversation.id),
-              active: selected_conversation&.id == conversation.id,
-              timestamp: conversation.activity_label,
-              unread_count: conversation.unread_count,
-              avatar_tone: conversation.avatar_tone
-            ) %>
-          <% end %>
-        </div>
+        <%= render "shared/messages/conversations_list",
+                   conversations: conversations.map(&:record),
+                   current_user:,
+                   query:,
+                   active_conversation_id: selected_conversation&.record&.id %>
       <% else %>
         <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-[28px] border border-dashed border-[#D8E5EF] bg-slate-50 px-6 text-center">
           <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF3FF] text-[#4F7DF3]">
@@ -75,6 +68,6 @@
   </aside>
 
   <%= turbo_frame_tag "messages_panel", class: "min-w-0 flex-1 bg-white" do %>
-    <%= render "shared/messages/panel", selected_conversation: selected_conversation %>
+    <%= render "shared/messages/panel", selected_conversation:, current_user:, submit_path: messages_path_resolver.call %>
   <% end %>
 </div>

@@ -38,4 +38,25 @@ module ApplicationHelper
   def split_list(value)
     value.to_s.split(",").map(&:strip).reject(&:blank?)
   end
+
+  def messages_activity_label(timestamp)
+    return "" if timestamp.blank?
+
+    seconds = (Time.current - timestamp).to_i
+    return "#{seconds / 60}m" if seconds < 1.hour
+    return "#{seconds / 1.hour}h" if seconds < 1.day
+    return "#{seconds / 1.day}d" if seconds < 1.week
+
+    "#{seconds / 1.week}sem"
+  end
+
+  def messages_avatar_tone(id)
+    [
+      "bg-[#DCE8FF] text-[#4F7DF3]",
+      "bg-[#E6F5F0] text-[#2E7D5A]",
+      "bg-[#F4E8FF] text-[#7C4DFF]",
+      "bg-[#FFE8EF] text-[#C84A74]",
+      "bg-[#FFF4E6] text-[#AF6A00]"
+    ].fetch(id.to_i % 5)
+  end
 end

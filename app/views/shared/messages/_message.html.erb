@@ -1,0 +1,5 @@
+<%= render Ui::MessageBubbleComponent.new(
+  body: message.body,
+  timestamp: I18n.l(message.created_at, format: :short),
+  outbound: message.sender_id == viewer.id
+) %>

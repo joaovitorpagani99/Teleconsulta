@@ -1,0 +1,44 @@
+# == Schema Information
+#
+# Table name: conversations
+#
+#  id                        :bigint           not null, primary key
+#  patient_last_read_at      :datetime
+#  professional_last_read_at :datetime
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  patient_id                :bigint           not null
+#  professional_id           :bigint           not null
+#
+# Indexes
+#
+#  index_conversations_on_patient_id                      (patient_id)
+#  index_conversations_on_patient_id_and_professional_id  (patient_id,professional_id) UNIQUE
+#  index_conversations_on_professional_id                 (professional_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (patient_id => patients.id)
+#  fk_rails_...  (professional_id => professionals.id)
+#
+camila_juliana:
+  patient: camila
+  professional: juliana
+  patient_last_read_at: <%= 3.hours.ago %>
+  professional_last_read_at: <%= 30.minutes.ago %>
+
+camila_helena:
+  patient: camila
+  professional: helena
+  patient_last_read_at: <%= 80.minutes.ago %>
+  professional_last_read_at: <%= 10.minutes.ago %>
+
+camila_lucas:
+  patient: camila
+  professional: lucas
+  patient_last_read_at: <%= 5.minutes.ago %>
+  professional_last_read_at: <%= 40.minutes.ago %>
+
+rafael_thiago:
+  patient: rafael
+  professional: thiago

@@ -1,7 +1,10 @@
 <% selected_conversation ||= @selected_conversation %>
+<% submit_path ||= current_user&.patient? ? patient_messages_path : professional_messages_path %>
 
 <% if selected_conversation.present? %>
   <section class="flex h-full min-h-0 flex-col bg-white">
+    <%= turbo_stream_from [ current_user, selected_conversation.record, :messages ] %>
+
     <div class="border-b border-[#DCE7EE] px-6 py-5">
       <%= render Ui::ChatHeaderComponent.new(
         name: selected_conversation.counterpart_name,
@@ -12,7 +15,7 @@
     </div>
 
     <div data-controller="chat-thread" class="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-      <div class="mx-auto flex max-w-4xl flex-col gap-5">
+      <div id="<%= dom_id(selected_conversation.record, :messages) %>" class="mx-auto flex max-w-4xl flex-col gap-5">
         <div class="flex items-center gap-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-slate-300">
           <span class="h-px flex-1 bg-slate-200"></span>
           <span>Historico recente</span>
@@ -20,17 +23,17 @@
         </div>
 
         <% selected_conversation.messages.each do |message| %>
-          <%= render Ui::MessageBubbleComponent.new(
-            body: message.body,
-            timestamp: message.meta,
-            outbound: message.outbound
-          ) %>
+          <%= render "shared/messages/message", message: message.record, viewer: current_user %>
         <% end %>
       </div>
     </div>
 
     <div class="border-t border-[#DCE7EE] px-6 py-5">
-      <%= render Ui::MessageComposerComponent.new %>
+      <%= render "shared/messages/composer",
+                 conversation: selected_conversation.record,
+                 message: Message.new,
+                 current_user:,
+                 submit_path: submit_path %>
     </div>
   </section>
 <% else %>

@@ -1,0 +1,9 @@
+<div id="messages_conversations_list" class="space-y-2">
+  <% conversations.each do |conversation| %>
+    <%= render "shared/messages/conversation_list_item",
+               conversation: conversation,
+               current_user:,
+               query:,
+               active_conversation_id: active_conversation_id %>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_04_103000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_04_123000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,6 +28,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_103000) do
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["professional_id", "scheduled_at"], name: "index_appointments_on_professional_id_and_scheduled_at", unique: true
     t.index ["professional_id"], name: "index_appointments_on_professional_id"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "patient_id", null: false
+    t.datetime "patient_last_read_at"
+    t.bigint "professional_id", null: false
+    t.datetime "professional_last_read_at"
+    t.datetime "updated_at", null: false
+    t.index ["patient_id", "professional_id"], name: "index_conversations_on_patient_id_and_professional_id", unique: true
+    t.index ["patient_id"], name: "index_conversations_on_patient_id"
+    t.index ["professional_id"], name: "index_conversations_on_professional_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "sender_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
   end
 
   create_table "patients", force: :cascade do |t|
@@ -108,6 +130,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_103000) do
 
   add_foreign_key "appointments", "patients"
   add_foreign_key "appointments", "professionals"
+  add_foreign_key "conversations", "patients"
+  add_foreign_key "conversations", "professionals"
+  add_foreign_key "messages", "conversations"
+  add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "patients", "users"
   add_foreign_key "professional_schedules", "professionals"
   add_foreign_key "professional_time_offs", "professionals"

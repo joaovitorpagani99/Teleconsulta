@@ -1,0 +1,14 @@
+<% active_conversation_id = local_assigns.fetch(:active_conversation_id, nil) %>
+
+<div id="<%= dom_id(conversation, :list_item) %>">
+  <%= render Ui::ConversationListItemComponent.new(
+    name: conversation.counterpart_for(current_user).full_name,
+    meta: conversation.counterpart_meta_for(current_user),
+    preview: conversation.preview_for(current_user),
+    href: current_user.patient? ? patient_messages_path(query: query.presence, conversation_id: conversation.id) : professional_messages_path(query: query.presence, conversation_id: conversation.id),
+    active: active_conversation_id.to_s == conversation.id.to_s,
+    timestamp: messages_activity_label(conversation.last_activity_at),
+    unread_count: conversation.unread_count_for(current_user),
+    avatar_tone: messages_avatar_tone(conversation.id)
+  ) %>
+</div>

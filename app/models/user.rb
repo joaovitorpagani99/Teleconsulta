@@ -28,6 +28,7 @@ class User < ApplicationRecord
   has_one :professional, dependent: :destroy
   has_many :patient_appointments, through: :patient, source: :appointments
   has_many :professional_appointments, through: :professional, source: :appointments
+  has_many :sent_messages, class_name: "Message", foreign_key: :sender_id, inverse_of: :sender, dependent: :destroy
 
   enum :role, { patient: 0, professional: 1 }, validate: true
 

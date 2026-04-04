@@ -1,0 +1,56 @@
+# == Schema Information
+#
+# Table name: messages
+#
+#  id              :bigint           not null, primary key
+#  body            :text             not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  conversation_id :bigint           not null
+#  sender_id       :bigint           not null
+#
+# Indexes
+#
+#  index_messages_on_conversation_id  (conversation_id)
+#  index_messages_on_sender_id        (sender_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (conversation_id => conversations.id)
+#  fk_rails_...  (sender_id => users.id)
+#
+camila_to_juliana:
+  conversation: camila_juliana
+  sender: patient_user
+  body: "Oi, Dra. Juliana! Consegue me orientar sobre a nossa primeira sessao?"
+  created_at: <%= 2.hours.ago %>
+
+juliana_to_camila:
+  conversation: camila_juliana
+  sender: professional_user
+  body: "Claro. Ja reservei um espaco para te receber com calma."
+  created_at: <%= 90.minutes.ago %>
+
+camila_to_helena:
+  conversation: camila_helena
+  sender: patient_user
+  body: "Quero entender melhor como funciona o acompanhamento em neuropsicologia."
+  created_at: <%= 70.minutes.ago %>
+
+helena_to_camila:
+  conversation: camila_helena
+  sender: helena_professional_user
+  body: "Posso te explicar por aqui e seguimos com a consulta se fizer sentido."
+  created_at: <%= 50.minutes.ago %>
+
+camila_to_lucas:
+  conversation: camila_lucas
+  sender: patient_user
+  body: "Obrigada por aceitar a consulta. Ja me sinto mais tranquila."
+  created_at: <%= 35.minutes.ago %>
+
+lucas_to_camila:
+  conversation: camila_lucas
+  sender: lucas_professional_user
+  body: "Perfeito. Qualquer ajuste antes do horario, pode me escrever."
+  created_at: <%= 20.minutes.ago %>

@@ -1,0 +1,7 @@
+<div id="message_composer">
+  <%= render Ui::MessageComposerComponent.new(
+    form_url: submit_path,
+    conversation_id: conversation.id,
+    message: message
+  ) %>
+</div>
