@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     resource :profile, only: %i[show edit update], path: "perfil"
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show edit update] do
+      resource :video_room, only: :show, path: "video"
       patch :cancel, on: :member
     end
     resources :professionals, only: %i[index show] do
@@ -37,6 +38,7 @@ Rails.application.routes.draw do
     resource :profile, only: %i[show edit update], path: "perfil"
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show] do
+      resource :video_room, only: :show, path: "video"
       patch :accept, on: :member
       patch :cancel, on: :member
     end

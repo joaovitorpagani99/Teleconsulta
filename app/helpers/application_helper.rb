@@ -27,6 +27,22 @@ module ApplicationHelper
     appointment.session_mode_video_call? ? "Ligacao de video" : "Ligacao Telefonica"
   end
 
+  def appointment_video_room_label(appointment)
+    appointment.video_room_live_now? ? "Entrar no chat de video" : "Entrar agora para testar"
+  end
+
+  def appointment_video_room_params(appointment)
+    appointment.video_room_live_now? ? {} : { testing: true }
+  end
+
+  def appointment_video_room_hint(appointment)
+    if appointment.video_room_live_now?
+      "A sala ja esta liberada para a consulta."
+    else
+      "Voce pode testar camera, audio e conexao antes do horario."
+    end
+  end
+
   def weekday_name(day_index)
     I18n.t("date.day_names")[day_index]
   end

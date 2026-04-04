@@ -95,6 +95,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match professionals(:juliana).full_name, response.body
     assert_match "Minhas consultas", response.body
     assert_match patient_appointment_path(appointments(:camila_juliana)), response.body
+    assert_match "Entrar agora para testar", response.body
   end
 
   test "shows patient recurring tab placeholder" do
@@ -130,6 +131,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match appointments(:camila_juliana).professional.full_name, response.body
     assert_match "Reagendar consulta", response.body
     assert_match "Cancelar consulta", response.body
+    assert_match "Entrar agora para testar", response.body
   end
 
   test "shows pending acceptance message on patient appointment details" do

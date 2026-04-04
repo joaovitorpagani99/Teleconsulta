@@ -80,6 +80,12 @@
                       <% end %>
                     <% end %>
 
+                    <% if appointment.session_mode_video_call? %>
+                      <%= link_to appointment_video_room_label(appointment),
+                                  professional_appointment_video_room_path(appointment, appointment_video_room_params(appointment)),
+                                  class: "inline-flex items-center gap-2 rounded-full border border-[#CDE2FF] bg-[#EEF4FF] px-4 py-2 text-sm font-semibold text-[#2458C6] transition hover:bg-[#E0EBFF]" %>
+                    <% end %>
+
                     <%= link_to "Ver detalhes", professional_appointment_path(appointment), class: "inline-flex items-center gap-2 rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-[#275C7C] transition hover:border-[#BCD4E3] hover:bg-slate-50" %>
                   </div>
                 </div>

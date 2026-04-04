@@ -29,6 +29,7 @@ class ProfessionalArea::AppointmentsControllerTest < ActionDispatch::Integration
     assert_match "Historico", response.body
     assert_match patients(:camila).user.full_name, response.body
     assert_match "Aceitar consulta", response.body
+    assert_match "Entrar agora para testar", response.body
   end
 
   test "shows recurring tab placeholder" do
@@ -64,6 +65,7 @@ class ProfessionalArea::AppointmentsControllerTest < ActionDispatch::Integration
     assert_response :success
     assert_match patients(:camila).user.full_name, response.body
     assert_match "Aceitar consulta", response.body
+    assert_match "Entrar agora para testar", response.body
   end
 
   test "professional accepts pending appointment" do

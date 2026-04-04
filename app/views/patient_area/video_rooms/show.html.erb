@@ -1,0 +1,6 @@
+<%= render "shared/video_rooms/room",
+           appointment: @appointment,
+           current_user:,
+           counterpart_name: @appointment.professional.full_name,
+           leave_path: patient_appointment_path(@appointment),
+           testing_mode: @testing_mode %>

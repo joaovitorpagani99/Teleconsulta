@@ -52,6 +52,22 @@ class Appointment < ApplicationRecord
     ]
   end
 
+  def video_room_live_now?(early_minutes: 10, late_minutes: 15)
+    return false unless session_mode_video_call? && !status_cancelled?
+
+    Time.current.between?(scheduled_at - early_minutes.minutes, ends_at + late_minutes.minutes)
+  end
+
+  def video_room_accessible?(force_testing: false)
+    return false unless session_mode_video_call? && !status_cancelled?
+
+    force_testing || video_room_live_now?
+  end
+
+  def video_room_participant?(user)
+    user == patient.user || user == professional.user
+  end
+
   private
 
   def scheduled_at_must_be_in_the_future

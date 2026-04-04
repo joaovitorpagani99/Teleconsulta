@@ -49,6 +49,24 @@
         </p>
 
         <div class="mt-8 space-y-3">
+          <% if @appointment.session_mode_video_call? && !@appointment.status_cancelled? %>
+            <div class="rounded-[20px] border border-[#D8E5EF] bg-white p-4">
+              <p class="font-[Poppins] text-base font-semibold text-[#16364A]">Sala de video</p>
+              <p class="mt-2 font-[Inter] text-sm leading-6 text-slate-500">
+                <%= appointment_video_room_hint(@appointment) %>
+              </p>
+
+              <%= render Ui::ButtonComponent.new(
+                label: appointment_video_room_label(@appointment),
+                variant: :secondary,
+                size: :lg,
+                pill: true,
+                href: professional_appointment_video_room_path(@appointment, appointment_video_room_params(@appointment)),
+                class: "mt-4 w-full justify-center"
+              ) %>
+            </div>
+          <% end %>
+
           <% if @appointment.status_pending_acceptance? %>
             <%= button_to accept_professional_appointment_path(@appointment),
                           method: :patch,

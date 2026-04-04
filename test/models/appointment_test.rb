@@ -111,4 +111,37 @@ class AppointmentTest < ActiveSupport::TestCase
     assert_not appointment.valid?
     assert_includes appointment.errors[:ends_at], "deve ser maior que o horario inicial"
   end
+
+  test "video room is live close to scheduled time" do
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.scheduled_at - 5.minutes) do
+      assert appointment.video_room_live_now?
+    end
+  end
+
+  test "video room is not live outside allowed window" do
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.scheduled_at - 20.minutes) do
+      assert_not appointment.video_room_live_now?
+    end
+  end
+
+  test "video room can be forced in testing mode" do
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.scheduled_at - 1.day) do
+      assert_not appointment.video_room_live_now?
+      assert appointment.video_room_accessible?(force_testing: true)
+    end
+  end
+
+  test "video room only accepts participants from the appointment" do
+    appointment = appointments(:camila_juliana)
+
+    assert appointment.video_room_participant?(users(:patient_user))
+    assert appointment.video_room_participant?(users(:professional_user))
+    assert_not appointment.video_room_participant?(users(:professional_user_two))
+  end
 end
