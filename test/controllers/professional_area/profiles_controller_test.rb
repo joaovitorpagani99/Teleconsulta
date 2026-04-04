@@ -1,0 +1,66 @@
+require "test_helper"
+
+class ProfessionalArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
+  test "requires login for professional profile" do
+    get professional_profile_url
+
+    assert_redirected_to new_user_session_url
+  end
+
+  test "shows professional profile" do
+    sign_in users(:professional_user)
+
+    get professional_profile_url
+
+    assert_response :success
+    assert_match "Consultas com meus pacientes", response.body
+    assert_match "Meus pacientes", response.body
+    assert_match "Editar Perfil", response.body
+  end
+
+  test "shows professional profile edit page" do
+    sign_in users(:professional_user)
+
+    get edit_professional_profile_url
+
+    assert_response :success
+    assert_match "Salvar Alteracoes", response.body
+    assert_match "Publicos atendidos", response.body
+  end
+
+  test "updates professional profile" do
+    sign_in users(:professional_user)
+
+    patch professional_profile_url, params: {
+      user: {
+        full_name: "Dra. Juliana Prado Atualizada",
+        email: "juliana.atualizada@example.com",
+        professional_attributes: {
+          phone: "11922223333",
+          bio: "Nova biografia profissional.",
+          location: "Brasilia, DF",
+          crp: professionals(:juliana).crp,
+          specialties: "Ansiedade, Carreira, Autoestima",
+          audiences: [ "Adultos", "Casais" ],
+          session_price_cents: 23000
+        }
+      }
+    }
+
+    assert_redirected_to professional_profile_url
+    assert_equal "Perfil atualizado com sucesso.", flash[:notice]
+
+    user = users(:professional_user).reload
+    professional = professionals(:juliana).reload
+
+    assert_equal "Dra. Juliana Prado Atualizada", user.full_name
+    assert_equal "juliana.atualizada@example.com", user.email
+    assert_equal "Dra. Juliana Prado Atualizada", professional.full_name
+    assert_equal "11922223333", professional.phone
+    assert_equal "Nova biografia profissional.", professional.bio
+    assert_equal "Brasilia, DF", professional.location
+    assert_equal "Ansiedade, Carreira, Autoestima", professional.specialties
+    assert_equal "Adultos, Casais", professional.audiences
+    assert_equal 23_000, professional.session_price_cents
+  end
+end

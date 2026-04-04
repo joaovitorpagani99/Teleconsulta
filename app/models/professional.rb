@@ -8,6 +8,7 @@
 #  crp                 :string           not null
 #  full_name           :string           not null
 #  gender              :string           default(""), not null
+#  location            :string
 #  phone               :string
 #  published           :boolean          default(FALSE), not null
 #  session_price_cents :integer          default(0), not null
@@ -91,6 +92,10 @@ class Professional < ApplicationRecord
 
   def audience_list
     audiences.to_s.split(",").map(&:strip).reject(&:blank?)
+  end
+
+  def specialty_list
+    specialties.to_s.split(",").map(&:strip).reject(&:blank?)
   end
 
   def gender_label

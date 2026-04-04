@@ -8,6 +8,7 @@
 #  crp                 :string           not null
 #  full_name           :string           not null
 #  gender              :string           default(""), not null
+#  location            :string
 #  phone               :string
 #  published           :boolean          default(FALSE), not null
 #  session_price_cents :integer          default(0), not null

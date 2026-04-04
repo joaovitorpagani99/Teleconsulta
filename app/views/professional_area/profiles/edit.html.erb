@@ -1,0 +1,113 @@
+<% content_for :title, "Editar perfil" %>
+
+<div class="mx-auto w-full max-w-[1269px]">
+  <section class="overflow-hidden rounded-[20px] bg-white shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
+    <div class="relative h-[220px] bg-[#66BFD2]">
+      <div class="absolute left-1/2 top-8 flex -translate-x-1/2 flex-col items-center">
+        <div class="grid h-[194px] w-[194px] place-items-center overflow-hidden rounded-full bg-white/10 shadow-lg">
+          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @professional.full_name, class: "h-full w-full object-cover" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-8 py-10">
+      <%= form_with model: current_user, url: professional_profile_path, method: :patch, class: "space-y-8" do |form| %>
+        <% if current_user.errors.any? || @professional.errors.any? %>
+          <div class="rounded-[16px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <%= (current_user.errors.full_messages + @professional.errors.full_messages).uniq.to_sentence %>
+          </div>
+        <% end %>
+
+        <%= form.fields_for :professional, @professional do |professional_fields| %>
+          <%= professional_fields.hidden_field :id %>
+
+          <div class="grid gap-x-[67px] gap-y-6 lg:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Nome:</label>
+              <div class="relative">
+                <%= form.text_field :full_name, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Biografia:</label>
+              <div class="relative">
+                <%= professional_fields.text_field :bio, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">E-mail:</label>
+              <div class="relative">
+                <%= form.email_field :email, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Telefone:</label>
+              <div class="relative">
+                <%= professional_fields.telephone_field :phone, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Localizacao:</label>
+              <div class="relative">
+                <%= professional_fields.text_field :location, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">CRP:</label>
+              <div class="relative">
+                <%= professional_fields.text_field :crp, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Especialidades:</label>
+              <div class="relative">
+                <%= professional_fields.text_field :specialties, value: @professional.specialties, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Publicos atendidos:</label>
+              <div class="flex min-h-[58px] flex-wrap items-center gap-5 rounded-[8px] bg-[#F9F9F9] px-4 py-4">
+                <% Professional::AUDIENCE_OPTIONS.each do |audience| %>
+                  <label class="inline-flex items-center gap-2 text-[16px] text-[#CAC4D0]">
+                    <%= check_box_tag "user[professional_attributes][audiences][]",
+                                      audience,
+                                      @professional.audience_list.include?(audience),
+                                      class: "h-4 w-4 rounded-full border-slate-300 text-[#7F24A6] focus:ring-[#7F24A6]" %>
+                    <span><%= audience %></span>
+                  </label>
+                <% end %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "ml-auto h-6 w-6 text-slate-500" } %>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-[16px] text-black/80">Valor da consulta:</label>
+              <div class="relative">
+                <%= professional_fields.number_field :session_price_cents, step: 100, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
+                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="flex justify-end">
+          <%= render Ui::ButtonComponent.new(label: "Salvar Alteracoes", variant: :primary, size: :lg, pill: true, type: "submit", class: "!bg-[#1565D8] !px-10") %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

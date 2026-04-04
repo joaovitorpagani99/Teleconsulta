@@ -2,13 +2,17 @@
 #
 # Table name: patients
 #
-#  id         :bigint           not null, primary key
-#  birth_date :date
-#  full_name  :string           not null
-#  phone      :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :bigint           not null
+#  id                     :bigint           not null, primary key
+#  associated_conditions  :string           default(""), not null
+#  bio                    :text
+#  birth_date             :date
+#  full_name              :string           not null
+#  location               :string
+#  needs_specialized_care :boolean          default(FALSE), not null
+#  phone                  :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  user_id                :bigint           not null
 #
 # Indexes
 #

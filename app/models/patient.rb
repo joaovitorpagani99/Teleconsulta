@@ -2,13 +2,17 @@
 #
 # Table name: patients
 #
-#  id         :bigint           not null, primary key
-#  birth_date :date
-#  full_name  :string           not null
-#  phone      :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :bigint           not null
+#  id                     :bigint           not null, primary key
+#  associated_conditions  :string           default(""), not null
+#  bio                    :text
+#  birth_date             :date
+#  full_name              :string           not null
+#  location               :string
+#  needs_specialized_care :boolean          default(FALSE), not null
+#  phone                  :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  user_id                :bigint           not null
 #
 # Indexes
 #
@@ -19,9 +23,19 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class Patient < ApplicationRecord
+  CONDITION_OPTIONS = [
+    "Ansiedade",
+    "Autismo",
+    "Relacionamentos"
+  ].freeze
+
   belongs_to :user
   has_many :appointments, dependent: :destroy
 
   validates :full_name, presence: true
   validates :user_id, uniqueness: true, allow_nil: true
+
+  def associated_conditions_list
+    associated_conditions.to_s.split(",").map(&:strip).reject(&:blank?)
+  end
 end

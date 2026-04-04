@@ -2,13 +2,17 @@
 #
 # Table name: patients
 #
-#  id         :bigint           not null, primary key
-#  birth_date :date
-#  full_name  :string           not null
-#  phone      :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :bigint           not null
+#  id                     :bigint           not null, primary key
+#  associated_conditions  :string           default(""), not null
+#  bio                    :text
+#  birth_date             :date
+#  full_name              :string           not null
+#  location               :string
+#  needs_specialized_care :boolean          default(FALSE), not null
+#  phone                  :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  user_id                :bigint           not null
 #
 # Indexes
 #
@@ -23,9 +27,17 @@ camila:
   full_name: "Camila Rocha"
   phone: "11987654321"
   birth_date: 1994-08-12
+  bio: "Paciente em acompanhamento com foco em ansiedade, autoestima e organizacao emocional no dia a dia."
+  location: "Sao Paulo, SP"
+  needs_specialized_care: true
+  associated_conditions: "Ansiedade, Relacionamentos"
 
 rafael:
   user: patient_user_two
   full_name: "Rafael Mendes"
   phone: "11999887766"
   birth_date: 1989-03-21
+  bio: "Paciente buscando acompanhamento para rotina, foco e manejo de estresse profissional."
+  location: "Campinas, SP"
+  needs_specialized_care: false
+  associated_conditions: "Foco"
