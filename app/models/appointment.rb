@@ -59,9 +59,7 @@ class Appointment < ApplicationRecord
   end
 
   def video_room_accessible?(force_testing: false)
-    return false unless session_mode_video_call? && !status_cancelled?
-
-    force_testing || video_room_live_now?
+    session_mode_video_call? && !status_cancelled?
   end
 
   def video_room_participant?(user)

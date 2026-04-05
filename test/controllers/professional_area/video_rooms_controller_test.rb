@@ -11,13 +11,13 @@ class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTe
     assert_match patients(:camila).user.full_name, response.body
   end
 
-  test "professional is redirected when room is not yet available without testing mode" do
+  test "professional can open room even before live window" do
     sign_in users(:professional_user)
 
     get professional_appointment_video_room_url(appointments(:camila_juliana))
 
-    assert_redirected_to professional_appointment_url(appointments(:camila_juliana))
-    assert_equal "A sala de video sera liberada perto do horario da consulta.", flash[:alert]
+    assert_response :success
+    assert_match "Consulta em andamento", response.body
   end
 
   test "professional cannot open room for phone consultation" do

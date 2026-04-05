@@ -12,13 +12,13 @@ class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
     assert_match 'data-controller="video-room"', response.body
   end
 
-  test "patient is redirected when room is not yet available without testing mode" do
+  test "patient can open room even before live window" do
     sign_in users(:patient_user)
 
     get patient_appointment_video_room_url(appointments(:camila_juliana))
 
-    assert_redirected_to patient_appointment_url(appointments(:camila_juliana))
-    assert_equal "A sala de video sera liberada perto do horario da consulta.", flash[:alert]
+    assert_response :success
+    assert_match "Consulta em andamento", response.body
   end
 
   test "patient can open video room during live window" do

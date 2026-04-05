@@ -137,6 +137,14 @@ class AppointmentTest < ActiveSupport::TestCase
     end
   end
 
+  test "video room stays accessible for video appointments outside live window" do
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.scheduled_at - 1.day) do
+      assert appointment.video_room_accessible?
+    end
+  end
+
   test "video room only accepts participants from the appointment" do
     appointment = appointments(:camila_juliana)
 
