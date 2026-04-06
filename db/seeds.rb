@@ -22,6 +22,22 @@ def upsert_professional!(attrs)
   professional.published = true
 
   user.save!
+
+  ensure_default_schedule_for!(user.professional)
+end
+
+def ensure_default_schedule_for!(professional)
+  (1..5).each do |weekday|
+    schedule = professional.professional_schedules.find_or_initialize_by(weekday: weekday)
+    schedule.starts_at = "07:00"
+    schedule.ends_at = "18:00"
+    schedule.slot_duration_minutes = 60
+    schedule.break_duration_minutes = 15
+    schedule.lunch_starts_at = "12:00"
+    schedule.lunch_ends_at = "13:00"
+    schedule.active = true
+    schedule.save!
+  end
 end
 
 default_password = ENV.fetch("SEED_PROFESSIONAL_PASSWORD", "123456")
