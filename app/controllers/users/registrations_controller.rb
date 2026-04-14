@@ -3,7 +3,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def new
     build_resource(sign_up_session_data)
-    resource.role ||= normalize_role(params[:role].presence || session[:sign_up_data]&.dig("role"))
+    requested_role = params[:role].presence || session[:sign_up_data]&.dig("role")
+    resource.role ||= normalize_role(requested_role) if requested_role.present?
     respond_with resource
   end
 

@@ -17,14 +17,29 @@ class AuthFlowTest < ApplicationSystemTestCase
     assert_no_text "Sign in with Google"
   end
 
-  test "registration page differentiates patient and professional accounts" do
+  test "registration page starts with role selection cards" do
     visit new_user_registration_path
 
-    assert_text "Tipo de conta"
-    assert_field "Paciente", type: "radio", checked: true
-    assert_field "Profissional", type: "radio"
-    assert_text "Para quem deseja buscar atendimento e agendar consultas."
-    assert_text "Para psicologos e profissionais que vao atender pela plataforma."
+    assert_text "Junte-se a nós!"
+    assert_text "Paciente"
+    assert_text "Psicólogo"
+    assert_no_field "Email*"
+  end
+
+  test "registration account step is framed after selecting a role" do
+    visit new_user_registration_path(role: "professional")
+
+    assert_text "Crie sua conta profissional"
+    assert_text "Cadastro profissional"
+    assert_text "Na próxima etapa você informa CRP, especialidades e apresentação."
+    assert_field "Nome profissional"
+
+    visit new_user_registration_path(role: "patient")
+
+    assert_text "Crie sua conta de paciente"
+    assert_text "Cadastro paciente"
+    assert_text "Na próxima etapa você informa telefone e data de nascimento."
+    assert_field "Nome completo"
   end
 
   test "patient is blocked from professional area" do

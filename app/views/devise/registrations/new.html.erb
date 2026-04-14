@@ -1,84 +1,137 @@
 <%= render "shared/auth_split_layout" do %>
-  <%= link_to new_user_session_path, class: "mb-10 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
-    <span>←</span>
-    <span>Voltar</span>
-  <% end %>
+  <% selected_role = (params[:role].presence || resource.role.presence).to_s.presence %>
+  <% professional_selected = selected_role == "professional" %>
 
-  <h1 class="mb-3 text-[32px] font-semibold leading-tight text-slate-900">
-    Registre uma conta individual!
-  </h1>
+  <div class="mb-8 flex justify-end">
+    <p class="text-sm text-[#8692A6]">
+      Já tem uma conta?
+      <%= link_to "Entrar", new_user_session_path, class: "font-semibold text-[#1565D8] hover:underline" %>
+    </p>
+  </div>
 
-  <p class="mb-6 text-base leading-7 text-slate-500">
-    Para fins de regulamentação do setor, seus dados são necessários.
-  </p>
+  <% if selected_role.blank? %>
+    <div class="mx-auto max-w-[430px] pt-4">
+      <h1 class="text-[40px] font-semibold leading-tight text-slate-950">
+        Junte-se a nós!
+      </h1>
 
-  <div class="mb-6 border-t border-slate-200"></div>
+      <p class="mt-4 text-[18px] leading-8 text-[#8692A6]">
+        Para começar esta jornada, diga-nos que tipo de conta você abriria.
+      </p>
 
-  <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "space-y-5" }) do |f| %>
-    <% selected_role = (params[:role].presence || resource.role || "patient").to_s %>
+      <div class="mt-12 space-y-5">
+        <%= link_to new_user_registration_path(role: "patient"),
+                    class: "group flex items-center gap-5 rounded-[10px] bg-[#FBFBFB] px-6 py-7 shadow-[0_4px_14px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_24px_rgba(21,101,216,0.08)]" do %>
+          <div class="grid h-[52px] w-[52px] place-items-center rounded-[16px] bg-[#1565D8] text-white">
+            <%= heroicon "user", variant: :outline, class: "h-6 w-6 stroke-2" %>
+          </div>
 
-    <div>
-      <p class="mb-3 block text-sm font-medium text-slate-700">Tipo de conta</p>
+          <div class="min-w-0 flex-1">
+            <p class="text-base font-semibold text-slate-950">Paciente</p>
+            <p class="mt-1 text-sm leading-6 text-[#8692A6]">
+              Conta pessoal para gerenciar todas as suas atividades.
+            </p>
+          </div>
+        <% end %>
 
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition <%= selected_role == "patient" ? "border-[#1F66D8] bg-[#F4F8FF]" : "border-slate-300 bg-white hover:border-slate-400" %>">
-          <%= f.radio_button :role, "patient", checked: selected_role == "patient", class: "mt-1 h-4 w-4 border-slate-300 text-[#1F66D8] focus:ring-0" %>
-          <span>
-            <span class="block text-sm font-semibold text-slate-900">Paciente</span>
-            <span class="mt-1 block text-sm text-slate-500">Para quem deseja buscar atendimento e agendar consultas.</span>
-          </span>
-        </label>
+        <%= link_to new_user_registration_path(role: "professional"),
+                    class: "group flex items-center gap-5 rounded-[10px] border border-[#1565D8] bg-[#F5F9FF] px-6 py-7 shadow-[0_2px_14px_rgba(0,0,0,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(21,101,216,0.10)]" do %>
+          <div class="grid h-[52px] w-[52px] place-items-center rounded-[16px] border border-[#1565D8]/20 bg-white text-[#1565D8]">
+            <%= heroicon "briefcase", variant: :outline, class: "h-6 w-6 stroke-2" %>
+          </div>
 
-        <label class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition <%= selected_role == "professional" ? "border-[#1F66D8] bg-[#F4F8FF]" : "border-slate-300 bg-white hover:border-slate-400" %>">
-          <%= f.radio_button :role, "professional", checked: selected_role == "professional", class: "mt-1 h-4 w-4 border-slate-300 text-[#1F66D8] focus:ring-0" %>
-          <span>
-            <span class="block text-sm font-semibold text-slate-900">Profissional</span>
-            <span class="mt-1 block text-sm text-slate-500">Para psicologos e profissionais que vao atender pela plataforma.</span>
-          </span>
-        </label>
+          <div class="min-w-0 flex-1">
+            <p class="text-base font-semibold text-slate-950">Psicólogo</p>
+            <p class="mt-1 max-w-[250px] text-sm leading-6 text-[#8692A6]">
+              Para um profissional que deseja realizar atendimentos on-line.
+            </p>
+          </div>
+
+          <%= heroicon "arrow-right", variant: :outline, class: "h-5 w-5 text-[#1565D8]" %>
+        <% end %>
       </div>
     </div>
+  <% else %>
+    <div class="mx-auto max-w-[430px]">
+      <%= link_to new_user_registration_path, class: "mb-8 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
+        <span>←</span>
+        <span>Voltar</span>
+      <% end %>
 
-    <div>
-      <%= f.label :full_name, "Nome", class: "mb-2 block text-sm font-medium text-slate-700" %>
-      <%= f.text_field :full_name,
-                       class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
-                       placeholder: "Digite seu nome completo" %>
+      <span class="inline-flex rounded-full bg-[#EEF4FF] px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-[#1565D8]">
+        Etapa 1 de 2
+      </span>
+
+      <h1 class="mt-4 text-[34px] font-semibold leading-tight text-slate-950">
+        <%= professional_selected ? "Crie sua conta profissional" : "Crie sua conta de paciente" %>
+      </h1>
+
+      <p class="mt-3 text-base leading-7 text-[#8692A6]">
+        <%= professional_selected ? "Vamos começar com os dados de acesso. Depois você completa o perfil profissional." : "Vamos começar com os dados de acesso. Depois você completa as informações do seu perfil." %>
+      </p>
+
+      <div class="mt-8 rounded-[14px] border <%= professional_selected ? "border-[#1565D8] bg-[#F5F9FF]" : "border-[#DDE8F5] bg-[#FBFCFE]" %> px-5 py-4">
+        <div class="flex items-center gap-4">
+          <div class="grid h-11 w-11 place-items-center rounded-[12px] bg-white <%= professional_selected ? "text-[#1565D8]" : "text-slate-700" %>">
+            <%= heroicon(professional_selected ? "briefcase" : "user", variant: :outline, class: "h-5 w-5 stroke-2") %>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-slate-950"><%= professional_selected ? "Cadastro profissional" : "Cadastro paciente" %></p>
+            <p class="mt-1 text-sm leading-6 text-[#8692A6]">
+              <%= professional_selected ? "Na próxima etapa você informa CRP, especialidades e apresentação." : "Na próxima etapa você informa telefone e data de nascimento." %>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "mt-8 space-y-5" }) do |f| %>
+        <%= f.hidden_field :role, value: selected_role %>
+
+        <div>
+          <%= f.label :full_name, professional_selected ? "Nome profissional" : "Nome completo", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= f.text_field :full_name,
+                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
+                           placeholder: professional_selected ? "Digite o nome que aparecerá no perfil" : "Digite seu nome completo" %>
+        </div>
+
+        <div>
+          <%= f.label :email, "Email*", class: "mb-2 block text-sm font-medium text-slate-700" %>
+          <%= f.email_field :email,
+                            autocomplete: "email",
+                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
+                            placeholder: "Digite seu e-mail" %>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <%= f.label :password, "Crie uma senha*", class: "mb-2 block text-sm font-medium text-slate-700" %>
+            <%= f.password_field :password,
+                                 autocomplete: "new-password",
+                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
+                                 placeholder: "Digite uma senha" %>
+          </div>
+
+          <div>
+            <%= f.label :password_confirmation, "Confirme sua senha", class: "mb-2 block text-sm font-medium text-slate-700" %>
+            <%= f.password_field :password_confirmation,
+                                 autocomplete: "new-password",
+                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
+                                 placeholder: "Repita a senha" %>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-3 text-sm text-slate-700">
+          <input type="checkbox" class="h-5 w-5 rounded border-slate-300 text-[#1565D8] focus:ring-0" required>
+          Eu concordo com os termos e condições
+        </label>
+
+        <button
+          type="submit"
+          class="flex h-16 w-full items-center justify-center rounded-xl bg-[#1565D8] text-sm font-semibold text-white transition hover:bg-[#1157bf]">
+          Continuar cadastro
+        </button>
+      <% end %>
     </div>
-
-    <div>
-      <%= f.label :email, "Email*", class: "mb-2 block text-sm font-medium text-slate-700" %>
-      <%= f.email_field :email,
-                        autocomplete: "email",
-                        class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
-                        placeholder: "Digite seu e-mail" %>
-    </div>
-
-    <div>
-      <%= f.label :password, "Crie uma senha*", class: "mb-2 block text-sm font-medium text-slate-700" %>
-      <%= f.password_field :password,
-                           autocomplete: "new-password",
-                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
-                           placeholder: "Digite uma senha" %>
-    </div>
-
-    <div>
-      <%= f.label :password_confirmation, "Confirme sua senha", class: "mb-2 block text-sm font-medium text-slate-700" %>
-      <%= f.password_field :password_confirmation,
-                           autocomplete: "new-password",
-                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F66D8] focus:outline-none",
-                           placeholder: "Digite novamente a senha" %>
-    </div>
-
-    <label class="flex items-center gap-3 text-sm text-slate-700">
-      <input type="checkbox" class="h-5 w-5 rounded border-slate-300 text-[#1F66D8] focus:ring-0" required>
-      Eu concordo com os termos e condições
-    </label>
-
-    <button
-      type="submit"
-      class="flex h-16 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white transition hover:bg-[#1857ba]">
-      Registrar conta
-    </button>
   <% end %>
 <% end %>
