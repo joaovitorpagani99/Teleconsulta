@@ -11,24 +11,8 @@
   </h1>
 
   <p class="mb-8 text-base text-slate-500">
-    Para se conectar, selecione o seu tipo de conta.
+    Entre com seu email e senha. O sistema identifica automaticamente se sua conta e de paciente ou profissional.
   </p>
-
-  <div class="mb-8 flex gap-4">
-    <button
-      type="button"
-      class="flex h-16 w-40 items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 shadow-sm transition hover:border-[#1F66D8] hover:text-[#1F66D8]">
-      <%= heroicon "user", variant: :outline, class: "h-5 w-5" %>
-      Paciente
-    </button>
-
-    <button
-      type="button"
-      class="flex h-16 w-40 items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 shadow-sm transition hover:border-[#1F66D8] hover:text-[#1F66D8]">
-      <%= heroicon "briefcase", variant: :outline, class: "h-5 w-5" %>
-      Psicólogo
-    </button>
-  </div>
 
   <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-5" }) do |f| %>
     <div>
