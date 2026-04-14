@@ -15,7 +15,29 @@
   <div class="mb-6 border-t border-slate-200"></div>
 
   <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "space-y-5" }) do |f| %>
-    <%= f.hidden_field :role, value: params[:role].presence || resource.role || "patient" %>
+    <% selected_role = (params[:role].presence || resource.role || "patient").to_s %>
+
+    <div>
+      <p class="mb-3 block text-sm font-medium text-slate-700">Tipo de conta</p>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition <%= selected_role == "patient" ? "border-[#1F66D8] bg-[#F4F8FF]" : "border-slate-300 bg-white hover:border-slate-400" %>">
+          <%= f.radio_button :role, "patient", checked: selected_role == "patient", class: "mt-1 h-4 w-4 border-slate-300 text-[#1F66D8] focus:ring-0" %>
+          <span>
+            <span class="block text-sm font-semibold text-slate-900">Paciente</span>
+            <span class="mt-1 block text-sm text-slate-500">Para quem deseja buscar atendimento e agendar consultas.</span>
+          </span>
+        </label>
+
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition <%= selected_role == "professional" ? "border-[#1F66D8] bg-[#F4F8FF]" : "border-slate-300 bg-white hover:border-slate-400" %>">
+          <%= f.radio_button :role, "professional", checked: selected_role == "professional", class: "mt-1 h-4 w-4 border-slate-300 text-[#1F66D8] focus:ring-0" %>
+          <span>
+            <span class="block text-sm font-semibold text-slate-900">Profissional</span>
+            <span class="mt-1 block text-sm text-slate-500">Para psicologos e profissionais que vao atender pela plataforma.</span>
+          </span>
+        </label>
+      </div>
+    </div>
 
     <div>
       <%= f.label :full_name, "Nome", class: "mb-2 block text-sm font-medium text-slate-700" %>

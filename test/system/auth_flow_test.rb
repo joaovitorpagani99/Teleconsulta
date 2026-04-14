@@ -17,6 +17,16 @@ class AuthFlowTest < ApplicationSystemTestCase
     assert_no_text "Sign in with Google"
   end
 
+  test "registration page differentiates patient and professional accounts" do
+    visit new_user_registration_path
+
+    assert_text "Tipo de conta"
+    assert_field "Paciente", type: "radio", checked: true
+    assert_field "Profissional", type: "radio"
+    assert_text "Para quem deseja buscar atendimento e agendar consultas."
+    assert_text "Para psicologos e profissionais que vao atender pela plataforma."
+  end
+
   test "patient is blocked from professional area" do
     login_as users(:patient_user), scope: :user
 
