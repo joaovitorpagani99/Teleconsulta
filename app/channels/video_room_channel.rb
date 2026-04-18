@@ -1,7 +1,10 @@
 class VideoRoomChannel < ApplicationCable::Channel
+  ALLOWED_MESSAGE_TYPES = %w[offer answer ice_candidate ready].freeze
+
   def subscribed
-    @appointment = Appointment.find(params[:appointment_id])
-    reject unless @appointment.video_room_participant?(current_user)
+    @appointment = Appointment.find_by(id: params[:appointment_id])
+
+    return reject unless @appointment&.video_room_participant?(current_user)
 
     stream_for @appointment
     broadcast_presence("participant_joined")
@@ -15,8 +18,15 @@ class VideoRoomChannel < ApplicationCable::Channel
 
   def receive(data)
     return unless @appointment&.video_room_participant?(current_user)
+    return unless ALLOWED_MESSAGE_TYPES.include?(data["type"])
 
-    VideoRoomChannel.broadcast_to(@appointment, data.merge("sender_id" => current_user.id, "sender_name" => current_user.full_name))
+    VideoRoomChannel.broadcast_to(
+      @appointment,
+      data.merge(
+        "sender_id" => current_user.id,
+        "sender_name" => current_user.full_name
+      )
+    )
   end
 
   private
@@ -25,7 +35,7 @@ class VideoRoomChannel < ApplicationCable::Channel
     VideoRoomChannel.broadcast_to(
       @appointment,
       {
-        type:,
+        type: type,
         sender_id: current_user.id,
         sender_name: current_user.full_name
       }

@@ -1,17 +1,61 @@
-# Async adapter only works within the same process, so for manually triggering cable updates from a console,
-# and seeing results in the browser, you must do so from the web console (running inside the dev process),
-# not a terminal started via bin/rails console! Add "console" to any action or any ERB template view
-# to make the web console appear.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
 development:
-  adapter: async
+  primary:
+    <<: *default
+    database: seu_app_development
+    username: <%= ENV["POSTGRES_USER"] || "postgres" %>
+    password: <%= ENV["POSTGRES_PASSWORD"] || "postgres" %>
+    host: <%= ENV["POSTGRES_HOST"] || "localhost" %>
+  cache:
+    <<: *default
+    database: seu_app_development_cache
+    username: <%= ENV["POSTGRES_USER"] || "postgres" %>
+    password: <%= ENV["POSTGRES_PASSWORD"] || "postgres" %>
+    host: <%= ENV["POSTGRES_HOST"] || "localhost" %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *default
+    database: seu_app_development_queue
+    username: <%= ENV["POSTGRES_USER"] || "postgres" %>
+    password: <%= ENV["POSTGRES_PASSWORD"] || "postgres" %>
+    host: <%= ENV["POSTGRES_HOST"] || "localhost" %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    database: seu_app_development_cable
+    username: <%= ENV["POSTGRES_USER"] || "postgres" %>
+    password: <%= ENV["POSTGRES_PASSWORD"] || "postgres" %>
+    host: <%= ENV["POSTGRES_HOST"] || "localhost" %>
+    migrations_paths: db/cable_migrate
 
 test:
-  adapter: test
+  primary: &test_primary
+    <<: *default
+    database: seu_app_test
+    username: <%= ENV["POSTGRES_USER"] || "postgres" %>
+    password: <%= ENV["POSTGRES_PASSWORD"] || "postgres" %>
+    host: <%= ENV["POSTGRES_HOST"] || "localhost" %>
 
 production:
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-  polling_interval: 0.1.seconds
-  message_retention: 1.day
+  primary: &primary_production
+    <<: *default
+    database: seu_app_production
+    username: seu_app
+    password: <%= ENV["SEU_APP_DATABASE_PASSWORD"] %>
+    host: <%= ENV["POSTGRES_HOST"] %>
+  cache:
+    <<: *primary_production
+    database: seu_app_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: seu_app_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: seu_app_production_cable
+    migrations_paths: db/cable_migrate
