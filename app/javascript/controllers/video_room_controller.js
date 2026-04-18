@@ -20,6 +20,7 @@ export default class extends Controller {
   }
 
   async connect() {
+    this.clientId = window.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
     this.consumer = createConsumer()
     this.pendingCandidates = []
     this.makingOffer = false
@@ -30,6 +31,7 @@ export default class extends Controller {
     this.signalQueue = Promise.resolve()
     this.remoteVideoReceived = false
     this.reofferTimeout = null
+    this.mediaWarning = null
 
     await this.setupLocalMedia()
     this.createPeerConnection()
@@ -45,24 +47,67 @@ export default class extends Controller {
   }
 
   async setupLocalMedia() {
-    try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 640, max: 1280 },
-          height: { ideal: 360, max: 720 },
-          frameRate: { ideal: 15, max: 24 }
-        },
+    const mediaProfiles = [
+      {
+        video: this.preferredVideoConstraints(),
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true
         }
-      })
+      },
+      {
+        video: true,
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      },
+      {
+        video: this.preferredVideoConstraints(),
+        audio: false
+      },
+      {
+        video: true,
+        audio: false
+      },
+      {
+        video: false,
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      }
+    ]
+
+    let lastError = null
+
+    try {
+      for (const constraints of mediaProfiles) {
+        try {
+          this.localStream = await navigator.mediaDevices.getUserMedia(constraints)
+          break
+        } catch (error) {
+          lastError = error
+        }
+      }
+
+      if (!this.localStream) throw lastError
+
       this.localVideoTarget.srcObject = this.localStream
       this.localVideoTarget.muted = true
       this.localVideoTarget.play().catch(() => {})
+
+      if (!this.hasLocalVideoTrack() && this.hasLocalAudioTrack()) {
+        this.mediaWarning = "Camera indisponivel. A chamada seguira apenas com audio local."
+      } else if (this.hasLocalVideoTrack() && !this.hasLocalAudioTrack()) {
+        this.mediaWarning = "Microfone indisponivel. A chamada seguira apenas com video local."
+      }
     } catch (error) {
-      this.updateStatus("Nao foi possivel acessar camera e microfone.")
+      this.mediaWarning = "Nao foi possivel acessar camera e microfone. Libere as permissoes e recarregue a pagina."
+      console.error("[video-room] getUserMedia failed", error?.name, error)
     }
   }
 
@@ -74,14 +119,18 @@ export default class extends Controller {
     })
 
     const localTracks = this.localStream?.getTracks() || []
-    if (localTracks.length > 0) {
-      localTracks.forEach((track) => {
-        const sender = this.peerConnection.addTrack(track, this.localStream)
-        this.tuneSender(sender, track)
-      })
-    } else {
-      // Keeps SDP media sections when camera/mic permission is denied on one side.
+    localTracks.forEach((track) => {
+      if (track.readyState === "ended") return
+
+      const sender = this.peerConnection.addTrack(track, this.localStream)
+      this.tuneSender(sender, track)
+    })
+
+    if (!this.hasLocalVideoTrack()) {
       this.peerConnection.addTransceiver("video", { direction: "recvonly" })
+    }
+
+    if (!this.hasLocalAudioTrack()) {
       this.peerConnection.addTransceiver("audio", { direction: "recvonly" })
     }
 
@@ -145,7 +194,7 @@ export default class extends Controller {
 
   connectChannel() {
     this.subscription = this.consumer.subscriptions.create(
-      { channel: "VideoRoomChannel", appointment_id: this.appointmentIdValue },
+      { channel: "VideoRoomChannel", appointment_id: this.appointmentIdValue, client_id: this.clientId },
       {
         connected: () => {
           this.channelConnected = true
@@ -184,7 +233,7 @@ export default class extends Controller {
   }
 
   async handleSignal(data) {
-    if (!data || data.sender_id === this.currentUserIdValue) return
+    if (!data || data.client_id === this.clientId) return
 
     switch (data.type) {
       case "participant_joined":
@@ -192,7 +241,7 @@ export default class extends Controller {
         this.handlePeerReady()
         break
       case "offer":
-        await this.acceptOffer(data.offer, data.sender_id)
+        await this.acceptOffer(data.offer, data.sender_id, data.client_id)
         break
       case "answer":
         await this.acceptAnswer(data.answer)
@@ -236,10 +285,10 @@ export default class extends Controller {
     }
   }
 
-  async acceptOffer(offer, senderId) {
+  async acceptOffer(offer, senderId, senderClientId) {
     if (!this.peerConnection) return
 
-    const isPolitePeer = this.politeFor(senderId)
+    const isPolitePeer = this.politeFor(senderId, senderClientId)
     const readyForOffer = !this.makingOffer &&
       (this.peerConnection.signalingState === "stable" || this.isSettingRemoteAnswerPending)
     const offerCollision = !readyForOffer
@@ -334,7 +383,7 @@ export default class extends Controller {
 
   updateStatus(message) {
     if (this.hasStatusTarget) {
-      this.statusTarget.textContent = message
+      this.statusTarget.textContent = this.mediaWarning ? `${message} ${this.mediaWarning}` : message
     }
   }
 
@@ -365,11 +414,23 @@ export default class extends Controller {
     sender.setParameters(parameters).catch(() => {})
   }
 
-  politeFor(remoteUserId) {
+  preferredVideoConstraints() {
+    return {
+      width: { ideal: 640, max: 1280 },
+      height: { ideal: 360, max: 720 },
+      frameRate: { ideal: 15, max: 24 }
+    }
+  }
+
+  politeFor(remoteUserId, remoteClientId) {
     const remoteId = Number(remoteUserId)
     if (Number.isNaN(remoteId)) return true
 
-    return this.currentUserIdValue > remoteId
+    if (this.currentUserIdValue !== remoteId) {
+      return this.currentUserIdValue > remoteId
+    }
+
+    return String(this.clientId) > String(remoteClientId)
   }
 
   logSignalError(error) {
@@ -440,5 +501,13 @@ export default class extends Controller {
       .catch((error) => this.logSignalError(error))
 
     return this.signalQueue
+  }
+
+  hasLocalVideoTrack() {
+    return (this.localStream?.getVideoTracks() || []).some((track) => track.readyState === "live")
+  }
+
+  hasLocalAudioTrack() {
+    return (this.localStream?.getAudioTracks() || []).some((track) => track.readyState === "live")
   }
 }

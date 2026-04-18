@@ -3,6 +3,7 @@ class VideoRoomChannel < ApplicationCable::Channel
 
   def subscribed
     @appointment = Appointment.find_by(id: params[:appointment_id])
+    @client_id = params[:client_id].presence || connection_identifier
 
     return reject unless @appointment&.video_room_participant?(current_user)
 
@@ -23,6 +24,7 @@ class VideoRoomChannel < ApplicationCable::Channel
     VideoRoomChannel.broadcast_to(
       @appointment,
       data.merge(
+        "client_id" => @client_id,
         "sender_id" => current_user.id,
         "sender_name" => current_user.full_name
       )
@@ -36,9 +38,14 @@ class VideoRoomChannel < ApplicationCable::Channel
       @appointment,
       {
         type: type,
+        client_id: @client_id,
         sender_id: current_user.id,
         sender_name: current_user.full_name
       }
     )
+  end
+
+  def connection_identifier
+    "#{connection.connection_identifier}-#{object_id}"
   end
 end

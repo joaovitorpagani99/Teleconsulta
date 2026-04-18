@@ -4,7 +4,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   test "subscribes participant to appointment stream" do
     stub_connection current_user: users(:patient_user)
 
-    subscribe appointment_id: appointments(:camila_juliana).id
+    subscribe appointment_id: appointments(:camila_juliana).id, client_id: "test-client"
 
     assert subscription.confirmed?
     assert_has_stream_for appointments(:camila_juliana)
@@ -13,7 +13,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   test "rejects users outside the appointment" do
     stub_connection current_user: users(:professional_user_two)
 
-    subscribe appointment_id: appointments(:camila_juliana).id
+    subscribe appointment_id: appointments(:camila_juliana).id, client_id: "test-client"
 
     assert subscription.rejected?
   end
@@ -22,7 +22,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     stub_connection current_user: users(:patient_user)
     appointment = appointments(:camila_juliana)
 
-    subscribe appointment_id: appointment.id
+    subscribe appointment_id: appointment.id, client_id: "test-client"
 
     assert_broadcast_on(
       appointment,
@@ -30,6 +30,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
         "type" => "offer",
         "offer" => { "type" => "offer", "sdp" => "fake" },
         "action" => "receive",
+        "client_id" => "test-client",
         "sender_id" => users(:patient_user).id,
         "sender_name" => users(:patient_user).full_name
       }
