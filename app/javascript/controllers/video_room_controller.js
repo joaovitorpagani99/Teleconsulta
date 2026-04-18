@@ -22,9 +22,11 @@ export default class extends Controller {
   async connect() {
     this.consumer = createConsumer()
     this.pendingCandidates = []
-    this.connectionStatus = "connecting"
     this.makingOffer = false
     this.ignoreOffer = false
+    this.isSettingRemoteAnswerPending = false
+    this.channelConnected = false
+    this.pendingOfferRequest = false
     this.signalQueue = Promise.resolve()
     this.remoteVideoReceived = false
     this.reofferTimeout = null
@@ -36,7 +38,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (this.reofferTimeout) clearTimeout(this.reofferTimeout)
+    this.clearReofferTimeout()
     this.subscription?.unsubscribe()
     this.peerConnection?.close()
     this.localStream?.getTracks().forEach((track) => track.stop())
@@ -71,10 +73,21 @@ export default class extends Controller {
       iceServers: this.iceServers()
     })
 
-    this.localStream?.getTracks().forEach((track) => {
-      const sender = this.peerConnection.addTrack(track, this.localStream)
-      this.tuneSender(sender, track)
-    })
+    const localTracks = this.localStream?.getTracks() || []
+    if (localTracks.length > 0) {
+      localTracks.forEach((track) => {
+        const sender = this.peerConnection.addTrack(track, this.localStream)
+        this.tuneSender(sender, track)
+      })
+    } else {
+      // Keeps SDP media sections when camera/mic permission is denied on one side.
+      this.peerConnection.addTransceiver("video", { direction: "recvonly" })
+      this.peerConnection.addTransceiver("audio", { direction: "recvonly" })
+    }
+
+    this.peerConnection.onnegotiationneeded = () => {
+      this.enqueueCreateOffer()
+    }
 
     this.peerConnection.onicecandidate = (event) => {
       if (!event.candidate) return
@@ -89,13 +102,16 @@ export default class extends Controller {
       const [stream] = event.streams
       if (!stream) return
 
+      if (this.remoteVideoTarget.srcObject !== stream) {
+        this.remoteVideoTarget.srcObject = stream
+      }
+
       if (event.track?.kind !== "video") {
         this.updateStatus("Conexao estabelecida, aguardando video do outro participante...")
         return
       }
 
       this.remoteVideoReceived = true
-      this.remoteVideoTarget.srcObject = stream
       this.remoteVideoTarget.classList.remove("hidden")
       this.remotePlaceholderTarget.classList.add("hidden")
       this.remoteVideoTarget.play().catch(() => {})
@@ -106,10 +122,7 @@ export default class extends Controller {
       const state = this.peerConnection.connectionState
 
       if (state === "disconnected" || state === "failed" || state === "closed") {
-        this.remoteVideoReceived = false
-        this.remoteVideoTarget.srcObject = null
-        this.remoteVideoTarget.classList.add("hidden")
-        this.remotePlaceholderTarget.classList.remove("hidden")
+        this.resetRemoteVideo()
       }
 
       if (state === "connecting") this.updateStatus("Conectando chamada...")
@@ -134,13 +147,24 @@ export default class extends Controller {
     this.subscription = this.consumer.subscriptions.create(
       { channel: "VideoRoomChannel", appointment_id: this.appointmentIdValue },
       {
-        connected: () => this.updateStatus("Conectado a sala. Aguardando a outra pessoa..."),
+        connected: () => {
+          this.channelConnected = true
+          this.updateStatus("Conectado a sala. Aguardando a outra pessoa...")
+
+          this.subscription?.send({ type: "ready" })
+
+          if (this.pendingOfferRequest) {
+            this.pendingOfferRequest = false
+            this.enqueueCreateOffer()
+          }
+
+          // Safety net: if presence events are missed, still try to start signaling.
+          setTimeout(() => this.requestOffer(), 700)
+        },
         disconnected: () => this.updateStatus("Conexao com a sala interrompida. Tentando reconectar..."),
         rejected: () => this.updateStatus("Acesso negado a sala de video."),
         received: (data) => {
-          this.signalQueue = this.signalQueue
-            .then(() => this.handleSignal(data))
-            .catch((error) => this.logSignalError(error))
+          this.enqueueSignalTask(() => this.handleSignal(data))
         }
       }
     )
@@ -164,8 +188,8 @@ export default class extends Controller {
 
     switch (data.type) {
       case "participant_joined":
-        this.updateStatus("Outro participante entrou. Conectando...")
-        await this.createOffer()
+      case "ready":
+        this.handlePeerReady()
         break
       case "offer":
         await this.acceptOffer(data.offer, data.sender_id)
@@ -178,10 +202,7 @@ export default class extends Controller {
         break
       case "participant_left":
         this.updateStatus("O outro participante saiu da sala.")
-        this.remoteVideoReceived = false
-        this.remoteVideoTarget.srcObject = null
-        this.remoteVideoTarget.classList.add("hidden")
-        this.remotePlaceholderTarget.classList.remove("hidden")
+        this.resetRemoteVideo()
         break
       default:
         break
@@ -190,8 +211,12 @@ export default class extends Controller {
 
   async createOffer() {
     if (!this.peerConnection) return
-    if (this.peerConnection.connectionState === "connected") return
+    if (!this.channelConnected) {
+      this.pendingOfferRequest = true
+      return
+    }
     if (this.makingOffer) return
+
     if (this.peerConnection.signalingState !== "stable") return
 
     this.makingOffer = true
@@ -215,7 +240,9 @@ export default class extends Controller {
     if (!this.peerConnection) return
 
     const isPolitePeer = this.politeFor(senderId)
-    const offerCollision = this.makingOffer || this.peerConnection.signalingState !== "stable"
+    const readyForOffer = !this.makingOffer &&
+      (this.peerConnection.signalingState === "stable" || this.isSettingRemoteAnswerPending)
+    const offerCollision = !readyForOffer
 
     this.ignoreOffer = !isPolitePeer && offerCollision
     if (this.ignoreOffer) return
@@ -223,15 +250,11 @@ export default class extends Controller {
     const remoteOffer = new RTCSessionDescription(offer)
 
     try {
-      if (offerCollision) {
-        await Promise.all([
-          this.peerConnection.setLocalDescription({ type: "rollback" }),
-          this.peerConnection.setRemoteDescription(remoteOffer)
-        ])
-      } else {
-        await this.peerConnection.setRemoteDescription(remoteOffer)
+      if (offerCollision && this.peerConnection.signalingState === "have-local-offer") {
+        await this.peerConnection.setLocalDescription({ type: "rollback" })
       }
 
+      await this.peerConnection.setRemoteDescription(remoteOffer)
       await this.flushPendingCandidates()
       if (this.peerConnection.signalingState !== "have-remote-offer") return
 
@@ -253,16 +276,26 @@ export default class extends Controller {
     try {
       if (this.peerConnection.signalingState !== "have-local-offer") return
 
+      this.isSettingRemoteAnswerPending = true
       await this.peerConnection.setRemoteDescription(new RTCSessionDescription(answer))
+      this.isSettingRemoteAnswerPending = false
       await this.flushPendingCandidates()
       this.updateStatus("Consulta em andamento")
     } catch (error) {
+      this.isSettingRemoteAnswerPending = false
       this.logSignalError(error)
     }
   }
 
   async acceptCandidate(candidate) {
     if (!this.peerConnection) return
+    if (!candidate) return
+    if (this.ignoreOffer) return
+
+    if (!this.peerConnection.remoteDescription) {
+      this.pendingCandidates.push(candidate)
+      return
+    }
 
     try {
       await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
@@ -306,6 +339,8 @@ export default class extends Controller {
   }
 
   async flushPendingCandidates() {
+    if (!this.peerConnection?.remoteDescription) return
+
     const candidates = [...this.pendingCandidates]
     this.pendingCandidates = []
 
@@ -338,12 +373,31 @@ export default class extends Controller {
   }
 
   logSignalError(error) {
-    if (error?.name === "InvalidStateError") return
+    if (error?.name === "InvalidStateError") {
+      console.warn("[video-room] state mismatch during signaling", error?.message)
+      return
+    }
     console.error("[video-room] signaling error", error)
   }
 
-  scheduleReofferIfNoVideo() {
+  handlePeerReady() {
+    this.updateStatus("Outro participante entrou. Conectando...")
+    this.requestOffer()
+  }
+
+  resetRemoteVideo() {
+    this.remoteVideoReceived = false
+    this.remoteVideoTarget.srcObject = null
+    this.remoteVideoTarget.classList.add("hidden")
+    this.remotePlaceholderTarget.classList.remove("hidden")
+  }
+
+  clearReofferTimeout() {
     if (this.reofferTimeout) clearTimeout(this.reofferTimeout)
+  }
+
+  scheduleReofferIfNoVideo() {
+    this.clearReofferTimeout()
 
     this.reofferTimeout = setTimeout(() => {
       if (!this.peerConnection) return
@@ -364,8 +418,27 @@ export default class extends Controller {
       return
     }
 
+    this.enqueueCreateOffer()
+  }
+
+  requestOffer() {
+    if (!this.channelConnected) {
+      this.pendingOfferRequest = true
+      return
+    }
+
+    this.enqueueCreateOffer()
+  }
+
+  enqueueCreateOffer() {
+    this.enqueueSignalTask(() => this.createOffer())
+  }
+
+  enqueueSignalTask(task) {
     this.signalQueue = this.signalQueue
-      .then(() => this.createOffer())
+      .then(() => task())
       .catch((error) => this.logSignalError(error))
+
+    return this.signalQueue
   }
 }
