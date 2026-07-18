@@ -114,115 +114,6 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # Sinalização — offer
-  # ---------------------------------------------------------------------------
-
-  test "paciente envia offer e canal repassa com dados do remetente" do
-    appointment  = appointments(:camila_juliana)
-    patient_user = users(:patient_user)
-
-    stub_connection current_user: patient_user
-    subscribe appointment_id: appointment.id, client_id: "client-paciente"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "offer",
-      "offer"       => { "type" => "offer", "sdp" => "v=0..." },
-      "action"      => "receive",
-      "client_id"   => "client-paciente",
-      "sender_id"   => patient_user.id,
-      "sender_name" => patient_user.full_name
-    }) do
-      perform :receive, { "type" => "offer", "offer" => { "type" => "offer", "sdp" => "v=0..." } }
-    end
-  end
-
-  test "profissional envia offer e canal repassa com dados do remetente" do
-    appointment       = appointments(:camila_juliana)
-    professional_user = users(:professional_user)
-
-    stub_connection current_user: professional_user
-    subscribe appointment_id: appointment.id, client_id: "client-profissional"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "offer",
-      "offer"       => { "type" => "offer", "sdp" => "v=0 prof..." },
-      "action"      => "receive",
-      "client_id"   => "client-profissional",
-      "sender_id"   => professional_user.id,
-      "sender_name" => professional_user.full_name
-    }) do
-      perform :receive, { "type" => "offer", "offer" => { "type" => "offer", "sdp" => "v=0 prof..." } }
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # Sinalização — answer
-  # ---------------------------------------------------------------------------
-
-  test "profissional envia answer e canal repassa com dados do remetente" do
-    appointment       = appointments(:camila_juliana)
-    professional_user = users(:professional_user)
-
-    stub_connection current_user: professional_user
-    subscribe appointment_id: appointment.id, client_id: "client-profissional"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "answer",
-      "answer"      => { "type" => "answer", "sdp" => "v=0 resposta..." },
-      "action"      => "receive",
-      "client_id"   => "client-profissional",
-      "sender_id"   => professional_user.id,
-      "sender_name" => professional_user.full_name
-    }) do
-      perform :receive, { "type" => "answer", "answer" => { "type" => "answer", "sdp" => "v=0 resposta..." } }
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # Sinalização — ice_candidate
-  # ---------------------------------------------------------------------------
-
-  test "paciente envia ice_candidate e canal repassa corretamente" do
-    appointment  = appointments(:camila_juliana)
-    patient_user = users(:patient_user)
-    candidate    = { "candidate" => "candidate:1 UDP 192.168.0.1 12345 typ host", "sdpMid" => "0", "sdpMLineIndex" => 0 }
-
-    stub_connection current_user: patient_user
-    subscribe appointment_id: appointment.id, client_id: "client-paciente"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "ice_candidate",
-      "candidate"   => candidate,
-      "action"      => "receive",
-      "client_id"   => "client-paciente",
-      "sender_id"   => patient_user.id,
-      "sender_name" => patient_user.full_name
-    }) do
-      perform :receive, { "type" => "ice_candidate", "candidate" => candidate }
-    end
-  end
-
-  test "profissional envia ice_candidate e canal repassa corretamente" do
-    appointment       = appointments(:camila_juliana)
-    professional_user = users(:professional_user)
-    candidate         = { "candidate" => "candidate:2 UDP 10.0.0.1 54321 typ srflx", "sdpMid" => "0", "sdpMLineIndex" => 0 }
-
-    stub_connection current_user: professional_user
-    subscribe appointment_id: appointment.id, client_id: "client-profissional"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "ice_candidate",
-      "candidate"   => candidate,
-      "action"      => "receive",
-      "client_id"   => "client-profissional",
-      "sender_id"   => professional_user.id,
-      "sender_name" => professional_user.full_name
-    }) do
-      perform :receive, { "type" => "ice_candidate", "candidate" => candidate }
-    end
-  end
-
-  # ---------------------------------------------------------------------------
   # Sinalização — ready
   # ---------------------------------------------------------------------------
 
@@ -245,44 +136,49 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # Fluxo completo — paciente inicia oferta, profissional responde
+  # Relay de mídia — media_chunk
   # ---------------------------------------------------------------------------
 
-  test "paciente envia offer e o broadcast carrega client_id correto do paciente" do
-    appointment  = appointments(:camila_juliana)
-    patient_user = users(:patient_user)
+  test "participante autorizado envia media_chunk e canal repassa com dados do remetente" do
+    appointment = appointments(:camila_juliana)
 
-    stub_connection current_user: patient_user
-    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+    cases = {
+      "paciente"     => { user: users(:patient_user), client_id: "client-paciente" },
+      "profissional" => { user: users(:professional_user), client_id: "client-profissional" }
+    }
 
-    assert_broadcast_on(appointment, {
-      "type"        => "offer",
-      "offer"       => { "type" => "offer", "sdp" => "v=0..." },
-      "action"      => "receive",
-      "client_id"   => "client-paciente",
-      "sender_id"   => patient_user.id,
-      "sender_name" => patient_user.full_name
-    }) do
-      perform :receive, { "type" => "offer", "offer" => { "type" => "offer", "sdp" => "v=0..." } }
+    cases.each do |label, data|
+      stub_connection current_user: data[:user]
+      subscribe appointment_id: appointment.id, client_id: data[:client_id]
+
+      assert_broadcast_on(appointment, {
+        "type"        => "media_chunk",
+        "seq"         => 1,
+        "data"        => "base64payload==",
+        "action"      => "receive",
+        "client_id"   => data[:client_id],
+        "sender_id"   => data[:user].id,
+        "sender_name" => data[:user].full_name
+      }) do
+        perform :receive, { "type" => "media_chunk", "seq" => 1, "data" => "base64payload==" }
+      end
     end
   end
 
-  test "profissional responde com answer apos receber offer do paciente" do
-    appointment       = appointments(:camila_juliana)
-    professional_user = users(:professional_user)
+  # ---------------------------------------------------------------------------
+  # Segurança — sinalização WebRTC não é mais aceita
+  # ---------------------------------------------------------------------------
 
-    stub_connection current_user: professional_user
-    subscribe appointment_id: appointment.id, client_id: "client-profissional"
+  test "tipos de sinalizacao WebRTC (offer, answer, ice_candidate) nao geram broadcast" do
+    appointment = appointments(:camila_juliana)
 
-    assert_broadcast_on(appointment, {
-      "type"        => "answer",
-      "answer"      => { "type" => "answer", "sdp" => "v=0 resposta..." },
-      "action"      => "receive",
-      "client_id"   => "client-profissional",
-      "sender_id"   => professional_user.id,
-      "sender_name" => professional_user.full_name
-    }) do
-      perform :receive, { "type" => "answer", "answer" => { "type" => "answer", "sdp" => "v=0 resposta..." } }
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+
+    %w[offer answer ice_candidate].each do |type|
+      assert_no_broadcasts(appointment) do
+        perform :receive, { "type" => type, "sdp" => "v=0..." }
+      end
     end
   end
 

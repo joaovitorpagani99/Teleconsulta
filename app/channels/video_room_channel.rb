@@ -1,5 +1,5 @@
 class VideoRoomChannel < ApplicationCable::Channel
-  ALLOWED_MESSAGE_TYPES = %w[offer answer ice_candidate ready].freeze
+  ALLOWED_MESSAGE_TYPES = %w[ready media_chunk].freeze
 
   def subscribed
     @appointment = Appointment.find_by(id: params[:appointment_id])

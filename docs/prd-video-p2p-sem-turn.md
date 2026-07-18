@@ -1,5 +1,13 @@
 # PRD — Videochamada em producao: manter P2P puro, sem TURN
 
+> **Superado por [`docs/adr/0001-video-relay-via-websocket.md`](adr/0001-video-relay-via-websocket.md)**
+> (2026-07-18). A decisao de manter P2P sem TURN foi revista: dado que este
+> projeto e um TCC com requisito de custo zero e tudo dentro do Render, e as
+> unicas opcoes com TURN (gerenciado, VPS) exigem infra fora do Render, a
+> nova decisao e abandonar WebRTC/ICE em favor de um relay de audio/video
+> via ActionCable. A investigacao das secoes 1-3 abaixo (por que TURN dentro
+> do Render e inviavel) continua valida e e a base da nova decisao.
+
 ## 1. Contexto
 
 A sala de video da consulta (`app/javascript/controllers/video_room_controller.js` +
