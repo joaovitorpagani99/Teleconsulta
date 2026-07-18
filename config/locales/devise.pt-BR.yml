@@ -2,10 +2,24 @@ pt-BR:
   devise:
     failure:
       already_authenticated: "Voce ja esta autenticado."
+      inactive: "Sua conta ainda nao foi ativada."
+      invalid: "E-mail ou senha invalidos."
+      locked: "Sua conta esta bloqueada."
+      last_attempt: "Voce tem mais uma tentativa antes da sua conta ser bloqueada."
+      not_found_in_database: "E-mail ou senha invalidos."
+      timeout: "Sua sessao expirou. Faca login novamente para continuar."
       unauthenticated: "Para continuar, faca login ou cadastre-se."
+      unconfirmed: "Voce precisa confirmar seu e-mail antes de continuar."
       user:
         already_authenticated: "Voce ja esta autenticado."
+        inactive: "Sua conta ainda nao foi ativada."
+        invalid: "E-mail ou senha invalidos."
+        locked: "Sua conta esta bloqueada."
+        last_attempt: "Voce tem mais uma tentativa antes da sua conta ser bloqueada."
+        not_found_in_database: "E-mail ou senha invalidos."
+        timeout: "Sua sessao expirou. Faca login novamente para continuar."
         unauthenticated: "Para continuar, faca login ou cadastre-se."
+        unconfirmed: "Voce precisa confirmar seu e-mail antes de continuar."
     sessions:
       signed_in: "Login efetuado com sucesso."
       signed_out: "Logout efetuado com sucesso."
