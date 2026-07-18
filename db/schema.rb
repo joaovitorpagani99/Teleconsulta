@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_04_123000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_18_234040) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -112,6 +112,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_123000) do
     t.index ["gender"], name: "index_professionals_on_gender"
     t.index ["published"], name: "index_professionals_on_published"
     t.index ["user_id"], name: "index_professionals_on_user_id", unique: true
+  end
+
+  create_table "task_records", id: false, force: :cascade do |t|
+    t.string "version", null: false
   end
 
   create_table "users", force: :cascade do |t|

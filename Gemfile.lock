@@ -77,6 +77,7 @@ GEM
       uri (>= 0.13.1)
     addressable (2.8.9)
       public_suffix (>= 2.0.2, < 8.0)
+    after_party (2.1.0)
     annot8 (1.0.1)
       activerecord (>= 8.0.0, < 9)
       rake (>= 10.4, < 14.0)
@@ -439,6 +440,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  after_party
   annot8
   bootsnap
   brakeman

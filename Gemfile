@@ -78,3 +78,6 @@ gem "view_component"
 gem "heroicon-rails", "~> 0.2.9"
 gem "interactor", "~> 3.2"
 gem "ransack"
+
+# One-off deployment tasks that run once after deploy [https://github.com/theSteveMitchell/after_party]
+gem "after_party"
