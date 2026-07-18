@@ -36,3 +36,6 @@
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# graphify knowledge-graph output (generated, not needed for the app)
+/graphify-out/
