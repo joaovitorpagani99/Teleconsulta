@@ -1,6 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { createConsumer } from "@rails/actioncable"
 
+const CHUNK_INTERVAL_MS = 250
+const VIDEO_BITS_PER_SECOND = 350_000
+const MIME_TYPE_CANDIDATES = [
+  "video/webm;codecs=vp8,opus",
+  "video/webm;codecs=vp9,opus",
+  "video/webm"
+]
+
 export default class extends Controller {
   static targets = [
     "localVideo",
@@ -12,38 +20,34 @@ export default class extends Controller {
   ]
 
   static values = {
-    appointmentId: Number,
-    currentUserId: Number,
-    turnUrl: String,
-    turnUsername: String,
-    turnCredential: String
+    appointmentId: Number
   }
 
   async connect() {
     this.clientId = window.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
     this.consumer = createConsumer()
-    this.pendingCandidates = []
-    this.makingOffer = false
-    this.ignoreOffer = false
-    this.isSettingRemoteAnswerPending = false
     this.channelConnected = false
-    this.pendingOfferRequest = false
-    this.signalQueue = Promise.resolve()
     this.remoteVideoReceived = false
-    this.reofferTimeout = null
+    this.appendQueue = []
+    this.chunkSeq = 0
     this.mediaWarning = null
+    this.mimeType = this.pickMimeType()
+
+    if (!this.mimeType) {
+      this.mediaWarning = "Este navegador nao suporta o formato de video usado na chamada."
+    }
 
     await this.setupLocalMedia()
-    this.createPeerConnection()
+    this.initRemoteMediaSource()
     this.connectChannel()
     this.updateStatus("Aguardando a entrada do outro participante...")
   }
 
   disconnect() {
-    this.clearReofferTimeout()
+    this.mediaRecorder?.stop()
     this.subscription?.unsubscribe()
-    this.peerConnection?.close()
     this.localStream?.getTracks().forEach((track) => track.stop())
+    if (this.remoteVideoTarget.src) URL.revokeObjectURL(this.remoteVideoTarget.src)
   }
 
   async setupLocalMedia() {
@@ -111,87 +115,6 @@ export default class extends Controller {
     }
   }
 
-  createPeerConnection() {
-    if (this.peerConnection) return
-
-    this.peerConnection = new RTCPeerConnection({
-      iceServers: this.iceServers()
-    })
-
-    const localTracks = this.localStream?.getTracks() || []
-    localTracks.forEach((track) => {
-      if (track.readyState === "ended") return
-
-      const sender = this.peerConnection.addTrack(track, this.localStream)
-      this.tuneSender(sender, track)
-    })
-
-    if (!this.hasLocalVideoTrack()) {
-      this.peerConnection.addTransceiver("video", { direction: "recvonly" })
-    }
-
-    if (!this.hasLocalAudioTrack()) {
-      this.peerConnection.addTransceiver("audio", { direction: "recvonly" })
-    }
-
-    this.peerConnection.onnegotiationneeded = () => {
-      this.enqueueCreateOffer()
-    }
-
-    this.peerConnection.onicecandidate = (event) => {
-      if (!event.candidate) return
-
-      this.subscription?.send({
-        type: "ice_candidate",
-        candidate: event.candidate.toJSON()
-      })
-    }
-
-    this.peerConnection.ontrack = (event) => {
-      const [stream] = event.streams
-      if (!stream) return
-
-      if (this.remoteVideoTarget.srcObject !== stream) {
-        this.remoteVideoTarget.srcObject = stream
-      }
-
-      if (event.track?.kind !== "video") {
-        this.updateStatus("Conexao estabelecida, aguardando video do outro participante...")
-        return
-      }
-
-      this.remoteVideoReceived = true
-      this.remoteVideoTarget.classList.remove("hidden")
-      this.remotePlaceholderTarget.classList.add("hidden")
-      this.remoteVideoTarget.play().catch(() => {})
-      this.updateStatus("Consulta em andamento")
-    }
-
-    this.peerConnection.onconnectionstatechange = () => {
-      const state = this.peerConnection.connectionState
-
-      if (state === "disconnected" || state === "failed" || state === "closed") {
-        this.resetRemoteVideo()
-      }
-
-      if (state === "connecting") this.updateStatus("Conectando chamada...")
-      if (state === "connected" || state === "completed") {
-        this.updateStatus("Consulta em andamento")
-        this.scheduleReofferIfNoVideo()
-      }
-      if (state === "failed") this.updateStatus("Falha na conexao de video. Tente recarregar a pagina.")
-      if (state === "disconnected") this.updateStatus("Conexao perdida. Aguardando reconexao...")
-      if (state === "closed") this.updateStatus("Conexao encerrada.")
-    }
-
-    this.peerConnection.oniceconnectionstatechange = () => {
-      const state = this.peerConnection.iceConnectionState
-      if (state !== "failed" && state !== "disconnected") return
-
-      this.retryConnection()
-    }
-  }
-
   connectChannel() {
     this.subscription = this.consumer.subscriptions.create(
       { channel: "VideoRoomChannel", appointment_id: this.appointmentIdValue, client_id: this.clientId },
@@ -201,38 +124,16 @@ export default class extends Controller {
           this.updateStatus("Conectado a sala. Aguardando a outra pessoa...")
 
           this.subscription?.send({ type: "ready" })
-
-          if (this.pendingOfferRequest) {
-            this.pendingOfferRequest = false
-            this.enqueueCreateOffer()
-          }
-
-          // Safety net: if presence events are missed, still try to start signaling.
-          setTimeout(() => this.requestOffer(), 700)
+          this.startLocalRecorder()
         },
         disconnected: () => this.updateStatus("Conexao com a sala interrompida. Tentando reconectar..."),
         rejected: () => this.updateStatus("Acesso negado a sala de video."),
-        received: (data) => {
-          this.enqueueSignalTask(() => this.handleSignal(data))
-        }
+        received: (data) => this.handleSignal(data)
       }
     )
   }
 
-  iceServers() {
-    const servers = [{ urls: "stun:stun.l.google.com:19302" }]
-
-    if (this.turnUrlValue) {
-      const turnServer = { urls: this.turnUrlValue }
-      if (this.turnUsernameValue) turnServer.username = this.turnUsernameValue
-      if (this.turnCredentialValue) turnServer.credential = this.turnCredentialValue
-      servers.push(turnServer)
-    }
-
-    return servers
-  }
-
-  async handleSignal(data) {
+  handleSignal(data) {
     if (!data || data.client_id === this.clientId) return
 
     switch (data.type) {
@@ -240,14 +141,8 @@ export default class extends Controller {
       case "ready":
         this.handlePeerReady()
         break
-      case "offer":
-        await this.acceptOffer(data.offer, data.sender_id, data.client_id)
-        break
-      case "answer":
-        await this.acceptAnswer(data.answer)
-        break
-      case "ice_candidate":
-        await this.acceptCandidate(data.candidate)
+      case "media_chunk":
+        this.receiveMediaChunk(data)
         break
       case "participant_left":
         this.updateStatus("O outro participante saiu da sala.")
@@ -258,99 +153,93 @@ export default class extends Controller {
     }
   }
 
-  async createOffer() {
-    if (!this.peerConnection) return
-    if (!this.channelConnected) {
-      this.pendingOfferRequest = true
-      return
+  handlePeerReady() {
+    this.updateStatus("Outro participante entrou. Recebendo video...")
+  }
+
+  startLocalRecorder() {
+    if (!this.mimeType || !this.localStream || this.mediaRecorder) return
+
+    this.mediaRecorder = new MediaRecorder(this.localStream, {
+      mimeType: this.mimeType,
+      videoBitsPerSecond: VIDEO_BITS_PER_SECOND
+    })
+
+    this.mediaRecorder.ondataavailable = (event) => {
+      if (event.data.size === 0) return
+      this.sendChunk(event.data)
     }
-    if (this.makingOffer) return
 
-    if (this.peerConnection.signalingState !== "stable") return
+    this.mediaRecorder.start(CHUNK_INTERVAL_MS)
+  }
 
-    this.makingOffer = true
+  async sendChunk(blob) {
+    const buffer = await blob.arrayBuffer()
+    this.chunkSeq += 1
+
+    this.subscription?.send({
+      type: "media_chunk",
+      seq: this.chunkSeq,
+      data: this.arrayBufferToBase64(buffer)
+    })
+  }
+
+  receiveMediaChunk(data) {
+    if (!data.data || !this.sourceBuffer) return
+
+    this.appendQueue.push(this.base64ToArrayBuffer(data.data))
+    this.pumpAppendQueue()
+  }
+
+  pumpAppendQueue() {
+    if (!this.sourceBuffer || this.sourceBuffer.updating) return
+    if (this.appendQueue.length === 0) return
+
+    const chunk = this.appendQueue.shift()
 
     try {
-      const offer = await this.peerConnection.createOffer()
-      await this.peerConnection.setLocalDescription(offer)
-
-      this.subscription?.send({
-        type: "offer",
-        offer: this.peerConnection.localDescription
-      })
+      this.sourceBuffer.appendBuffer(chunk)
     } catch (error) {
-      this.logSignalError(error)
-    } finally {
-      this.makingOffer = false
+      this.logMediaError(error)
     }
   }
 
-  async acceptOffer(offer, senderId, senderClientId) {
-    if (!this.peerConnection) return
+  initRemoteMediaSource() {
+    if (!this.mimeType) return
 
-    const isPolitePeer = this.politeFor(senderId, senderClientId)
-    const readyForOffer = !this.makingOffer &&
-      (this.peerConnection.signalingState === "stable" || this.isSettingRemoteAnswerPending)
-    const offerCollision = !readyForOffer
+    this.mediaSource = new MediaSource()
+    this.sourceBuffer = null
+    this.remoteVideoTarget.src = URL.createObjectURL(this.mediaSource)
 
-    this.ignoreOffer = !isPolitePeer && offerCollision
-    if (this.ignoreOffer) return
-
-    const remoteOffer = new RTCSessionDescription(offer)
-
-    try {
-      if (offerCollision && this.peerConnection.signalingState === "have-local-offer") {
-        await this.peerConnection.setLocalDescription({ type: "rollback" })
+    this.mediaSource.addEventListener("sourceopen", () => {
+      try {
+        this.sourceBuffer = this.mediaSource.addSourceBuffer(this.mimeType)
+        this.sourceBuffer.addEventListener("updateend", () => {
+          if (!this.remoteVideoReceived) {
+            this.remoteVideoReceived = true
+            this.remoteVideoTarget.classList.remove("hidden")
+            this.remotePlaceholderTarget.classList.add("hidden")
+            this.remoteVideoTarget.play().catch(() => {})
+            this.updateStatus("Consulta em andamento")
+          }
+          this.pumpAppendQueue()
+        })
+      } catch (error) {
+        this.logMediaError(error)
       }
-
-      await this.peerConnection.setRemoteDescription(remoteOffer)
-      await this.flushPendingCandidates()
-      if (this.peerConnection.signalingState !== "have-remote-offer") return
-
-      const answer = await this.peerConnection.createAnswer()
-      await this.peerConnection.setLocalDescription(answer)
-
-      this.subscription?.send({
-        type: "answer",
-        answer: this.peerConnection.localDescription
-      })
-    } catch (error) {
-      this.logSignalError(error)
-    }
+    }, { once: true })
   }
 
-  async acceptAnswer(answer) {
-    if (!this.peerConnection) return
+  resetRemoteVideo() {
+    this.remoteVideoReceived = false
+    this.appendQueue = []
+    this.remoteVideoTarget.classList.add("hidden")
+    this.remotePlaceholderTarget.classList.remove("hidden")
 
-    try {
-      if (this.peerConnection.signalingState !== "have-local-offer") return
+    if (this.remoteVideoTarget.src) URL.revokeObjectURL(this.remoteVideoTarget.src)
+    this.remoteVideoTarget.removeAttribute("src")
 
-      this.isSettingRemoteAnswerPending = true
-      await this.peerConnection.setRemoteDescription(new RTCSessionDescription(answer))
-      this.isSettingRemoteAnswerPending = false
-      await this.flushPendingCandidates()
-      this.updateStatus("Consulta em andamento")
-    } catch (error) {
-      this.isSettingRemoteAnswerPending = false
-      this.logSignalError(error)
-    }
-  }
-
-  async acceptCandidate(candidate) {
-    if (!this.peerConnection) return
-    if (!candidate) return
-    if (this.ignoreOffer) return
-
-    if (!this.peerConnection.remoteDescription) {
-      this.pendingCandidates.push(candidate)
-      return
-    }
-
-    try {
-      await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
-    } catch (error) {
-      this.pendingCandidates.push(candidate)
-    }
+    this.initRemoteMediaSource()
   }
 
   toggleMicrophone() {
@@ -368,8 +257,8 @@ export default class extends Controller {
   }
 
   leave() {
+    this.mediaRecorder?.stop()
     this.localStream?.getTracks().forEach((track) => track.stop())
-    this.peerConnection?.close()
     window.location = this.element.dataset.videoRoomLeaveUrl
   }
 
@@ -387,33 +276,6 @@ export default class extends Controller {
     }
   }
 
-  async flushPendingCandidates() {
-    if (!this.peerConnection?.remoteDescription) return
-
-    const candidates = [...this.pendingCandidates]
-    this.pendingCandidates = []
-
-    for (const candidate of candidates) {
-      try {
-        await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
-      } catch (error) {
-        this.pendingCandidates.push(candidate)
-      }
-    }
-  }
-
-  tuneSender(sender, track) {
-    if (!sender || track.kind !== "video") return
-
-    const parameters = sender.getParameters()
-    if (!parameters.encodings || parameters.encodings.length === 0) {
-      parameters.encodings = [{}]
-    }
-
-    parameters.encodings[0].maxBitrate = 350_000
-    sender.setParameters(parameters).catch(() => {})
-  }
-
   preferredVideoConstraints() {
     return {
       width: { ideal: 640, max: 1280 },
@@ -422,85 +284,35 @@ export default class extends Controller {
     }
   }
 
-  politeFor(remoteUserId, remoteClientId) {
-    const remoteId = Number(remoteUserId)
-    if (Number.isNaN(remoteId)) return true
+  pickMimeType() {
+    return MIME_TYPE_CANDIDATES.find((type) =>
+      window.MediaRecorder?.isTypeSupported?.(type) && window.MediaSource?.isTypeSupported?.(type)
+    ) || null
+  }
 
-    if (this.currentUserIdValue !== remoteId) {
-      return this.currentUserIdValue > remoteId
+  arrayBufferToBase64(buffer) {
+    let binary = ""
+    const bytes = new Uint8Array(buffer)
+    const chunkSize = 0x8000
+
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize))
     }
 
-    return String(this.clientId) > String(remoteClientId)
+    return window.btoa(binary)
   }
 
-  logSignalError(error) {
-    if (error?.name === "InvalidStateError") {
-      console.warn("[video-room] state mismatch during signaling", error?.message)
-      return
-    }
-    console.error("[video-room] signaling error", error)
+  base64ToArrayBuffer(base64) {
+    const binary = window.atob(base64)
+    const bytes = new Uint8Array(binary.length)
+
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+
+    return bytes.buffer
   }
 
-  handlePeerReady() {
-    this.updateStatus("Outro participante entrou. Conectando...")
-    this.requestOffer()
-  }
-
-  resetRemoteVideo() {
-    this.remoteVideoReceived = false
-    this.remoteVideoTarget.srcObject = null
-    this.remoteVideoTarget.classList.add("hidden")
-    this.remotePlaceholderTarget.classList.remove("hidden")
-  }
-
-  clearReofferTimeout() {
-    if (this.reofferTimeout) clearTimeout(this.reofferTimeout)
-  }
-
-  scheduleReofferIfNoVideo() {
-    this.clearReofferTimeout()
-
-    this.reofferTimeout = setTimeout(() => {
-      if (!this.peerConnection) return
-      if (this.remoteVideoReceived) return
-      if (this.peerConnection.connectionState !== "connected") return
-
-      this.updateStatus("Sincronizando video...")
-      this.retryConnection()
-    }, 2500)
-  }
-
-  retryConnection() {
-    if (!this.peerConnection) return
-
-    try {
-      this.peerConnection.restartIce()
-    } catch (_error) {
-      return
-    }
-
-    this.enqueueCreateOffer()
-  }
-
-  requestOffer() {
-    if (!this.channelConnected) {
-      this.pendingOfferRequest = true
-      return
-    }
-
-    this.enqueueCreateOffer()
-  }
-
-  enqueueCreateOffer() {
-    this.enqueueSignalTask(() => this.createOffer())
-  }
-
-  enqueueSignalTask(task) {
-    this.signalQueue = this.signalQueue
-      .then(() => task())
-      .catch((error) => this.logSignalError(error))
-
-    return this.signalQueue
+  logMediaError(error) {
+    console.error("[video-room] media error", error)
   }
 
   hasLocalVideoTrack() {

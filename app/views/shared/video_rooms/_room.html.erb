@@ -20,11 +20,7 @@
   <section
     data-controller="video-room"
     data-video-room-appointment-id-value="<%= appointment.id %>"
-    data-video-room-current-user-id-value="<%= current_user.id %>"
     data-video-room-leave-url="<%= leave_path %>"
-    data-video-room-turn-url-value="<%= ENV.fetch("TURN_URL", "") %>"
-    data-video-room-turn-username-value="<%= ENV.fetch("TURN_USERNAME", "") %>"
-    data-video-room-turn-credential-value="<%= ENV.fetch("TURN_CREDENTIAL", "") %>"
     class="rounded-[36px] border border-[#4976F0] bg-[#EAF4F6] p-5 shadow-[0_24px_70px_rgba(39,92,124,0.12)]">
     <div class="relative overflow-hidden rounded-[28px] bg-[#211B17]">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,#5c4f45_0%,#211B17_75%)]"></div>
