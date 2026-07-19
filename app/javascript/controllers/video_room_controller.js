@@ -38,13 +38,58 @@ export default class extends Controller {
 
     await this.setupLocalMedia()
     this.connectChannel()
+    this.startDiagnostics()
     this.updateStatus("Aguardando a entrada do outro participante...")
   }
 
   disconnect() {
+    this.stopDiagnostics()
     this.subscription?.unsubscribe()
     this.peerConnection?.close()
     this.localStream?.getTracks().forEach((track) => track.stop())
+  }
+
+  // Ligado com ?debug=1 na URL da sala. Diz, sem chute, em qual ponta o video
+  // para: se sai (framesEncoded), se chega (framesDecoded) e se e desenhado
+  // (videoWidth do elemento).
+  startDiagnostics() {
+    if (!new URLSearchParams(window.location.search).has("debug")) return
+    if (this.diagnosticsTimer) return
+
+    this.diagnosticsTimer = setInterval(async () => {
+      const peerConnection = this.peerConnection
+      if (!peerConnection) return console.log("[video-room] sem RTCPeerConnection ainda")
+
+      const snapshot = {
+        connection: peerConnection.connectionState,
+        ice: peerConnection.iceConnectionState,
+        signaling: peerConnection.signalingState,
+        localVideoTracks: (this.localStream?.getVideoTracks() || []).map((t) => `${t.readyState}/enabled=${t.enabled}/muted=${t.muted}`),
+        remoteVideoTracks: (this.remoteStream?.getVideoTracks() || []).map((t) => `${t.readyState}/enabled=${t.enabled}/muted=${t.muted}`),
+        elemento: `${this.remoteVideoTarget.videoWidth}x${this.remoteVideoTarget.videoHeight} paused=${this.remoteVideoTarget.paused}`
+      }
+
+      const stats = await peerConnection.getStats()
+      stats.forEach((report) => {
+        if (report.kind !== "video") return
+
+        if (report.type === "outbound-rtp") {
+          snapshot.enviando = `bytes=${report.bytesSent} frames=${report.framesEncoded} ${report.frameWidth}x${report.frameHeight}`
+        }
+        if (report.type === "inbound-rtp") {
+          snapshot.recebendo = `bytes=${report.bytesReceived} decodificados=${report.framesDecoded} descartados=${report.framesDropped} ${report.frameWidth}x${report.frameHeight}`
+        }
+      })
+
+      console.log("[video-room] diag", snapshot)
+    }, 3000)
+  }
+
+  stopDiagnostics() {
+    if (!this.diagnosticsTimer) return
+
+    clearInterval(this.diagnosticsTimer)
+    this.diagnosticsTimer = null
   }
 
   async setupLocalMedia() {
@@ -191,12 +236,16 @@ export default class extends Controller {
       // Monta o stream remoto na mao em vez de confiar em event.streams: ele
       // vem vazio em algumas negociacoes, e a versao anterior desistia ali —
       // faixa chegava e o video nunca aparecia.
-      if (!this.remoteStream) {
-        this.remoteStream = new MediaStream()
-        this.remoteVideoTarget.srcObject = this.remoteStream
-      }
+      if (!this.remoteStream) this.remoteStream = new MediaStream()
 
       this.remoteStream.addTrack(event.track)
+
+      // Reatribuir srcObject a cada faixa nova, e nao so na primeira: o
+      // elemento <video> nao passa a desenhar uma faixa de video que entrou no
+      // MediaStream DEPOIS da atribuicao. Como ontrack dispara separado para
+      // audio e video (e audio costuma vir primeiro), atribuir so uma vez
+      // deixa o audio tocando e o video preto para sempre.
+      this.remoteVideoTarget.srcObject = this.remoteStream
 
       if (event.track.kind === "video") this.revealRemoteVideo()
     }
