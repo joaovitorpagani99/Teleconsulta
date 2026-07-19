@@ -155,6 +155,21 @@ export default class extends Controller {
 
   handlePeerReady() {
     this.updateStatus("Outro participante entrou. Recebendo video...")
+
+    // O outro lado acabou de (re)conectar, entao o buffer dele esta zerado.
+    // Reinicia nossa gravacao pra garantir que o primeiro chunk que ele
+    // recebe tenha um keyframe novo — sem isso o video nunca decodifica
+    // (o audio continua tocando porque nao depende de keyframe da mesma forma).
+    this.restartLocalRecorder()
+  }
+
+  restartLocalRecorder() {
+    if (this.mediaRecorder) {
+      this.mediaRecorder.stop()
+      this.mediaRecorder = null
+    }
+
+    this.startLocalRecorder()
   }
 
   startLocalRecorder() {
@@ -215,6 +230,8 @@ export default class extends Controller {
     this.mediaSource = mediaSource
     this.sourceBuffer = null
     this.remoteVideoTarget.src = URL.createObjectURL(mediaSource)
+    this.remoteVideoTarget.onerror = () => this.logMediaError(this.remoteVideoTarget.error)
+    mediaSource.addEventListener("error", (event) => this.logMediaError(event))
 
     mediaSource.addEventListener("sourceopen", () => {
       if (this.mediaSource !== mediaSource) return // superado por um reset mais novo
@@ -222,6 +239,7 @@ export default class extends Controller {
       try {
         const sourceBuffer = mediaSource.addSourceBuffer(this.mimeType)
         this.sourceBuffer = sourceBuffer
+        sourceBuffer.addEventListener("error", (event) => this.logMediaError(event))
 
         // Drena o que ja tiver se acumulado na fila enquanto o SourceBuffer
         // ainda nao existia.
