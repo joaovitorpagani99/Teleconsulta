@@ -217,5 +217,4 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
     assert_no_broadcasts(appointment)
   end
-
 end

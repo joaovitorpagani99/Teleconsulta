@@ -21,4 +21,3 @@ class Ui::CardComponentPreview < ViewComponent::Preview
     end
   end
 end
-

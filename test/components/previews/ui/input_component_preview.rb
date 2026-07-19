@@ -10,4 +10,3 @@ class Ui::InputComponentPreview < ViewComponent::Preview
     render(Ui::InputComponent.new(name: "password", label: "Senha", placeholder: "********", type: "password"))
   end
 end
-

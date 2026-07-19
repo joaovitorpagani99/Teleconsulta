@@ -14,4 +14,3 @@ class Ui::ButtonComponentPreview < ViewComponent::Preview
     render(Ui::ButtonComponent.new(label: "Voltar", variant: :secondary, size: :lg, pill: true, href: "#"))
   end
 end
-

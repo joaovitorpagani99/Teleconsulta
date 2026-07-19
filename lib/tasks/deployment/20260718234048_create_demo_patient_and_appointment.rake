@@ -1,5 +1,5 @@
 namespace :after_party do
-  desc 'Deployment task: create_demo_patient_and_appointment'
+  desc "Deployment task: create_demo_patient_and_appointment"
   task create_demo_patient_and_appointment: :environment do
     puts "Running deploy task 'create_demo_patient_and_appointment'"
 

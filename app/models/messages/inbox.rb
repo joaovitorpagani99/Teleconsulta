@@ -108,6 +108,5 @@ module Messages
     def select_conversation
       conversations.find { |conversation| conversation.record.id.to_s == selected_conversation_id } || conversations.first
     end
-
   end
 end
