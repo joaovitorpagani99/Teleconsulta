@@ -153,6 +153,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
 
       assert_broadcast_on(appointment, {
         "type"        => "media_chunk",
+        "stream_id"   => "stream-abc",
         "seq"         => 1,
         "data"        => "base64payload==",
         "action"      => "receive",
@@ -160,7 +161,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
         "sender_id"   => data[:user].id,
         "sender_name" => data[:user].full_name
       }) do
-        perform :receive, { "type" => "media_chunk", "seq" => 1, "data" => "base64payload==" }
+        perform :receive, { "type" => "media_chunk", "stream_id" => "stream-abc", "seq" => 1, "data" => "base64payload==" }
       end
     end
   end

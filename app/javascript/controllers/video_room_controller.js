@@ -3,6 +3,8 @@ import { createConsumer } from "@rails/actioncable"
 
 const CHUNK_INTERVAL_MS = 250
 const VIDEO_BITS_PER_SECOND = 350_000
+const RECORDER_RESTART_DEBOUNCE_MS = 1000
+const MAX_LIVE_DELAY_SECONDS = 1.5
 const MIME_TYPE_CANDIDATES = [
   "video/webm;codecs=vp8,opus",
   "video/webm;codecs=vp9,opus",
@@ -24,12 +26,13 @@ export default class extends Controller {
   }
 
   async connect() {
-    this.clientId = window.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    this.clientId = this.randomId("client")
     this.consumer = createConsumer()
     this.channelConnected = false
     this.remoteVideoReceived = false
+    this.remoteStreamId = null
+    this.lastRecorderRestartAt = 0
     this.appendQueue = []
-    this.chunkSeq = 0
     this.mediaWarning = null
     this.mimeType = this.pickMimeType()
 
@@ -47,7 +50,7 @@ export default class extends Controller {
     this.mediaRecorder?.stop()
     this.subscription?.unsubscribe()
     this.localStream?.getTracks().forEach((track) => track.stop())
-    if (this.remoteVideoTarget.src) URL.revokeObjectURL(this.remoteVideoTarget.src)
+    this.releaseRemoteMediaSource()
   }
 
   async setupLocalMedia() {
@@ -145,8 +148,7 @@ export default class extends Controller {
         this.receiveMediaChunk(data)
         break
       case "participant_left":
-        this.updateStatus("O outro participante saiu da sala.")
-        this.resetRemoteVideo()
+        this.handlePeerLeft()
         break
       default:
         break
@@ -156,14 +158,55 @@ export default class extends Controller {
   handlePeerReady() {
     this.updateStatus("Outro participante entrou. Recebendo video...")
 
-    // O outro lado acabou de (re)conectar, entao o buffer dele esta zerado.
-    // Reinicia nossa gravacao pra garantir que o primeiro chunk que ele
-    // recebe tenha um keyframe novo — sem isso o video nunca decodifica
-    // (o audio continua tocando porque nao depende de keyframe da mesma forma).
+    // O peer acabou de (re)conectar e o pipeline dele nao tem nosso cabecalho
+    // WebM nem um keyframe. Reiniciar a gravacao produz um stream novo, que
+    // ele adota pelo stream_id.
     this.restartLocalRecorder()
   }
 
+  handlePeerLeft() {
+    this.updateStatus("O outro participante saiu da sala.")
+
+    // Nao derruba o pipeline: um participant_left costuma ser so um soluco de
+    // rede, e o peer volta continuando o MESMO stream. Recriar o MediaSource
+    // aqui descartaria a timeline valida a toa — a troca so acontece quando
+    // chega um stream_id diferente.
+    this.remoteVideoReceived = false
+    this.remoteVideoTarget.classList.add("hidden")
+    this.remotePlaceholderTarget.classList.remove("hidden")
+  }
+
+  startLocalRecorder() {
+    if (!this.mimeType || !this.localStream || this.mediaRecorder) return
+
+    // stream_id e seq ficam no closure: o stop() do restart ainda dispara um
+    // ondataavailable com a cauda do stream antigo, que precisa ir rotulada
+    // como tal e nao como o inicio do novo.
+    const streamId = this.randomId("stream")
+    let seq = 0
+
+    this.lastRecorderRestartAt = Date.now()
+
+    const recorder = new MediaRecorder(this.localStream, {
+      mimeType: this.mimeType,
+      videoBitsPerSecond: VIDEO_BITS_PER_SECOND
+    })
+    this.mediaRecorder = recorder
+
+    recorder.onerror = (event) => this.logMediaError(event.error || event)
+    recorder.ondataavailable = (event) => {
+      if (event.data.size === 0) return
+
+      seq += 1
+      this.sendChunk(event.data, streamId, seq)
+    }
+
+    recorder.start(CHUNK_INTERVAL_MS)
+  }
+
   restartLocalRecorder() {
+    if (Date.now() - this.lastRecorderRestartAt < RECORDER_RESTART_DEBOUNCE_MS) return
+
     if (this.mediaRecorder) {
       this.mediaRecorder.stop()
       this.mediaRecorder = null
@@ -172,39 +215,36 @@ export default class extends Controller {
     this.startLocalRecorder()
   }
 
-  startLocalRecorder() {
-    if (!this.mimeType || !this.localStream || this.mediaRecorder) return
+  sendChunk(blob, streamId, seq) {
+    // Serializa os envios: sem isso, dois blob.arrayBuffer() em voo podem
+    // resolver fora de ordem e o peer recebe cluster antes do cabecalho.
+    this.sendQueue = (this.sendQueue || Promise.resolve())
+      .then(async () => {
+        const buffer = await blob.arrayBuffer()
 
-    this.mediaRecorder = new MediaRecorder(this.localStream, {
-      mimeType: this.mimeType,
-      videoBitsPerSecond: VIDEO_BITS_PER_SECOND
-    })
-
-    this.mediaRecorder.ondataavailable = (event) => {
-      if (event.data.size === 0) return
-      this.sendChunk(event.data)
-    }
-
-    this.mediaRecorder.start(CHUNK_INTERVAL_MS)
-  }
-
-  async sendChunk(blob) {
-    const buffer = await blob.arrayBuffer()
-    this.chunkSeq += 1
-
-    this.subscription?.send({
-      type: "media_chunk",
-      seq: this.chunkSeq,
-      data: this.arrayBufferToBase64(buffer)
-    })
+        this.subscription?.send({
+          type: "media_chunk",
+          stream_id: streamId,
+          seq: seq,
+          data: this.arrayBufferToBase64(buffer)
+        })
+      })
+      .catch((error) => this.logMediaError(error))
   }
 
   receiveMediaChunk(data) {
     if (!data.data) return
 
-    // Enfileira mesmo se o sourceBuffer ainda nao estiver pronto — o primeiro
-    // chunk carrega o cabecalho do WebM e nao pode ser descartado, senao o
-    // restante do stream fica sem como ser decodificado.
+    if (data.stream_id !== this.remoteStreamId) {
+      // So da pra entrar num stream pelo primeiro chunk — e ele que carrega o
+      // cabecalho WebM e o keyframe inicial. Chunk do meio de um stream ainda
+      // nao adotado nao decodifica; descarta e espera o proximo restart do peer.
+      if (data.seq !== 1) return
+
+      this.remoteStreamId = data.stream_id
+      this.initRemoteMediaSource()
+    }
+
     this.appendQueue.push(this.base64ToArrayBuffer(data.data))
     this.pumpAppendQueue()
   }
@@ -226,27 +266,26 @@ export default class extends Controller {
   initRemoteMediaSource() {
     if (!this.mimeType) return
 
+    this.releaseRemoteMediaSource()
+
+    this.appendQueue = []
+    this.sourceBuffer = null
+
     const mediaSource = new MediaSource()
     this.mediaSource = mediaSource
-    this.sourceBuffer = null
     this.remoteVideoTarget.src = URL.createObjectURL(mediaSource)
     this.remoteVideoTarget.onerror = () => this.logMediaError(this.remoteVideoTarget.error)
-    mediaSource.addEventListener("error", (event) => this.logMediaError(event))
 
     mediaSource.addEventListener("sourceopen", () => {
-      if (this.mediaSource !== mediaSource) return // superado por um reset mais novo
+      if (this.mediaSource !== mediaSource) return // superado por um stream mais novo
 
       try {
         const sourceBuffer = mediaSource.addSourceBuffer(this.mimeType)
         this.sourceBuffer = sourceBuffer
+
         sourceBuffer.addEventListener("error", (event) => this.logMediaError(event))
-
-        // Drena o que ja tiver se acumulado na fila enquanto o SourceBuffer
-        // ainda nao existia.
-        this.pumpAppendQueue()
-
         sourceBuffer.addEventListener("updateend", () => {
-          if (this.sourceBuffer !== sourceBuffer) return // buffer trocado por um reset mais novo
+          if (this.sourceBuffer !== sourceBuffer) return // buffer trocado por um stream mais novo
 
           if (!this.remoteVideoReceived) {
             this.remoteVideoReceived = true
@@ -255,24 +294,38 @@ export default class extends Controller {
             this.remoteVideoTarget.play().catch(() => {})
             this.updateStatus("Consulta em andamento")
           }
+
+          this.trimLiveDelay()
           this.pumpAppendQueue()
         })
+
+        // Drena o que chegou enquanto o SourceBuffer ainda nao existia.
+        this.pumpAppendQueue()
       } catch (error) {
         this.logMediaError(error)
       }
     }, { once: true })
   }
 
-  resetRemoteVideo() {
-    this.remoteVideoReceived = false
-    this.appendQueue = []
-    this.remoteVideoTarget.classList.add("hidden")
-    this.remotePlaceholderTarget.classList.remove("hidden")
+  releaseRemoteMediaSource() {
+    if (!this.remoteVideoTarget.src) return
 
-    if (this.remoteVideoTarget.src) URL.revokeObjectURL(this.remoteVideoTarget.src)
+    URL.revokeObjectURL(this.remoteVideoTarget.src)
     this.remoteVideoTarget.removeAttribute("src")
+  }
 
-    this.initRemoteMediaSource()
+  trimLiveDelay() {
+    const video = this.remoteVideoTarget
+    const buffered = video.buffered
+
+    if (buffered.length === 0) return
+
+    // O buffer so cresce: sem isso a chamada vai atrasando indefinidamente em
+    // relacao ao que o outro lado esta falando agora.
+    const liveEdge = buffered.end(buffered.length - 1)
+    if (liveEdge - video.currentTime <= MAX_LIVE_DELAY_SECONDS) return
+
+    video.currentTime = Math.max(0, liveEdge - 0.1)
   }
 
   toggleMicrophone() {
@@ -321,6 +374,10 @@ export default class extends Controller {
     return MIME_TYPE_CANDIDATES.find((type) =>
       window.MediaRecorder?.isTypeSupported?.(type) && window.MediaSource?.isTypeSupported?.(type)
     ) || null
+  }
+
+  randomId(prefix) {
+    return window.crypto?.randomUUID?.() || `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`
   }
 
   arrayBufferToBase64(buffer) {
