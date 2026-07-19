@@ -193,6 +193,7 @@ export default class extends Controller {
 
   pumpAppendQueue() {
     if (!this.sourceBuffer || this.sourceBuffer.updating) return
+    if (!this.mediaSource || this.mediaSource.readyState !== "open") return
     if (this.appendQueue.length === 0) return
 
     const chunk = this.appendQueue.shift()
@@ -207,14 +208,21 @@ export default class extends Controller {
   initRemoteMediaSource() {
     if (!this.mimeType) return
 
-    this.mediaSource = new MediaSource()
+    const mediaSource = new MediaSource()
+    this.mediaSource = mediaSource
     this.sourceBuffer = null
-    this.remoteVideoTarget.src = URL.createObjectURL(this.mediaSource)
+    this.remoteVideoTarget.src = URL.createObjectURL(mediaSource)
 
-    this.mediaSource.addEventListener("sourceopen", () => {
+    mediaSource.addEventListener("sourceopen", () => {
+      if (this.mediaSource !== mediaSource) return // superado por um reset mais novo
+
       try {
-        this.sourceBuffer = this.mediaSource.addSourceBuffer(this.mimeType)
-        this.sourceBuffer.addEventListener("updateend", () => {
+        const sourceBuffer = mediaSource.addSourceBuffer(this.mimeType)
+        this.sourceBuffer = sourceBuffer
+
+        sourceBuffer.addEventListener("updateend", () => {
+          if (this.sourceBuffer !== sourceBuffer) return // buffer trocado por um reset mais novo
+
           if (!this.remoteVideoReceived) {
             this.remoteVideoReceived = true
             this.remoteVideoTarget.classList.remove("hidden")
