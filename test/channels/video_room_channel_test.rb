@@ -1,6 +1,16 @@
 require "test_helper"
 
 class VideoRoomChannelTest < ActionCable::Channel::TestCase
+  # assert_broadcast_on nao aceita mensagem; o rescue devolve o caso que falhou
+  # para nao se perder diagnosticabilidade no teste orientado a tabela.
+  def assert_signal_relayed(appointment, payload, expected, label)
+    assert_broadcast_on(appointment, expected) do
+      perform :receive, payload
+    end
+  rescue Minitest::Assertion => error
+    raise Minitest::Assertion, "#{label}: #{error.message}"
+  end
+
   # ---------------------------------------------------------------------------
   # Subscrição — acesso à sala
   # ---------------------------------------------------------------------------
@@ -114,71 +124,37 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # Sinalização — ready
+  # Sinalização WebRTC — offer, answer, ice_candidate, ready
   # ---------------------------------------------------------------------------
 
-  test "paciente envia ready e canal repassa" do
-    appointment  = appointments(:camila_juliana)
-    patient_user = users(:patient_user)
-
-    stub_connection current_user: patient_user
-    subscribe appointment_id: appointment.id, client_id: "client-paciente"
-
-    assert_broadcast_on(appointment, {
-      "type"        => "ready",
-      "action"      => "receive",
-      "client_id"   => "client-paciente",
-      "sender_id"   => patient_user.id,
-      "sender_name" => patient_user.full_name
-    }) do
-      perform :receive, { "type" => "ready" }
-    end
-  end
-
-  # ---------------------------------------------------------------------------
-  # Relay de mídia — media_chunk
-  # ---------------------------------------------------------------------------
-
-  test "participante autorizado envia media_chunk e canal repassa com dados do remetente" do
+  test "canal repassa cada tipo de sinalizacao com os dados do remetente" do
     appointment = appointments(:camila_juliana)
 
-    cases = {
+    payloads = {
+      "ready"         => { "type" => "ready" },
+      "offer"         => { "type" => "offer", "description" => { "type" => "offer", "sdp" => "v=0..." } },
+      "answer"        => { "type" => "answer", "description" => { "type" => "answer", "sdp" => "v=0 resposta..." } },
+      "ice_candidate" => { "type" => "ice_candidate", "candidate" => { "candidate" => "candidate:1 UDP 192.168.0.1 12345 typ host", "sdpMid" => "0", "sdpMLineIndex" => 0 } }
+    }
+
+    senders = {
       "paciente"     => { user: users(:patient_user), client_id: "client-paciente" },
       "profissional" => { user: users(:professional_user), client_id: "client-profissional" }
     }
 
-    cases.each do |label, data|
-      stub_connection current_user: data[:user]
-      subscribe appointment_id: appointment.id, client_id: data[:client_id]
+    senders.each do |sender_label, sender|
+      stub_connection current_user: sender[:user]
+      subscribe appointment_id: appointment.id, client_id: sender[:client_id]
 
-      assert_broadcast_on(appointment, {
-        "type"        => "media_chunk",
-        "stream_id"   => "stream-abc",
-        "seq"         => 1,
-        "data"        => "base64payload==",
-        "action"      => "receive",
-        "client_id"   => data[:client_id],
-        "sender_id"   => data[:user].id,
-        "sender_name" => data[:user].full_name
-      }) do
-        perform :receive, { "type" => "media_chunk", "stream_id" => "stream-abc", "seq" => 1, "data" => "base64payload==" }
-      end
-    end
-  end
+      payloads.each do |type_label, payload|
+        expected = payload.merge(
+          "action"      => "receive",
+          "client_id"   => sender[:client_id],
+          "sender_id"   => sender[:user].id,
+          "sender_name" => sender[:user].full_name
+        )
 
-  # ---------------------------------------------------------------------------
-  # Segurança — sinalização WebRTC não é mais aceita
-  # ---------------------------------------------------------------------------
-
-  test "tipos de sinalizacao WebRTC (offer, answer, ice_candidate) nao geram broadcast" do
-    appointment = appointments(:camila_juliana)
-
-    stub_connection current_user: users(:patient_user)
-    subscribe appointment_id: appointment.id, client_id: "client-paciente"
-
-    %w[offer answer ice_candidate].each do |type|
-      assert_no_broadcasts(appointment) do
-        perform :receive, { "type" => type, "sdp" => "v=0..." }
+        assert_signal_relayed(appointment, payload, expected, "#{sender_label} enviando #{type_label}")
       end
     end
   end

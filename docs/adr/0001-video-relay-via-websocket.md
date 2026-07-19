@@ -1,8 +1,15 @@
 ---
-status: accepted — supersedes the decision in docs/prd-video-p2p-sem-turn.md
+status: superseded by docs/adr/0002-volta-para-webrtc-p2p.md
 ---
 
 # Substituir WebRTC P2P por relay de audio/video via WebSocket (ActionCable)
+
+> **Revertida em 2026-07-18 pela [ADR 0002](0002-volta-para-webrtc-p2p.md).**
+> A premissa central desta ADR — de que o bug de video exigia TURN — estava
+> errada: uma versao anterior do produto rodava no Render com P2P e apenas
+> STUN publico, e a falha real era um defeito na perfect negotiation. O
+> levantamento sobre o Render nao rotear UDP/TCP continua valido, mas e
+> irrelevante para P2P, onde a midia nao passa pelo servidor.
 
 ## Contexto
 
