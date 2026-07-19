@@ -185,8 +185,11 @@ export default class extends Controller {
   }
 
   receiveMediaChunk(data) {
-    if (!data.data || !this.sourceBuffer) return
+    if (!data.data) return
 
+    // Enfileira mesmo se o sourceBuffer ainda nao estiver pronto — o primeiro
+    // chunk carrega o cabecalho do WebM e nao pode ser descartado, senao o
+    // restante do stream fica sem como ser decodificado.
     this.appendQueue.push(this.base64ToArrayBuffer(data.data))
     this.pumpAppendQueue()
   }
@@ -219,6 +222,10 @@ export default class extends Controller {
       try {
         const sourceBuffer = mediaSource.addSourceBuffer(this.mimeType)
         this.sourceBuffer = sourceBuffer
+
+        // Drena o que ja tiver se acumulado na fila enquanto o SourceBuffer
+        // ainda nao existia.
+        this.pumpAppendQueue()
 
         sourceBuffer.addEventListener("updateend", () => {
           if (this.sourceBuffer !== sourceBuffer) return // buffer trocado por um reset mais novo
