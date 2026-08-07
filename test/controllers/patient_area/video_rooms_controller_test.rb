@@ -10,6 +10,11 @@ class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Consulta em andamento", response.body
     assert_match "Modo de teste liberado", response.body
     assert_match 'data-controller="video-room"', response.body
+    assert_select "[data-video-room-layer='background'].absolute.z-0", 1
+    assert_select "[data-video-room-target='remoteVideo'].relative.z-10", 1
+    assert_select "[data-video-room-target='remotePlaceholder'].relative.z-10", 1
+    assert_select "[data-video-room-layer='local-preview'].absolute.z-20", 1
+    assert_select "[data-video-room-layer='controls'].absolute.z-20", 1
   end
 
   test "patient can open room even before live window" do

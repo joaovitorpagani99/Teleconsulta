@@ -24,15 +24,19 @@
     data-video-room-leave-url="<%= leave_path %>"
     class="rounded-[36px] border border-[#4976F0] bg-[#EAF4F6] p-5 shadow-[0_24px_70px_rgba(39,92,124,0.12)]">
     <div class="relative overflow-hidden rounded-[28px] bg-[#211B17]">
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,#5c4f45_0%,#211B17_75%)]"></div>
+      <div
+        data-video-room-layer="background"
+        class="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,#5c4f45_0%,#211B17_75%)]"></div>
 
+      <%# A pilha explicita impede o fundo de cobrir a faixa remota e mantem
+          preview e controles acima do video: fundo z-0, midia z-10, UI z-20. %>
       <video
         data-video-room-target="remoteVideo"
-        class="hidden aspect-[16/9] w-full object-cover"
+        class="relative z-10 hidden aspect-[16/9] w-full object-cover"
         autoplay
         playsinline></video>
 
-      <div data-video-room-target="remotePlaceholder" class="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden">
+      <div data-video-room-target="remotePlaceholder" class="relative z-10 flex aspect-[16/9] w-full items-center justify-center overflow-hidden">
         <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,208,160,0.14)_0%,rgba(255,255,255,0.04)_100%)]"></div>
         <div class="relative flex flex-col items-center text-center">
           <div class="grid h-28 w-28 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur">
@@ -45,7 +49,9 @@
         </div>
       </div>
 
-      <div class="absolute right-5 top-5 overflow-hidden rounded-[16px] border border-white/30 bg-white/10 shadow-[0_18px_40px_rgba(15,23,42,0.28)] backdrop-blur">
+      <div
+        data-video-room-layer="local-preview"
+        class="absolute right-5 top-5 z-20 overflow-hidden rounded-[16px] border border-white/30 bg-white/10 shadow-[0_18px_40px_rgba(15,23,42,0.28)] backdrop-blur">
         <video
           data-video-room-target="localVideo"
           class="h-[112px] w-[132px] bg-[#111] object-cover"
@@ -54,7 +60,9 @@
           muted></video>
       </div>
 
-      <div class="absolute inset-x-0 bottom-5 flex justify-center px-4">
+      <div
+        data-video-room-layer="controls"
+        class="absolute inset-x-0 bottom-5 z-20 flex justify-center px-4">
         <div class="flex items-center gap-4 rounded-full bg-black/10 px-4 py-3 backdrop-blur">
           <%= render Ui::CallControlButtonComponent.new(
             icon: "video-camera",
