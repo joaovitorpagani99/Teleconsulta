@@ -62,8 +62,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert_broadcast_on(appointment, {
       type:        "participant_joined",
       client_id:   "client-paciente",
-      sender_id:   patient_user.id,
-      sender_name: patient_user.full_name
+      sender_id:   patient_user.id
     }) do
       subscribe appointment_id: appointment.id, client_id: "client-paciente"
     end
@@ -78,8 +77,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert_broadcast_on(appointment, {
       type:        "participant_joined",
       client_id:   "client-profissional",
-      sender_id:   professional_user.id,
-      sender_name: professional_user.full_name
+      sender_id:   professional_user.id
     }) do
       subscribe appointment_id: appointment.id, client_id: "client-profissional"
     end
@@ -99,8 +97,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert_broadcast_on(appointment, {
       type:        "participant_left",
       client_id:   "client-paciente",
-      sender_id:   patient_user.id,
-      sender_name: patient_user.full_name
+      sender_id:   patient_user.id
     }) do
       unsubscribe
     end
@@ -116,8 +113,7 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert_broadcast_on(appointment, {
       type:        "participant_left",
       client_id:   "client-profissional",
-      sender_id:   professional_user.id,
-      sender_name: professional_user.full_name
+      sender_id:   professional_user.id
     }) do
       unsubscribe
     end
@@ -148,14 +144,45 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
 
       payloads.each do |type_label, payload|
         expected = payload.merge(
-          "action"      => "receive",
           "client_id"   => sender[:client_id],
-          "sender_id"   => sender[:user].id,
-          "sender_name" => sender[:user].full_name
+          "sender_id"   => sender[:user].id
         )
 
         assert_signal_relayed(appointment, payload, expected, "#{sender_label} enviando #{type_label}")
       end
+    end
+  end
+
+  test "sinal direcionado preserva apenas o client_id de destino" do
+    appointment = appointments(:camila_juliana)
+    payload = {
+      "type" => "offer",
+      "description" => { "type" => "offer", "sdp" => "v=0..." },
+      "target_client_id" => "client-profissional",
+      "campo_inesperado" => "nao deve ser retransmitido"
+    }
+    expected = payload.except("campo_inesperado").merge(
+      "client_id" => "client-paciente",
+      "sender_id" => users(:patient_user).id
+    )
+
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+
+    assert_signal_relayed(appointment, payload, expected, "oferta direcionada")
+  end
+
+  test "payload de sinalizacao acima do limite nao gera broadcast" do
+    appointment = appointments(:camila_juliana)
+
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+
+    assert_no_broadcasts(appointment) do
+      perform :receive, {
+        "type" => "offer",
+        "description" => { "type" => "offer", "sdp" => "v=0 #{"x" * 70.kilobytes}" }
+      }
     end
   end
 

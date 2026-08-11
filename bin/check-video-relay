@@ -1,0 +1,108 @@
+#!/usr/bin/env ruby
+
+require_relative "../config/environment"
+require "json"
+require "selenium-webdriver"
+require "uri"
+
+result = VideoRooms::IceServers.call
+abort "TURN nao configurado. Defina CLOUDFLARE_TURN_KEY_ID e CLOUDFLARE_TURN_API_TOKEN." unless result[:turn_available]
+
+html = <<~HTML
+  <!doctype html>
+  <meta charset="utf-8">
+  <body data-result="running"></body>
+  <script>
+    const iceServers = #{result[:ice_servers].to_json};
+    const first = new RTCPeerConnection({ iceServers, iceTransportPolicy: "relay" });
+    const second = new RTCPeerConnection({ iceServers, iceTransportPolicy: "relay" });
+    const candidateTypes = [];
+    let receivedVideo = false;
+
+    function candidateType(candidate) {
+      return candidate?.candidate?.match(/ typ (\w+)/)?.[1] || "unknown";
+    }
+
+    first.onicecandidate = ({ candidate }) => {
+      if (!candidate) return;
+      candidateTypes.push(candidateType(candidate));
+      second.addIceCandidate(candidate).catch(() => {});
+    };
+    second.onicecandidate = ({ candidate }) => {
+      if (!candidate) return;
+      candidateTypes.push(candidateType(candidate));
+      first.addIceCandidate(candidate).catch(() => {});
+    };
+    second.ontrack = ({ track }) => {
+      if (track.kind === "video") receivedVideo = true;
+    };
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 180;
+    const context = canvas.getContext("2d");
+    let frame = 0;
+    setInterval(() => {
+      context.fillStyle = frame++ % 2 ? "#0f0" : "#00f";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }, 50);
+    const stream = canvas.captureStream(15);
+    first.addTrack(stream.getVideoTracks()[0], stream);
+
+    function finish(ok) {
+      if (document.body.dataset.result !== "running") return;
+      document.body.dataset.result = JSON.stringify({
+        ok,
+        candidateTypes,
+        first: first.connectionState,
+        second: second.connectionState,
+        receivedVideo
+      });
+    }
+
+    (async () => {
+      try {
+        await first.setLocalDescription(await first.createOffer());
+        await second.setRemoteDescription(first.localDescription);
+        await second.setLocalDescription(await second.createAnswer());
+        await first.setRemoteDescription(second.localDescription);
+
+        const deadline = Date.now() + 10000;
+        const timer = setInterval(() => {
+          const connected = first.connectionState === "connected" &&
+            second.connectionState === "connected" && receivedVideo &&
+            candidateTypes.includes("relay");
+          if (connected || Date.now() >= deadline) {
+            clearInterval(timer);
+            finish(connected);
+          }
+        }, 100);
+      } catch (_error) {
+        finish(false);
+      }
+    })();
+  </script>
+HTML
+
+options = Selenium::WebDriver::Chrome::Options.new
+options.add_argument("--headless=new")
+options.add_argument("--no-sandbox")
+options.add_argument("--disable-dev-shm-usage")
+options.add_argument("--autoplay-policy=no-user-gesture-required")
+
+driver = Selenium::WebDriver.for(:chrome, options:)
+begin
+  driver.navigate.to("data:text/html;charset=utf-8,#{URI.encode_uri_component(html)}")
+  wait = Selenium::WebDriver::Wait.new(timeout: 15)
+  result_json = wait.until do
+    value = driver.find_element(tag_name: "body").attribute("data-result")
+    value unless value == "running"
+  end
+  relay_result = JSON.parse(result_json)
+
+  abort "RED: relay-only nao conectou: #{relay_result.except("ok").to_json}" unless relay_result["ok"]
+
+  puts "GREEN: video conectou usando candidato relay"
+ensure
+  driver.quit
+end

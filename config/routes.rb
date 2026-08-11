@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show edit update] do
       resource :video_room, only: :show, path: "video"
+      post "video/ice-servers", to: "video_rooms#ice_servers", as: :video_room_ice_servers
       patch :cancel, on: :member
     end
     resources :professionals, only: %i[index show] do
@@ -39,6 +40,7 @@ Rails.application.routes.draw do
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show] do
       resource :video_room, only: :show, path: "video"
+      post "video/ice-servers", to: "video_rooms#ice_servers", as: :video_room_ice_servers
       patch :accept, on: :member
       patch :cancel, on: :member
     end

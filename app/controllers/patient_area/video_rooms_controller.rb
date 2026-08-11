@@ -10,6 +10,13 @@ module PatientArea
       end
     end
 
+    def ice_servers
+      return head :forbidden unless @appointment.video_room_accessible?
+
+      response.headers["Cache-Control"] = "no-store"
+      render json: VideoRooms::IceServers.call
+    end
+
     private
 
     def set_appointment

@@ -1,5 +1,5 @@
 ---
-status: accepted — supersedes docs/adr/0001-video-relay-via-websocket.md
+status: superseded by docs/adr/0003-turn-gerenciado-como-fallback.md
 ---
 
 # Voltar para WebRTC P2P com STUN publico e abandonar o rele via WebSocket

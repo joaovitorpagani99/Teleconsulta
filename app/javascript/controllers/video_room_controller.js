@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { createConsumer } from "@rails/actioncable"
 
-// Somente STUN publico: a midia trafega P2P entre os navegadores e nunca toca
-// o servidor. Ver docs/adr/0002-volta-para-webrtc-p2p.md.
-const ICE_SERVERS = [
+// STUN segue como fallback local. Em producao, o Rails entrega credenciais TURN
+// temporarias para que redes com NAT/firewall restritivo ainda consigam conectar.
+const FALLBACK_ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" }
 ]
+const CONNECTION_TIMEOUT_MS = 8000
+const DISCONNECTION_GRACE_MS = 3000
 
 export default class extends Controller {
   static targets = [
@@ -20,10 +22,12 @@ export default class extends Controller {
 
   static values = {
     appointmentId: Number,
-    currentUserId: Number
+    currentUserId: Number,
+    iceServersUrl: String
   }
 
   async connect() {
+    this.disconnected = false
     this.clientId = window.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
     this.consumer = createConsumer()
 
@@ -35,17 +39,38 @@ export default class extends Controller {
     this.pendingCandidates = []
     this.signalQueue = Promise.resolve()
     this.mediaWarning = null
+    this.connectivityWarning = null
+    this.iceServers = FALLBACK_ICE_SERVERS
+    this.channelConnected = false
+    this.localSetupComplete = false
+    this.peerClientId = null
+    this.pendingPeerReady = null
+    this.recoveryAttempts = 0
 
-    await this.setupLocalMedia()
     this.connectChannel()
     this.startDiagnostics()
     this.updateStatus("Aguardando a entrada do outro participante...")
+
+    await Promise.all([this.setupLocalMedia(), this.loadIceServers()])
+    if (this.disconnected) return
+
+    this.localSetupComplete = true
+    if (this.pendingPeerReady) {
+      const pendingPeerReady = this.pendingPeerReady
+      this.pendingPeerReady = null
+      this.handlePeerReady(pendingPeerReady)
+    }
+    this.announceReady()
   }
 
   disconnect() {
+    this.disconnected = true
     this.stopDiagnostics()
+    this.clearConnectionTimeout()
+    this.iceServersAbortController?.abort()
     this.subscription?.unsubscribe()
-    this.peerConnection?.close()
+    this.consumer?.disconnect()
+    this.closePeerConnection()
     this.localStream?.getTracks().forEach((track) => track.stop())
   }
 
@@ -71,13 +96,22 @@ export default class extends Controller {
 
       const stats = await peerConnection.getStats()
       stats.forEach((report) => {
+        if (report.type === "candidate-pair" && report.state === "succeeded" && report.nominated) {
+          const localCandidate = stats.get(report.localCandidateId)
+          const remoteCandidate = stats.get(report.remoteCandidateId)
+          const rtt = Number.isFinite(report.currentRoundTripTime) ? Math.round(report.currentRoundTripTime * 1000) : "?"
+          const bitrate = Number.isFinite(report.availableOutgoingBitrate) ? Math.round(report.availableOutgoingBitrate / 1000) : "?"
+
+          snapshot.rede = `local=${localCandidate?.candidateType || "?"} remota=${remoteCandidate?.candidateType || "?"} protocolo=${localCandidate?.protocol || "?"} rtt=${rtt}ms disponivel=${bitrate}kbps`
+        }
+
         if (report.kind !== "video") return
 
         if (report.type === "outbound-rtp") {
           snapshot.enviando = `bytes=${report.bytesSent} frames=${report.framesEncoded} ${report.frameWidth}x${report.frameHeight}`
         }
         if (report.type === "inbound-rtp") {
-          snapshot.recebendo = `bytes=${report.bytesReceived} decodificados=${report.framesDecoded} descartados=${report.framesDropped} ${report.frameWidth}x${report.frameHeight}`
+          snapshot.recebendo = `bytes=${report.bytesReceived} decodificados=${report.framesDecoded} descartados=${report.framesDropped} perdidos=${report.packetsLost} jitter=${report.jitter} ${report.frameWidth}x${report.frameHeight}`
         }
       })
 
@@ -137,6 +171,7 @@ export default class extends Controller {
           break
         } catch (error) {
           lastError = error
+          if (["NotAllowedError", "SecurityError"].includes(error?.name)) break
         }
       }
 
@@ -157,15 +192,55 @@ export default class extends Controller {
     }
   }
 
+  async loadIceServers() {
+    if (!this.hasIceServersUrlValue) {
+      this.connectivityWarning = "Conectividade limitada em redes restritas."
+      return
+    }
+
+    this.iceServersAbortController = new AbortController()
+
+    try {
+      const response = await fetch(this.iceServersUrlValue, {
+        credentials: "same-origin",
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || ""
+        },
+        signal: this.iceServersAbortController.signal
+      })
+      if (!response.ok) throw new Error(`ICE servers HTTP ${response.status}`)
+
+      const data = await response.json()
+      if (!Array.isArray(data.ice_servers) || data.ice_servers.length === 0) {
+        throw new Error("ICE servers ausentes")
+      }
+
+      this.iceServers = data.ice_servers
+      if (!data.turn_available) this.connectivityWarning = "Conectividade limitada em redes restritas."
+    } catch (error) {
+      if (error?.name === "AbortError") return
+
+      this.iceServers = FALLBACK_ICE_SERVERS
+      this.connectivityWarning = "Conectividade limitada em redes restritas."
+      console.warn("[video-room] ICE servers fallback", error?.name)
+    }
+  }
+
   connectChannel() {
     this.subscription = this.consumer.subscriptions.create(
       { channel: "VideoRoomChannel", appointment_id: this.appointmentIdValue, client_id: this.clientId },
       {
         connected: () => {
+          this.channelConnected = true
           this.updateStatus("Conectado a sala. Aguardando a outra pessoa...")
-          this.send({ type: "ready" })
+          this.announceReady()
         },
-        disconnected: () => this.updateStatus("Conexao com a sala interrompida. Tentando reconectar..."),
+        disconnected: () => {
+          this.channelConnected = false
+          this.updateStatus("Conexao com a sala interrompida. Tentando reconectar...")
+        },
         rejected: () => this.updateStatus("Acesso negado a sala de video."),
         received: (data) => this.enqueueSignalTask(() => this.handleSignal(data))
       }
@@ -174,47 +249,92 @@ export default class extends Controller {
 
   handleSignal(data) {
     if (!data || data.client_id === this.clientId) return
+    if (Number(data.sender_id) === this.currentUserIdValue) return
+    if (data.target_client_id && String(data.target_client_id) !== this.clientId) return
+
+    const remoteClientId = String(data.client_id || "")
+    if (this.peerClientId && remoteClientId && remoteClientId !== this.peerClientId && data.type !== "participant_joined") return
 
     switch (data.type) {
       case "participant_joined":
+        this.updateStatus("Outro participante entrou. Preparando a chamada...")
+        this.announceReady()
+        return
       case "ready":
-        return this.handlePeerReady()
+        if (!this.localSetupComplete) {
+          this.pendingPeerReady = data
+          return
+        }
+        return this.handlePeerReady(data)
       case "offer":
       case "answer":
+        if (!this.selectPeer(remoteClientId)) return
         return this.acceptDescription(data.description, data.sender_id, data.client_id)
       case "ice_candidate":
+        if (!this.selectPeer(remoteClientId)) return
         return this.acceptCandidate(data.candidate)
       case "participant_left":
         this.updateStatus("O outro participante saiu da sala.")
-        this.resetRemoteVideo()
+        this.peerClientId = null
+        this.pendingPeerReady = null
+        this.recoveryAttempts = 0
+        this.closePeerConnection()
+        this.announceReady()
         return
       default:
         return
     }
   }
 
-  // O peer so entra em cena aqui: criar a RTCPeerConnection preguicosamente
-  // evita disparar uma oferta na sala vazia, que ninguem receberia e deixaria
-  // esta ponta presa em have-local-offer.
-  handlePeerReady() {
+  announceReady() {
+    if (!this.channelConnected || !this.localSetupComplete) return
+
+    this.send({ type: "ready" })
+  }
+
+  selectPeer(remoteClientId) {
+    if (!remoteClientId) return false
+    if (this.peerClientId && this.peerClientId !== remoteClientId) return false
+
+    this.peerClientId = remoteClientId
+    return true
+  }
+
+  handlePeerReady(data) {
+    if (!this.selectPeer(String(data.client_id || ""))) return
+
     this.updateStatus("Outro participante entrou. Conectando...")
 
     const isNew = !this.peerConnection
     const peerConnection = this.ensurePeerConnection()
+    if (isNew) {
+      this.recoveryAttempts = 0
+      this.connectionStartedAt = performance.now()
+    }
 
     // Reconexao de cabo com ICE ja morto: renegocia em vez de esperar.
     if (!isNew && ["failed", "disconnected"].includes(peerConnection.connectionState)) {
-      peerConnection.restartIce()
+      this.recoverConnection()
     }
+
+    this.armConnectionTimeout()
   }
 
+  // O peer so entra em cena quando ambos terminaram a preparacao local. Isso
+  // evita uma oferta perdida na sala vazia e ainda permite buscar TURN/camera
+  // em paralelo com a conexao do Action Cable.
   ensurePeerConnection() {
     if (this.peerConnection) return this.peerConnection
 
-    const peerConnection = new RTCPeerConnection({ iceServers: ICE_SERVERS })
+    const peerConnection = new RTCPeerConnection({
+      iceServers: this.iceServers,
+      iceCandidatePoolSize: 2
+    })
     this.peerConnection = peerConnection
 
     peerConnection.onnegotiationneeded = async () => {
+      if (!this.peerClientId) return
+
       try {
         this.makingOffer = true
         await peerConnection.setLocalDescription()
@@ -251,16 +371,24 @@ export default class extends Controller {
     }
 
     peerConnection.onconnectionstatechange = () => {
+      if (this.peerConnection !== peerConnection) return
+
       switch (peerConnection.connectionState) {
         case "connecting":
           return this.updateStatus("Conectando chamada...")
-        case "connected":
+        case "connected": {
+          this.clearConnectionTimeout()
+          this.recoveryAttempts = 0
+          const elapsed = this.connectionStartedAt ? Math.round(performance.now() - this.connectionStartedAt) : null
+          if (elapsed) console.log("[video-room] connected", { elapsedMs: elapsed })
           return this.updateStatus("Consulta em andamento")
+        }
         case "disconnected":
-          return this.updateStatus("Conexao perdida. Aguardando reconexao...")
+          this.updateStatus("Conexao perdida. Aguardando reconexao...")
+          return this.armConnectionTimeout(DISCONNECTION_GRACE_MS)
         case "failed":
           this.updateStatus("Falha na conexao de video. Tentando novamente...")
-          return peerConnection.restartIce()
+          return this.recoverConnection()
         case "closed":
           return this.updateStatus("Conexao encerrada.")
         default:
@@ -269,7 +397,10 @@ export default class extends Controller {
     }
 
     const localTracks = this.localStream?.getTracks() || []
-    localTracks.forEach((track) => peerConnection.addTrack(track, this.localStream))
+    localTracks.forEach((track) => {
+      if (track.kind === "video" && "contentHint" in track) track.contentHint = "motion"
+      peerConnection.addTrack(track, this.localStream)
+    })
 
     // Sem camera/microfone local ainda queremos receber o do outro lado.
     if (!this.hasLocalVideoTrack()) peerConnection.addTransceiver("video", { direction: "recvonly" })
@@ -365,6 +496,72 @@ export default class extends Controller {
     this.remotePlaceholderTarget.classList.remove("hidden")
   }
 
+  armConnectionTimeout(delay = CONNECTION_TIMEOUT_MS) {
+    this.clearConnectionTimeout()
+    if (!this.peerConnection || !this.peerClientId) return
+
+    this.connectionTimeout = setTimeout(() => {
+      if (this.peerConnection?.connectionState === "connected") return
+
+      this.recoverConnection()
+    }, delay)
+  }
+
+  clearConnectionTimeout() {
+    if (!this.connectionTimeout) return
+
+    clearTimeout(this.connectionTimeout)
+    this.connectionTimeout = null
+  }
+
+  recoverConnection() {
+    if (this.recoveringConnection || !this.peerConnection || !this.peerClientId) return
+
+    this.recoveringConnection = true
+
+    try {
+      if (this.recoveryAttempts === 0 && this.peerConnection.signalingState !== "closed") {
+        this.recoveryAttempts += 1
+        this.updateStatus("Reconectando a chamada...")
+        this.peerConnection.restartIce()
+        this.armConnectionTimeout()
+        return
+      }
+
+      if (this.recoveryAttempts === 1) {
+        this.recoveryAttempts += 1
+        this.updateStatus("Refazendo a conexao de video...")
+        this.closePeerConnection()
+        this.connectionStartedAt = performance.now()
+        this.ensurePeerConnection()
+        this.armConnectionTimeout()
+        return
+      }
+
+      this.clearConnectionTimeout()
+      this.updateStatus("Nao foi possivel conectar o video. Verifique a rede ou tente entrar novamente.")
+    } catch (error) {
+      this.logSignalError(error)
+      this.armConnectionTimeout()
+    } finally {
+      this.recoveringConnection = false
+    }
+  }
+
+  closePeerConnection() {
+    this.clearConnectionTimeout()
+
+    const peerConnection = this.peerConnection
+    this.peerConnection = null
+    peerConnection?.close()
+
+    this.makingOffer = false
+    this.ignoreOffer = false
+    this.isSettingRemoteAnswerPending = false
+    this.pendingCandidates = []
+    this.resetRemoteVideo()
+  }
+
   toggleMicrophone() {
     this.localStream?.getAudioTracks().forEach((track) => {
       track.enabled = !track.enabled
@@ -380,13 +577,16 @@ export default class extends Controller {
   }
 
   leave() {
-    this.peerConnection?.close()
-    this.localStream?.getTracks().forEach((track) => track.stop())
+    this.disconnect()
     window.location = this.element.dataset.videoRoomLeaveUrl
   }
 
   send(payload) {
-    this.subscription?.send(payload)
+    if (!this.subscription) return
+
+    const signal = { ...payload }
+    if (payload.type !== "ready" && this.peerClientId) signal.target_client_id = this.peerClientId
+    this.subscription.send(signal)
   }
 
   enqueueSignalTask(task) {
@@ -407,7 +607,8 @@ export default class extends Controller {
 
   updateStatus(message) {
     if (this.hasStatusTarget) {
-      this.statusTarget.textContent = this.mediaWarning ? `${message} ${this.mediaWarning}` : message
+      const warnings = [this.mediaWarning, this.connectivityWarning].filter(Boolean)
+      this.statusTarget.textContent = warnings.length > 0 ? `${message} ${warnings.join(" ")}` : message
     }
   }
 

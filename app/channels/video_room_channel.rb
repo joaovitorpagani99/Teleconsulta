@@ -1,9 +1,16 @@
 class VideoRoomChannel < ApplicationCable::Channel
   ALLOWED_MESSAGE_TYPES = %w[ready offer answer ice_candidate].freeze
+  MESSAGE_ATTRIBUTES = {
+    "ready" => %w[type],
+    "offer" => %w[type description target_client_id],
+    "answer" => %w[type description target_client_id],
+    "ice_candidate" => %w[type candidate target_client_id]
+  }.freeze
+  MAX_SIGNAL_BYTES = 64.kilobytes
 
   def subscribed
     @appointment = Appointment.find_by(id: params[:appointment_id])
-    @client_id = params[:client_id].presence || connection_identifier
+    @client_id = params[:client_id].to_s.first(128).presence || connection_identifier
 
     return reject unless @appointment&.video_room_participant?(current_user)
 
@@ -20,13 +27,15 @@ class VideoRoomChannel < ApplicationCable::Channel
   def receive(data)
     return unless @appointment&.video_room_participant?(current_user)
     return unless ALLOWED_MESSAGE_TYPES.include?(data["type"])
+    return if data.to_json.bytesize > MAX_SIGNAL_BYTES
+
+    payload = data.slice(*MESSAGE_ATTRIBUTES.fetch(data["type"]))
 
     VideoRoomChannel.broadcast_to(
       @appointment,
-      data.merge(
+      payload.merge(
         "client_id" => @client_id,
-        "sender_id" => current_user.id,
-        "sender_name" => current_user.full_name
+        "sender_id" => current_user.id
       )
     )
   end
@@ -39,8 +48,7 @@ class VideoRoomChannel < ApplicationCable::Channel
       {
         type: type,
         client_id: @client_id,
-        sender_id: current_user.id,
-        sender_name: current_user.full_name
+        sender_id: current_user.id
       }
     )
   end

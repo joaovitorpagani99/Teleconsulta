@@ -1,5 +1,9 @@
 # Analise de video, audio e hospedagem na Render
 
+> A decisao de operar somente com STUN foi superada pela
+> [ADR 0003](adr/0003-turn-gerenciado-como-fallback.md). O WebRTC continua
+> P2P, mas agora usa TURN gerenciado como fallback quando a rede direta falha.
+
 Data da verificacao: 2026-08-06.
 
 ## Resumo executivo
