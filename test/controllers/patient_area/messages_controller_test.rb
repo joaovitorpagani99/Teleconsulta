@@ -31,15 +31,16 @@ class PatientArea::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Dr. Lucas Ferraz", response.body
   end
 
-  test "renders selected conversation panel inside turbo frame" do
+  test "patient opening a conversation shows the chat and, on small screens, hides the list" do
     sign_in users(:patient_user)
 
-    get patient_messages_url(conversation_id: conversations(:camila_helena).id), headers: { "Turbo-Frame" => "messages_panel" }
+    get patient_messages_url(conversation_id: conversations(:camila_helena).id)
 
     assert_response :success
     assert_match "Dra. Helena Albuquerque", response.body
-    assert_match "Digite a Mensagem", response.body
-    assert_no_match "Pesquise mensagens", response.body
+    assert_select "aside.hidden.md\\:flex", 1
+    assert_select "##{ActionView::RecordIdentifier.dom_id(conversations(:camila_helena), :composer)}[data-turbo-permanent] textarea[name='message[body]']", 1
+    assert_select "turbo-frame#messages_panel", 0
   end
 
   test "patient sends message" do
@@ -55,28 +56,53 @@ class PatientArea::MessagesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to patient_messages_url(conversation_id: conversations(:camila_juliana).id)
-    assert_equal "Mensagem enviada.", flash[:notice]
+    assert_nil flash[:notice], "o chat nao deve mostrar aviso a cada mensagem"
     assert_equal "Mensagem enviada pela paciente.", Message.last.body
     assert_equal users(:patient_user), Message.last.sender
   end
 
-  test "patient sends message with turbo stream" do
+  test "after sending, patient goes back to the same screen, keeping the search" do
     sign_in users(:patient_user)
+    conversation = conversations(:camila_juliana)
+    cases = {
+      "com origem (busca ativa)" => {
+        headers: { "Referer" => patient_messages_url(query: "Juliana", conversation_id: conversation.id) },
+        expected: patient_messages_url(query: "Juliana", conversation_id: conversation.id)
+      },
+      "sem origem" => { headers: {}, expected: patient_messages_url(conversation_id: conversation.id) },
+      "origem em outro site" => {
+        headers: { "Referer" => "https://site-malicioso.example/phishing" },
+        expected: patient_messages_url(conversation_id: conversation.id)
+      }
+    }
 
-    assert_difference("Message.count", 1) do
-      post patient_messages_url,
-           params: {
-             message: {
-               conversation_id: conversations(:camila_juliana).id,
-               body: "Mensagem turbo da paciente."
-             }
-           },
-           headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    cases.each do |label, scenario|
+      post patient_messages_url, params: { message: { conversation_id: conversation.id, body: "Oi" } }, headers: scenario[:headers]
+
+      assert_equal scenario[:expected], response.location, label
+    end
+  end
+
+  test "patient sees why the message was rejected and keeps the draft" do
+    sign_in users(:patient_user)
+    params = { message: { conversation_id: conversations(:camila_juliana).id, body: "   " } }
+    expected_alert = "Nao foi possivel enviar: Mensagem não pode ficar em branco."
+
+    assert_no_difference("Message.count") do
+      # Com Turbo: 422 + turbo_stream so no aviso. O Turbo trata como falha e o
+      # composer nao limpa o campo (o rascunho fica).
+      post patient_messages_url, params:, as: :turbo_stream
     end
 
-    assert_response :success
-    assert_equal "text/vnd.turbo-stream.html", response.media_type
-    assert_match "message_composer", response.body
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action='update'][target='flash_messages'] template [data-controller='notification']", text: /#{expected_alert}/
+
+    # Sem JavaScript: volta para a conversa com o mesmo aviso.
+    post patient_messages_url, params: params
+    assert_redirected_to patient_messages_url(conversation_id: conversations(:camila_juliana).id)
+    follow_redirect!
+    assert_select "[data-controller='notification'] button[data-action='notification#hide']", 1
+    assert_select "[data-controller='notification']", text: /#{expected_alert}/
   end
 
   test "patient cannot send message to conversation outside scope" do

@@ -27,17 +27,6 @@ class ProfessionalArea::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Nenhuma conversa encontrada", response.body
   end
 
-  test "renders professional conversation panel inside turbo frame" do
-    sign_in users(:professional_user)
-
-    get professional_messages_url(conversation_id: conversations(:camila_juliana).id), headers: { "Turbo-Frame" => "messages_panel" }
-
-    assert_response :success
-    assert_match "Camila Rocha", response.body
-    assert_match "Digite a Mensagem", response.body
-    assert_no_match "Pesquise mensagens", response.body
-  end
-
   test "professional sends message" do
     sign_in users(:professional_user)
 
@@ -51,27 +40,21 @@ class ProfessionalArea::MessagesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to professional_messages_url(conversation_id: conversations(:camila_juliana).id)
-    assert_equal "Mensagem enviada.", flash[:notice]
+    assert_nil flash[:notice], "o chat nao deve mostrar aviso a cada mensagem"
     assert_equal "Mensagem enviada pela profissional.", Message.last.body
     assert_equal users(:professional_user), Message.last.sender
   end
 
-  test "professional sends message with turbo stream" do
+  test "professional sees an alert when the message cannot be sent" do
     sign_in users(:professional_user)
 
-    assert_difference("Message.count", 1) do
-      post professional_messages_url,
-           params: {
-             message: {
-               conversation_id: conversations(:camila_juliana).id,
-               body: "Mensagem turbo da profissional."
-             }
-           },
-           headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_no_difference("Message.count") do
+      post professional_messages_url, params: {
+        message: { conversation_id: conversations(:camila_juliana).id, body: "   " }
+      }
     end
 
-    assert_response :success
-    assert_equal "text/vnd.turbo-stream.html", response.media_type
-    assert_match "message_composer", response.body
+    assert_redirected_to professional_messages_url(conversation_id: conversations(:camila_juliana).id)
+    assert_equal "Nao foi possivel enviar: Mensagem não pode ficar em branco.", flash[:alert]
   end
 end

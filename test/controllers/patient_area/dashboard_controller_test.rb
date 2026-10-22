@@ -13,4 +13,19 @@ class PatientArea::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to professional_root_url
     assert_equal "Esta area e exclusiva para pacientes.", flash[:alert]
   end
+
+  test "lists upcoming appointments and counts completed sessions" do
+    sign_in users(:patient_user)
+    past_start = 2.weeks.ago.change(hour: 10)
+    Appointment.new(patient: patients(:camila), professional: professionals(:juliana), status: :scheduled, scheduled_at: past_start, ends_at: past_start + 1.hour)
+               .save!(validate: false)
+
+    get patient_root_url
+
+    assert_response :success
+    assert_select "a[href='#{patient_appointment_path(appointments(:camila_juliana))}']", text: /Juliana Prado/
+    assert_match "1 sessão", response.body
+    assert_no_match "Autoestima", response.body
+    assert_select "a[href='#']", 0
+  end
 end

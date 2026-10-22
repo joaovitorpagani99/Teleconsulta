@@ -1,25 +1,17 @@
 <%= turbo_stream_from [ current_user, :messages_inbox ] %>
 
-<div class="mx-auto flex h-[calc(100vh-3rem)] min-h-[720px] w-full max-w-[1280px] overflow-hidden rounded-[36px] border border-[#D6E7ED] bg-white shadow-[0_28px_80px_rgba(39,92,124,0.12)]">
-  <aside class="flex w-full max-w-[320px] shrink-0 flex-col border-r border-[#DCE7EE] bg-white">
-    <div class="flex items-center justify-between gap-4 px-6 py-6">
-      <div class="min-w-0">
-        <div class="flex items-center gap-3">
-          <h1 class="truncate font-[Poppins] text-[32px] font-semibold text-[#16364A]">Mensagens</h1>
-          <span class="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-500">
-            <%= conversations.size %>
-          </span>
-        </div>
-        <p class="mt-1 text-sm text-slate-400"><%= description %></p>
+<%# No celular cabe um lado so: com conversa aberta (conversation_id na URL)
+    mostra o chat; sem ela, a lista. Do md para cima, os dois lado a lado. %>
+<div class="mx-auto flex h-[calc(100dvh-8rem)] w-full max-w-[1280px] overflow-hidden rounded-[24px] border border-[#D6E7ED] bg-white shadow-[0_28px_80px_rgba(39,92,124,0.12)] md:min-h-[600px] md:rounded-[36px] lg:h-[calc(100vh-3rem)]">
+  <aside class="<%= conversation_opened ? "hidden md:flex" : "flex" %> w-full shrink-0 flex-col border-r border-[#DCE7EE] bg-white md:max-w-[320px]">
+    <div class="px-5 py-5 md:px-6 md:py-6">
+      <div class="flex items-center gap-3">
+        <h1 class="truncate font-[Poppins] text-2xl font-semibold text-[#16364A] md:text-[32px]">Mensagens</h1>
+        <span class="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-500">
+          <%= conversations.size %>
+        </span>
       </div>
-
-      <button
-        type="button"
-        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white shadow-[0_12px_30px_rgba(79,125,243,0.24)]"
-        aria-label="Nova conversa"
-        disabled>
-        <%= heroicon "plus", variant: :solid, options: { class: "h-5 w-5" } %>
-      </button>
+      <p class="mt-1 text-sm text-slate-400"><%= description %></p>
     </div>
 
     <div class="px-5">
@@ -67,7 +59,7 @@
     </div>
   </aside>
 
-  <%= turbo_frame_tag "messages_panel", class: "min-w-0 flex-1 bg-white" do %>
+  <div class="<%= conversation_opened ? "block" : "hidden md:block" %> min-w-0 flex-1 bg-white">
     <%= render "shared/messages/panel", selected_conversation:, current_user:, submit_path: messages_path_resolver.call %>
-  <% end %>
+  </div>
 </div>

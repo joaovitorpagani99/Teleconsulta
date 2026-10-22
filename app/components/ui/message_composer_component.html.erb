@@ -1,39 +1,33 @@
-<%= form_with url: form_url, method: :post, class: "rounded-[24px] border border-[#D8E5EF] bg-white px-4 py-3 shadow-[0_12px_30px_rgba(15,23,42,0.04)]" do %>
+<%= form_with url: form_url,
+              method: :post,
+              data: { controller: "message-composer", action: "turbo:submit-end->message-composer#resetAfterSend" },
+              class: "rounded-[24px] border border-[#D8E5EF] bg-white px-4 py-3 shadow-[0_12px_30px_rgba(15,23,42,0.04)] focus-within:border-[#4F7DF3]" do %>
   <%= hidden_field_tag "message[conversation_id]", conversation_id %>
 
-  <% if message.errors.any? %>
-    <div class="mb-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-      <%= message.errors.full_messages.to_sentence %>
-    </div>
-  <% end %>
-
-  <div class="flex items-center gap-3">
-    <button
-      type="button"
-      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#4F7DF3] transition hover:bg-[#EEF3FF]"
-      aria-label="Anexar"
-      disabled>
-      <%= helpers.heroicon "paper-clip", variant: :outline, options: { class: "h-5 w-5" } %>
-    </button>
-
-    <%= text_field_tag "message[body]",
-                       message.body,
-                       placeholder: placeholder,
-                       class: "min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0" %>
+  <div class="flex items-end gap-3">
+    <%# textarea-autogrow (stimulus-components) poe overflow:hidden inline; o
+        "!" em overflow-y-auto! devolve a rolagem quando o texto passa do max-h-40. %>
+    <%= text_area_tag "message[body]",
+                      nil,
+                      rows: 1,
+                      required: true,
+                      maxlength: Message::MAX_BODY_LENGTH,
+                      placeholder: placeholder,
+                      aria: { label: "Mensagem" },
+                      data: {
+                        controller: "textarea-autogrow",
+                        message_composer_target: "input",
+                        action: "keydown->message-composer#submitOnEnter"
+                      },
+                      class: "max-h-40 overflow-y-auto! min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-2 text-sm leading-6 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0" %>
 
     <button
       type="submit"
-      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white transition hover:bg-[#3D6EF1]"
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white transition hover:bg-[#3D6EF1] disabled:cursor-wait disabled:opacity-60"
       aria-label="Enviar">
       <%= helpers.heroicon "paper-airplane", variant: :solid, options: { class: "h-4 w-4" } %>
     </button>
-
-    <button
-      type="button"
-      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D8E5EF] text-slate-400 transition hover:bg-slate-50"
-      aria-label="Video"
-      disabled>
-      <%= helpers.heroicon "video-camera", variant: :outline, options: { class: "h-5 w-5" } %>
-    </button>
   </div>
+
+  <p class="mt-1 text-[11px] text-slate-400">Enter envia · Shift + Enter quebra a linha</p>
 <% end %>

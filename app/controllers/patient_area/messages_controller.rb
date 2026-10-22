@@ -7,51 +7,28 @@ module PatientArea
       load_inbox
       @selected_conversation&.record&.mark_read_for!(current_user)
       load_inbox if @selected_conversation.present?
-
-      render partial: "shared/messages/panel",
-             locals: {
-               selected_conversation: @selected_conversation,
-               current_user:,
-               submit_path: patient_messages_path
-             },
-             layout: false if turbo_frame_request?
     end
 
     def create
-      @message = @conversation.messages.build(message_params.merge(sender: current_user))
+      message = @conversation.messages.build(message_params.merge(sender: current_user))
 
-      if @message.save
+      # Volta para a tela de onde veio (com a busca e a conversa da URL).
+      fallback_path = patient_messages_path(conversation_id: @conversation.id)
+
+      if message.save
         @conversation.mark_read_for!(current_user)
-        respond_to do |format|
-          format.html { redirect_to patient_messages_path(conversation_id: @conversation.id), notice: "Mensagem enviada." }
-          format.turbo_stream do
-            render turbo_stream: turbo_stream.replace(
-              "message_composer",
-              partial: "shared/messages/composer",
-              locals: {
-                conversation: @conversation,
-                message: Message.new,
-                current_user:,
-                submit_path: patient_messages_path
-              }
-            )
-          end
-        end
+        redirect_back_or_to fallback_path
       else
+        alert = "Nao foi possivel enviar: #{message.errors.full_messages.to_sentence}."
+
         respond_to do |format|
-          format.html { redirect_to patient_messages_path(conversation_id: @conversation.id), alert: "Nao foi possivel enviar a mensagem." }
+          # 422 faz o Turbo tratar o envio como falho: o composer nao apaga o
+          # rascunho, e so o aviso e atualizado na tela.
           format.turbo_stream do
-            render turbo_stream: turbo_stream.replace(
-              "message_composer",
-              partial: "shared/messages/composer",
-              locals: {
-                conversation: @conversation,
-                message: @message,
-                current_user:,
-                submit_path: patient_messages_path
-              }
-            ), status: :unprocessable_entity
+            flash.now[:alert] = alert
+            render turbo_stream: turbo_stream.update("flash_messages", partial: "shared/flash"), status: :unprocessable_entity
           end
+          format.html { redirect_back_or_to fallback_path, alert: }
         end
       end
     end

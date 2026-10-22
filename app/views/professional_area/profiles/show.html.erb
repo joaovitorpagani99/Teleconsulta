@@ -42,9 +42,8 @@
                      title: appointment.patient.user.full_name,
                      subtitle: "Paciente em acompanhamento",
                      actions: [
-                       { label: "Perfil", href: professional_profile_path, variant: :secondary },
                        { label: "Detalhes", href: professional_appointment_path(appointment), variant: :secondary },
-                       { label: "Mensagem", href: "#", variant: :primary }
+                       { label: "Mensagem", href: professional_messages_path(conversation_id: @conversation_ids_by_patient[appointment.patient_id]), variant: :primary }
                      ] %>
         <% end %>
       </div>
@@ -76,7 +75,7 @@
                      actions: [
                        { label: "Agenda", href: professional_appointments_path, variant: :secondary },
                        { label: "Detalhes", href: latest_appointment ? professional_appointment_path(latest_appointment) : professional_appointments_path, variant: :secondary },
-                       { label: "Mensagem", href: "#", variant: :primary }
+                       { label: "Mensagem", href: professional_messages_path(conversation_id: @conversation_ids_by_patient[patient.id]), variant: :primary }
                      ] %>
         <% end %>
       </div>

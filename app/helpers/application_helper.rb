@@ -43,6 +43,13 @@ module ApplicationHelper
     end
   end
 
+  def greeting_for(time)
+    return "Bom dia" if time.hour < 12
+    return "Boa tarde" if time.hour < 18
+
+    "Boa noite"
+  end
+
   def weekday_name(day_index)
     I18n.t("date.day_names")[day_index]
   end

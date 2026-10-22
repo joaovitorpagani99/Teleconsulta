@@ -1,4 +1,5 @@
 <% content_for :title, "Mensagens" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <%= render "shared/messages/workspace",
            scope_name: :patient,
@@ -6,5 +7,6 @@
            query: @query,
            conversations: @conversations,
            selected_conversation: @selected_conversation,
+           conversation_opened: params[:conversation_id].present?,
            current_user:,
            messages_path_resolver: ->(**params) { patient_messages_path(params.compact_blank) } %>

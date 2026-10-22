@@ -18,20 +18,11 @@ class Ui::DrawerComponent < ViewComponent::Base
     side == :left ? "left" : "right"
   end
 
-  def panel_position_classes
-    side == :left ? "left-0" : "right-0"
-  end
-
-  def panel_transform_classes
-    side == :left ? "-translate-x-full" : "translate-x-full"
-  end
-
-  def panel_classes
+  def dialog_classes
     [
-      "pointer-events-auto fixed inset-y-0 z-50 w-full bg-white shadow-[0_20px_60px_rgba(39,92,124,0.18)] transition duration-300 ease-out",
-      panel_width_class,
-      panel_position_classes,
-      panel_transform_classes
+      "drawer-dialog m-0 h-dvh max-h-dvh w-full bg-white p-0 shadow-[0_20px_60px_rgba(39,92,124,0.18)] backdrop:bg-slate-950/30",
+      side == :left ? "mr-auto" : "ml-auto",
+      panel_width_class
     ].join(" ")
   end
 end

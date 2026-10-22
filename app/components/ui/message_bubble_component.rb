@@ -16,7 +16,7 @@ class Ui::MessageBubbleComponent < ViewComponent::Base
   end
 
   def bubble_classes
-    base = "rounded-[20px] px-4 py-3 text-sm leading-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
+    base = "whitespace-pre-line break-words rounded-[20px] px-4 py-3 text-sm leading-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
 
     if outbound
       "#{base} rounded-br-md bg-[#4F7DF3] text-white"

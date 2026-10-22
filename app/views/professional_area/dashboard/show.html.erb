@@ -1,22 +1,9 @@
 <div class="mx-auto w-full max-w-[1092px]">
-  <div class="flex justify-end">
-    <%= link_to "#", class: "grid h-[68px] w-[80px] place-items-center rounded-full bg-white shadow-[9px_9px_70px_0px_rgba(0,0,0,0.10)]", aria: { label: "Notificações" } do %>
-      <%= heroicon "bell", variant: :outline, options: { class: "h-7 w-7 text-[#66BFD2]" } %>
-    <% end %>
-  </div>
-
   <%= render "shared/dashboard/greeting_card",
-             greeting: "Bom dia, #{current_user&.full_name.presence || "Profissional"}!",
+             greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Profissional"}!",
              subtitle: "Aqui está o resumo da sua agenda",
-             chip_label: nil,
-             sessions_count: @appointments.size,
+             sessions_count: @completed_sessions_count,
              illustration: true %>
-
-  <%= render "shared/dashboard/upcoming_consultations",
-             title: "Próximas consultas",
-             empty_message: "Você ainda não tem nenhuma consulta em sua agenda.",
-             button_label: "Ver minha agenda",
-             button_href: professional_appointments_path %>
 
   <% if @pending_appointments_count.positive? %>
     <div class="mt-8 rounded-[24px] border border-amber-200 bg-amber-50 px-6 py-5">
@@ -26,5 +13,23 @@
       </p>
       <%= link_to "Abrir agenda", professional_appointments_path, class: "mt-4 inline-flex rounded-full bg-amber-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-amber-800" %>
     </div>
+  <% end %>
+
+  <% if @upcoming_appointments.any? %>
+    <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>
+    <div class="mt-6 space-y-3">
+      <% @upcoming_appointments.each do |appointment| %>
+        <%= render "shared/dashboard/upcoming_appointment",
+                   appointment: appointment,
+                   title: appointment.patient.user.full_name,
+                   href: professional_appointment_path(appointment) %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/dashboard/upcoming_consultations",
+               title: "Próximas consultas",
+               empty_message: "Você ainda não tem nenhuma consulta em sua agenda.",
+               button_label: "Ver minha agenda",
+               button_href: professional_appointments_path %>
   <% end %>
 </div>

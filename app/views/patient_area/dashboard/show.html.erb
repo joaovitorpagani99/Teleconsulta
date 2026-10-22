@@ -1,20 +1,25 @@
 <div class="mx-auto w-full max-w-[1092px]">
-  <div class="flex justify-end">
-    <%= link_to "#", class: "grid h-[68px] w-[80px] place-items-center rounded-full bg-white shadow-[9px_9px_70px_0px_rgba(0,0,0,0.10)]", aria: { label: "Notificações" } do %>
-      <%= heroicon "bell", variant: :outline, options: { class: "h-7 w-7 text-[#66BFD2]" } %>
-    <% end %>
-  </div>
-
   <%= render "shared/dashboard/greeting_card",
-             greeting: "Bom dia, #{current_user&.full_name.presence || "Usuário"}!",
-             subtitle: "Você selecionou o objetivo",
-             chip_label: "Autoestima",
-             sessions_count: 0,
+             greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Usuário"}!",
+             subtitle: "Acompanhe aqui as suas próximas consultas.",
+             sessions_count: @completed_sessions_count,
              illustration: true %>
 
-  <%= render "shared/dashboard/upcoming_consultations",
-             title: "Próximas consultas",
-             empty_message: "Você não tem nenhuma consulta agendada!",
-             button_label: "Encontrar meu Psicólogo",
-             button_href: patient_professionals_path %>
+  <% if @upcoming_appointments.any? %>
+    <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>
+    <div class="mt-6 space-y-3">
+      <% @upcoming_appointments.each do |appointment| %>
+        <%= render "shared/dashboard/upcoming_appointment",
+                   appointment: appointment,
+                   title: appointment.professional.full_name,
+                   href: patient_appointment_path(appointment) %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/dashboard/upcoming_consultations",
+               title: "Próximas consultas",
+               empty_message: "Você não tem nenhuma consulta agendada!",
+               button_label: "Encontrar meu Psicólogo",
+               button_href: patient_professionals_path %>
+  <% end %>
 </div>

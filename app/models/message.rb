@@ -22,15 +22,15 @@
 #  fk_rails_...  (sender_id => users.id)
 #
 class Message < ApplicationRecord
-  include ActionView::RecordIdentifier
+  MAX_BODY_LENGTH = 1000
 
   belongs_to :conversation, touch: true
   belongs_to :sender, class_name: "User"
 
-  validates :body, presence: true, length: { maximum: 1000 }
+  validates :body, presence: true, length: { maximum: MAX_BODY_LENGTH }
   validate :sender_must_belong_to_conversation
 
-  after_create_commit :broadcast_updates
+  after_create_commit :refresh_participants_inboxes
 
   private
 
@@ -41,36 +41,11 @@ class Message < ApplicationRecord
     errors.add(:sender, "precisa participar da conversa")
   end
 
-  def broadcast_updates
+  # Cada participante recarrega a propria tela de mensagens (com morph), entao
+  # conversa aberta, busca, nao lidas e leitura saem certas da propria URL.
+  def refresh_participants_inboxes
     conversation.participants.each do |participant|
-      broadcast_append_to(
-        [ participant, conversation, :messages ],
-        target: dom_id(conversation, :messages),
-        partial: "shared/messages/message",
-        locals: { message: self, viewer: participant }
-      )
-
-      broadcast_replace_to(
-        [ participant, :messages_inbox ],
-        target: "messages_conversations_list",
-        partial: "shared/messages/conversations_list",
-        locals: {
-          conversations: participant_conversations_for(participant),
-          current_user: participant,
-          query: nil,
-          active_conversation_id: nil
-        }
-      )
+      broadcast_refresh_to(participant, :messages_inbox)
     end
-  end
-
-  def participant_conversations_for(participant)
-    scope = if participant.patient?
-      participant.patient.conversations
-    else
-      participant.professional.conversations
-    end
-
-    scope.with_participants.includes(messages: :sender).sort_by { |item| -item.last_activity_at.to_i }
   end
 end

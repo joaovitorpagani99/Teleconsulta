@@ -30,4 +30,17 @@ class Ui::SidebarComponentTest < ViewComponent::TestCase
     assert_includes rendered, "sticky top-0"
     assert_includes rendered, "w-72"
   end
+
+  def test_small_screens_get_a_menu_dialog_with_the_same_items
+    render_inline(
+      Ui::SidebarComponent.new(
+        title: "Paciente",
+        items: [ { label: "Mensagens", href: "/app/paciente/mensagens", icon: :messages, active: false } ]
+      )
+    )
+
+    assert_selector "[data-controller='dialog'].lg\\:hidden button[data-action='dialog#open'][aria-label='Abrir menu']"
+    assert_selector "dialog[data-dialog-target='dialog'] a[href='/app/paciente/mensagens']", visible: :all
+    assert_selector "[data-controller='sidebar'].hidden.lg\\:flex"
+  end
 end

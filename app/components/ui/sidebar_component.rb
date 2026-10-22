@@ -15,7 +15,7 @@ class Ui::SidebarComponent < ViewComponent::Base
   attr_reader :title, :items, :collapsed
 
   def container_classes
-    base = "sticky top-0 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white shadow-sm transition-all duration-300"
+    base = "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200 bg-white shadow-sm transition-all duration-300 lg:flex"
     collapsed ? "#{base} w-20" : "#{base} w-72"
   end
 

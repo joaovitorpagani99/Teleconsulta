@@ -1,4 +1,12 @@
 pt-BR:
+  activerecord:
+    attributes:
+      message:
+        body: "Mensagem"
+  errors:
+    messages:
+      blank: "não pode ficar em branco"
+      too_long: "é muito longa (máximo: %{count} caracteres)"
   app:
     name: "Telemedicina"
   date:

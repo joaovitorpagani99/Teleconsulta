@@ -14,8 +14,10 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Minhas consultas agendadas", response.body
-    assert_match "Meus Psicologos curtidos", response.body
+    assert_match "Meus psicologos", response.body
     assert_match "Editar Perfil", response.body
+    assert_select "a[href='#{patient_messages_path(conversation_id: conversations(:camila_juliana).id)}']", text: "Mensagem"
+    assert_select "a[href='#']", 0
   end
 
   test "shows patient profile edit page" do

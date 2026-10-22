@@ -1,16 +1,27 @@
-<div class="flex items-center justify-between gap-4">
-  <div class="flex min-w-0 items-center gap-4">
-    <div class="<%= [avatar_tone, 'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold'].join(' ') %>">
+<div class="flex items-center justify-between gap-3">
+  <div class="flex min-w-0 items-center gap-3 md:gap-4">
+    <div class="<%= [avatar_tone, 'flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold'].join(' ') %>">
       <%= avatar_initials %>
     </div>
 
     <div class="min-w-0">
-      <p class="truncate font-[Poppins] text-[28px] font-semibold text-[#16364A]"><%= name %></p>
+      <p class="truncate font-[Poppins] text-lg font-semibold text-[#16364A] md:text-[28px]"><%= name %></p>
       <p class="truncate text-sm text-slate-400"><%= subtitle %></p>
     </div>
   </div>
 
-  <span class="inline-flex shrink-0 items-center rounded-full border border-[#C9D8E4] px-4 py-2 text-sm font-semibold text-slate-500">
-    <%= badge_label %>
-  </span>
+  <div class="flex shrink-0 items-center gap-3">
+    <% if video_room_href.present? %>
+      <%= link_to video_room_href,
+                  aria: { label: "Sala de video" },
+                  class: "inline-flex items-center gap-2 rounded-full bg-[#4F7DF3] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#3D6EF1] sm:px-4" do %>
+        <%= helpers.heroicon "video-camera", variant: :solid, options: { class: "h-4 w-4" } %>
+        <span class="hidden sm:inline">Sala de video</span>
+      <% end %>
+    <% end %>
+
+    <span class="hidden items-center rounded-full sm:inline-flex border border-[#C9D8E4] px-4 py-2 text-sm font-semibold text-slate-500">
+      <%= badge_label %>
+    </span>
+  </div>
 </div>
