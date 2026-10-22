@@ -7,7 +7,7 @@ class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTe
     get professional_appointment_video_room_url(appointments(:camila_juliana), testing: true)
 
     assert_response :success
-    assert_match "Consulta em andamento", response.body
+    assert_match "Consulta com", response.body
     assert_match patients(:camila).user.full_name, response.body
     assert_select "[data-video-room-ice-servers-url-value]", 1
   end
@@ -29,7 +29,7 @@ class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTe
     get professional_appointment_video_room_url(appointments(:camila_juliana))
 
     assert_response :success
-    assert_match "Consulta em andamento", response.body
+    assert_match "Consulta com", response.body
   end
 
   test "professional cannot open room for phone consultation" do

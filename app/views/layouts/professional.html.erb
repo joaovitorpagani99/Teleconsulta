@@ -20,9 +20,9 @@
   </head>
 
   <body class="min-h-screen bg-[#E7F2F1] text-slate-900">
-    <%= render "shared/flash" %>
+    <%= render "shared/flash_container" %>
 
-    <div class="flex min-h-screen items-start bg-slate-50">
+    <div class="flex min-h-screen flex-col bg-slate-50 lg:flex-row lg:items-start">
       <%= render Ui::SidebarComponent.new(title: "Profissional", items: professional_sidebar_items(request.path)) do |sidebar| %>
         <% sidebar.with_brand do %>
           <%= image_tag "branding/logo_dash.svg", alt: "Soul", class: "h-8 w-8 object-contain" %>

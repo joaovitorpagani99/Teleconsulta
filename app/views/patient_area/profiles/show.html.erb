@@ -44,7 +44,7 @@
                      actions: [
                        { label: "Perfil", href: patient_professional_path(appointment.professional), variant: :secondary },
                        { label: "Detalhes", href: patient_appointment_path(appointment), variant: :secondary },
-                       { label: "Mensagem", href: "#", variant: :primary }
+                       { label: "Mensagem", href: patient_messages_path(conversation_id: @conversation_ids_by_professional[appointment.professional_id]), variant: :primary }
                      ] %>
         <% end %>
       </div>
@@ -59,8 +59,8 @@
   </section>
 
   <section>
-    <h2 class="font-[Poppins] text-[32px] font-bold text-[#1A1A1A]">Meus Psicologos curtidos</h2>
-    <p class="mt-2 text-[20px] text-[#1565D8]">Acesse e veja seus favoritos</p>
+    <h2 class="font-[Poppins] text-[32px] font-bold text-[#1A1A1A]">Meus psicologos</h2>
+    <p class="mt-2 text-[20px] text-[#1565D8]">Profissionais com quem voce ja marcou consulta</p>
 
     <% if @psychologists.any? %>
       <div class="mt-8 grid gap-8 xl:grid-cols-3">
@@ -74,8 +74,7 @@
                      ],
                      actions: [
                        { label: "Perfil", href: patient_professional_path(professional), variant: :secondary },
-                       { label: "Detalhes", href: patient_professional_path(professional), variant: :secondary },
-                       { label: "Mensagem", href: "#", variant: :primary }
+                       { label: "Mensagem", href: patient_messages_path(conversation_id: @conversation_ids_by_professional[professional.id]), variant: :primary }
                      ] %>
         <% end %>
       </div>

@@ -1,8 +1,8 @@
-<h2 class="mt-16 font-[Poppins] text-[33px] font-bold text-[#49454F]"><%= title %></h2>
+<h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]"><%= title %></h2>
 
-<%= render Ui::CardComponent.new(class_name: "mt-6 h-[320px]") do %>
-  <div class="flex h-full flex-col items-center justify-start px-6 pt-[53px] text-center">
-    <p class="font-[Poppins] text-[28px] leading-[1.5] text-[#1A1A1A]"><%= empty_message %></p>
+<%= render Ui::CardComponent.new(class_name: "mt-6 md:h-[320px]") do %>
+  <div class="flex h-full flex-col items-center justify-start px-6 py-10 text-center md:pt-[53px]">
+    <p class="font-[Poppins] text-xl leading-[1.5] text-[#1A1A1A] md:text-[28px]"><%= empty_message %></p>
 
     <div class="mt-10">
       <%= render Ui::ButtonComponent.new(
@@ -11,7 +11,7 @@
         size: :lg,
         pill: true,
         href: button_href,
-        class: "w-[246px]"
+        class: "w-full max-w-[246px]"
       ) %>
     </div>
   </div>

@@ -12,18 +12,17 @@ class Ui::DrawerComponentTest < ViewComponent::TestCase
       "Conteudo do drawer"
     end
 
-    assert_text "Filtros"
-    assert_text "Abrir"
-    assert_selector "turbo-frame#filters-drawer"
-    assert_text "Conteudo do drawer"
+    assert_selector "[data-controller='dialog'] [data-action='click->dialog#open']", text: "Abrir"
+    assert_selector "dialog[data-dialog-target='dialog'][aria-label='Filtros']", visible: :all
+    assert_selector "dialog turbo-frame#filters-drawer", visible: :all
+    assert_text :all, "Conteudo do drawer"
   end
 
-  def test_component_supports_left_side
-    render_inline(Ui::DrawerComponent.new(title: "Menu", frame_id: "left-drawer", side: :left)) do
-      "Conteudo"
-    end
+  def test_component_opens_from_the_requested_side
+    { right: "ml-auto", left: "mr-auto" }.each do |side, alignment_class|
+      render_inline(Ui::DrawerComponent.new(title: "Menu", frame_id: "drawer", side:)) { "Conteudo" }
 
-    assert_selector "[data-drawer-side-value='left']"
-    assert_selector ".left-0.-translate-x-full"
+      assert_selector "dialog[data-side='#{side}'].#{alignment_class}", visible: :all
+    end
   end
 end

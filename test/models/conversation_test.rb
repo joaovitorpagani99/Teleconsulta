@@ -48,4 +48,15 @@ class ConversationTest < ActiveSupport::TestCase
     assert_equal 1, conversation.unread_count_for(users(:patient_user))
     assert_equal 0, conversation.unread_count_for(users(:professional_user))
   end
+
+  test "next video appointment ignores phone, cancelled and finished appointments" do
+    video = conversations(:camila_juliana)
+    phone_only = conversations(:camila_lucas)
+
+    assert_equal appointments(:camila_juliana), video.next_video_appointment
+    assert_nil phone_only.next_video_appointment, "consulta por telefone nao tem sala"
+
+    appointments(:camila_juliana).update_columns(status: Appointment.statuses[:cancelled])
+    assert_nil video.next_video_appointment, "consulta cancelada nao tem sala"
+  end
 end

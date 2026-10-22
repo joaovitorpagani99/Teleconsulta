@@ -1,7 +1,9 @@
-<div id="message_composer">
+<%# Permanente para o refresh com morph nao apagar o rascunho de quem esta
+    digitando quando chega mensagem nova. O id leva a conversa para o
+    rascunho nao "vazar" ao trocar de conversa. %>
+<div id="<%= dom_id(conversation, :composer) %>" data-turbo-permanent>
   <%= render Ui::MessageComposerComponent.new(
     form_url: submit_path,
-    conversation_id: conversation.id,
-    message: message
+    conversation_id: conversation.id
   ) %>
 </div>

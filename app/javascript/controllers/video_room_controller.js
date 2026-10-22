@@ -8,17 +8,41 @@ const FALLBACK_ICE_SERVERS = [
   { urls: "stun:stun1.l.google.com:19302" }
 ]
 const CONNECTION_TIMEOUT_MS = 8000
+// Mesmo limite do maxlength do campo do chat em _room.html.erb.
+const MAX_CHAT_BODY_LENGTH = 1000
 const DISCONNECTION_GRACE_MS = 3000
 
 export default class extends Controller {
+  // client_ids que sairam ou foram substituidos: sinal atrasado deles nao pode
+  // virar "novo peer" depois que ja trocamos para outro dispositivo.
+  departedClientIds = new Set()
+
   static targets = [
+    "stage",
     "localVideo",
+    "localVideoOff",
     "remoteVideo",
     "remotePlaceholder",
+    "unmuteButton",
     "status",
+    "callTimer",
     "micButton",
-    "cameraButton"
+    "cameraButton",
+    "chatMessages",
+    "chatEmpty",
+    "chatInput",
+    "replacedNotice"
   ]
+
+  // 65000 ms -> "01:05"; passando de uma hora -> "1:01:05".
+  static formatDuration(milliseconds) {
+    const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000))
+    const hours = Math.floor(totalSeconds / 3600)
+    const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0")
+    const seconds = String(totalSeconds % 60).padStart(2, "0")
+
+    return hours > 0 ? `${hours}:${minutes}:${seconds}` : `${minutes}:${seconds}`
+  }
 
   static values = {
     appointmentId: Number,
@@ -54,6 +78,8 @@ export default class extends Controller {
     await Promise.all([this.setupLocalMedia(), this.loadIceServers()])
     if (this.disconnected) return
 
+    this.disableUnavailableControls()
+
     this.localSetupComplete = true
     if (this.pendingPeerReady) {
       const pendingPeerReady = this.pendingPeerReady
@@ -66,6 +92,7 @@ export default class extends Controller {
   disconnect() {
     this.disconnected = true
     this.stopDiagnostics()
+    this.stopCallTimer()
     this.clearConnectionTimeout()
     this.iceServersAbortController?.abort()
     this.subscription?.unsubscribe()
@@ -249,14 +276,27 @@ export default class extends Controller {
 
   handleSignal(data) {
     if (!data || data.client_id === this.clientId) return
-    if (Number(data.sender_id) === this.currentUserIdValue) return
+
+    // A mesma pessoa entrou na consulta por outro dispositivo/aba: so um
+    // dispositivo por pessoa fica na sala, e o mais recente vence.
+    const fromMyself = Number(data.sender_id) === this.currentUserIdValue
+    if (fromMyself && data.type === "participant_joined") return this.leaveReplacedByAnotherDevice()
+    if (fromMyself) return
     if (data.target_client_id && String(data.target_client_id) !== this.clientId) return
 
     const remoteClientId = String(data.client_id || "")
+    // Reconexao do mesmo dispositivo volta a valer; qualquer outro sinal de
+    // quem ja saiu e resto em transito e e descartado.
+    if (data.type === "participant_joined") this.departedClientIds.delete(remoteClientId)
+    if (this.departedClientIds.has(remoteClientId)) return
     if (this.peerClientId && remoteClientId && remoteClientId !== this.peerClientId && data.type !== "participant_joined") return
 
     switch (data.type) {
       case "participant_joined":
+        // Outro dispositivo da mesma pessoa do outro lado: troca de peer na hora,
+        // sem esperar o dispositivo antigo cair (ele pode so ter perdido a rede).
+        if (this.peerClientId && remoteClientId !== this.peerClientId) this.forgetPeer()
+
         this.updateStatus("Outro participante entrou. Preparando a chamada...")
         this.announceReady()
         return
@@ -275,14 +315,33 @@ export default class extends Controller {
         return this.acceptCandidate(data.candidate)
       case "participant_left":
         this.updateStatus("O outro participante saiu da sala.")
-        this.peerClientId = null
-        this.pendingPeerReady = null
-        this.recoveryAttempts = 0
-        this.closePeerConnection()
+        this.forgetPeer()
         this.announceReady()
         return
       default:
         return
+    }
+  }
+
+  forgetPeer() {
+    if (this.peerClientId) this.departedClientIds.add(this.peerClientId)
+    this.stopCallTimer()
+    this.peerClientId = null
+    this.pendingPeerReady = null
+    this.recoveryAttempts = 0
+    this.closePeerConnection()
+  }
+
+  // disconnect() solta camera/microfone e sai do canal; o servidor avisa a
+  // outra ponta com participant_left deste dispositivo.
+  leaveReplacedByAnotherDevice() {
+    this.replaced = true
+    this.disconnect()
+    this.updateStatus("Voce entrou nesta consulta em outro dispositivo.")
+    if (this.hasChatInputTarget) this.chatInputTarget.disabled = true
+    if (this.hasReplacedNoticeTarget) {
+      this.replacedNoticeTarget.classList.remove("hidden")
+      this.replacedNoticeTarget.classList.add("flex")
     }
   }
 
@@ -346,6 +405,16 @@ export default class extends Controller {
       }
     }
 
+    // Chat da consulta: canal de dados do proprio WebRTC, ponto a ponto e
+    // cifrado. Nao passa pelo Rails nem pelo Solid Cable, entao nada e gravado
+    // em lugar nenhum. negotiated + id fixo: as duas pontas criam o mesmo
+    // canal sem precisar de troca extra de sinalizacao.
+    const chatChannel = peerConnection.createDataChannel("chat", { negotiated: true, id: 0 })
+    chatChannel.onopen = () => this.setChatAvailable(true)
+    chatChannel.onclose = () => { if (this.chatChannel === chatChannel) this.setChatAvailable(false) }
+    chatChannel.onmessage = (event) => this.receiveChatMessage(event.data)
+    this.chatChannel = chatChannel
+
     peerConnection.onicecandidate = (event) => {
       if (!event.candidate) return
 
@@ -381,6 +450,7 @@ export default class extends Controller {
           this.recoveryAttempts = 0
           const elapsed = this.connectionStartedAt ? Math.round(performance.now() - this.connectionStartedAt) : null
           if (elapsed) console.log("[video-room] connected", { elapsedMs: elapsed })
+          this.startCallTimer()
           return this.updateStatus("Consulta em andamento")
         }
         case "disconnected":
@@ -485,15 +555,57 @@ export default class extends Controller {
   revealRemoteVideo() {
     this.remoteVideoTarget.classList.remove("hidden")
     this.remotePlaceholderTarget.classList.add("hidden")
-    this.remoteVideoTarget.play().catch(() => {})
+    this.playRemoteVideo()
     this.updateStatus("Consulta em andamento")
+  }
+
+  // Sem um clique na pagina (ex.: sala aberta por link direto ou recarregada)
+  // o navegador bloqueia video COM som e o play() falha: a imagem ficava preta.
+  // Tocamos mudo para a imagem aparecer e pedimos um clique para o som.
+  playRemoteVideo() {
+    this.remoteVideoTarget.play().catch((error) => {
+      if (error?.name !== "NotAllowedError") return
+
+      this.remoteVideoTarget.muted = true
+      this.remoteVideoTarget.play().catch(() => {})
+      if (this.hasUnmuteButtonTarget) this.unmuteButtonTarget.classList.remove("hidden")
+    })
+  }
+
+  enableRemoteAudio() {
+    this.remoteVideoTarget.muted = false
+    this.remoteVideoTarget.play().catch(() => {})
+    this.unmuteButtonTarget.classList.add("hidden")
   }
 
   resetRemoteVideo() {
     this.remoteStream = null
     this.remoteVideoTarget.srcObject = null
+    this.remoteVideoTarget.muted = false
     this.remoteVideoTarget.classList.add("hidden")
     this.remotePlaceholderTarget.classList.remove("hidden")
+    if (this.hasUnmuteButtonTarget) this.unmuteButtonTarget.classList.add("hidden")
+  }
+
+  startCallTimer() {
+    if (this.callTimer || !this.hasCallTimerTarget) return
+
+    const startedAt = Date.now()
+    const tick = () => {
+      this.callTimerTarget.textContent = this.constructor.formatDuration(Date.now() - startedAt)
+    }
+
+    tick()
+    this.callTimer = setInterval(tick, 1000)
+    this.callTimerTarget.classList.remove("hidden")
+  }
+
+  stopCallTimer() {
+    if (!this.callTimer) return
+
+    clearInterval(this.callTimer)
+    this.callTimer = null
+    if (this.hasCallTimerTarget) this.callTimerTarget.classList.add("hidden")
   }
 
   armConnectionTimeout(delay = CONNECTION_TIMEOUT_MS) {
@@ -553,6 +665,8 @@ export default class extends Controller {
 
     const peerConnection = this.peerConnection
     this.peerConnection = null
+    this.chatChannel = null
+    this.setChatAvailable(false)
     peerConnection?.close()
 
     this.makingOffer = false
@@ -563,22 +677,77 @@ export default class extends Controller {
   }
 
   toggleMicrophone() {
-    this.localStream?.getAudioTracks().forEach((track) => {
-      track.enabled = !track.enabled
-      this.updateToggleState(this.micButtonTarget, track.enabled)
-    })
+    const tracks = this.localStream?.getAudioTracks() || []
+    if (tracks.length === 0) return
+
+    const enabled = !tracks[0].enabled
+    tracks.forEach((track) => { track.enabled = enabled })
+    this.updateToggleState(this.micButtonTarget, enabled, enabled ? "Desligar microfone" : "Ligar microfone")
   }
 
   toggleCamera() {
-    this.localStream?.getVideoTracks().forEach((track) => {
-      track.enabled = !track.enabled
-      this.updateToggleState(this.cameraButtonTarget, track.enabled)
-    })
+    const tracks = this.localStream?.getVideoTracks() || []
+    if (tracks.length === 0) return
+
+    const enabled = !tracks[0].enabled
+    tracks.forEach((track) => { track.enabled = enabled })
+    this.updateToggleState(this.cameraButtonTarget, enabled, enabled ? "Desligar camera" : "Ligar camera")
+    this.showLocalVideoOff(!enabled)
+  }
+
+  toggleFullscreen() {
+    if (document.fullscreenElement) return document.exitFullscreen()
+
+    this.stageTarget.requestFullscreen?.()
   }
 
   leave() {
+    if (!window.confirm("Deseja sair da consulta?")) return
+
     this.disconnect()
     window.location = this.element.dataset.videoRoomLeaveUrl
+  }
+
+  sendChat(event) {
+    event.preventDefault()
+
+    const body = this.chatInputTarget.value.trim()
+    if (!body) return
+    if (this.chatChannel?.readyState !== "open") return
+
+    this.chatChannel.send(body)
+    this.appendChatMessage(body, true)
+    this.chatInputTarget.value = ""
+  }
+
+  receiveChatMessage(data) {
+    const body = String(data)
+    if (!body.trim() || body.length > MAX_CHAT_BODY_LENGTH) return
+
+    this.appendChatMessage(body, false)
+  }
+
+  // O chat so funciona com a chamada conectada (ele vai pelo WebRTC).
+  setChatAvailable(available) {
+    if (!this.hasChatInputTarget || this.replaced) return
+
+    this.chatInputTarget.disabled = !available
+    this.chatInputTarget.placeholder = available ? "Escreva uma mensagem" : "O chat abre quando a chamada conectar"
+  }
+
+  appendChatMessage(body, outbound) {
+    if (!body || !this.hasChatMessagesTarget) return
+    if (this.hasChatEmptyTarget) this.chatEmptyTarget.remove()
+
+    const bubble = document.createElement("p")
+    bubble.className = outbound
+      ? "ml-auto max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-md bg-[#4F7DF3] px-3 py-2 text-sm text-white"
+      : "mr-auto max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-slate-100 px-3 py-2 text-sm text-slate-700"
+    // textContent, nunca innerHTML: o texto vem do outro participante.
+    bubble.textContent = body
+
+    this.chatMessagesTarget.append(bubble)
+    this.chatMessagesTarget.scrollTop = this.chatMessagesTarget.scrollHeight
   }
 
   send(payload) {
@@ -597,8 +766,32 @@ export default class extends Controller {
     return this.signalQueue
   }
 
-  updateToggleState(button, enabled) {
+  // Sem a faixa (camera/microfone negados ou ausentes) o botao nao tem o que
+  // alternar: fica desabilitado e diz o motivo, em vez de nao fazer nada.
+  disableUnavailableControls() {
+    if (!this.hasLocalAudioTrack()) this.disableControl(this.micButtonTarget, "Microfone indisponivel")
+    if (!this.hasLocalVideoTrack()) {
+      this.disableControl(this.cameraButtonTarget, "Camera indisponivel")
+      this.showLocalVideoOff(true)
+    }
+  }
+
+  disableControl(button, label) {
+    button.disabled = true
+    button.setAttribute("aria-label", label)
+    button.title = label
+    button.classList.add("cursor-not-allowed", "opacity-50")
+  }
+
+  showLocalVideoOff(visible) {
+    this.localVideoOffTarget.classList.toggle("hidden", !visible)
+    this.localVideoOffTarget.classList.toggle("grid", visible)
+  }
+
+  updateToggleState(button, enabled, label) {
     button.setAttribute("aria-pressed", String(enabled))
+    button.setAttribute("aria-label", label)
+    button.title = label
     button.classList.toggle("bg-white", enabled)
     button.classList.toggle("text-[#16364A]", enabled)
     button.classList.toggle("bg-[#3C3124]/80", !enabled)

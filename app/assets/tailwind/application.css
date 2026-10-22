@@ -41,3 +41,49 @@
     transform: none !important;
   }
 }
+
+/* Drawer com <dialog> (Ui::DrawerComponent + controller "dialog" do
+   stimulus-components). O controller poe [closing] e espera a animacao
+   terminar antes de fechar. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.drawer-dialog[open] {
+  animation: drawer-in-right 0.25s ease-out;
+}
+
+.drawer-dialog[closing] {
+  animation: drawer-out-right 0.2s ease-in forwards;
+}
+
+.drawer-dialog[data-side="left"][open] {
+  animation-name: drawer-in-left;
+}
+
+.drawer-dialog[data-side="left"][closing] {
+  animation-name: drawer-out-left;
+}
+
+@keyframes drawer-in-right {
+  from { transform: translateX(100%); }
+}
+
+@keyframes drawer-out-right {
+  to { transform: translateX(100%); }
+}
+
+@keyframes drawer-in-left {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes drawer-out-left {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-dialog[open],
+  .drawer-dialog[closing] {
+    animation-duration: 1ms;
+  }
+}

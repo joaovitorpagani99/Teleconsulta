@@ -87,6 +87,15 @@ class Conversation < ApplicationRecord
     @latest_appointment ||= Appointment.where(patient:, professional:).order(scheduled_at: :desc).first
   end
 
+  def next_video_appointment
+    Appointment.where(patient:, professional:)
+               .active
+               .session_mode_video_call
+               .where("ends_at >= ?", Time.current)
+               .ordered
+               .first
+  end
+
   def last_activity_at
     latest_message&.created_at || latest_appointment&.scheduled_at || updated_at
   end

@@ -1,31 +1,18 @@
-<%= render Ui::CardComponent.new(class_name: "mt-6 h-[377px] rounded-[10px]") do %>
-  <div class="flex h-full items-start justify-between gap-10 px-[51px] py-[40px]">
-    <div class="flex min-w-0 flex-1 flex-col">
-      <h1 class="font-[Poppins] text-[33px] font-bold text-[#5488FF]"><%= greeting %></h1>
+<%= render Ui::CardComponent.new(class_name: "mt-2 rounded-[10px] lg:h-[377px]") do %>
+  <div class="flex h-full items-start justify-between gap-10 px-6 py-8 md:px-[51px] md:py-[40px]">
+    <div class="flex h-full min-w-0 flex-1 flex-col">
+      <h1 class="font-[Poppins] text-2xl font-bold text-[#5488FF] md:text-[33px]"><%= greeting %></h1>
 
-      <p class="mt-2 font-[Inter] text-[20px] text-black"><%= subtitle %></p>
+      <p class="mt-2 font-[Inter] text-base text-black md:text-[20px]"><%= subtitle %></p>
 
-      <% if chip_label.present? %>
-        <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(
-            label: chip_label,
-            variant: :primary,
-            size: :chip,
-            pill: true,
-            full_width: false,
-            class: "w-[174px]"
-          ) %>
-        </div>
-      <% end %>
-
-      <p class="mt-auto font-[Poppins] text-[16px]">
-        <span>Você Realizou </span>
-        <span class="font-bold"><%= sessions_count %> Sessões</span>
+      <p class="mt-8 font-[Poppins] text-[16px] lg:mt-auto">
+        <span>Você realizou </span>
+        <span class="font-bold"><%= sessions_count %> <%= sessions_count == 1 ? "sessão" : "sessões" %></span>
       </p>
     </div>
 
     <% if illustration %>
-      <div class="relative -mt-[30px] h-[465px] w-[459px] shrink-0 overflow-hidden">
+      <div class="relative -mt-[30px] hidden h-[465px] w-[459px] shrink-0 overflow-hidden lg:block">
         <%= image_tag "branding/doctor.svg", alt: "", class: "h-full w-full object-contain" %>
       </div>
     <% end %>

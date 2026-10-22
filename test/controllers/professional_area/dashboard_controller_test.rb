@@ -13,4 +13,15 @@ class ProfessionalArea::DashboardControllerTest < ActionDispatch::IntegrationTes
     assert_redirected_to patient_root_url
     assert_equal "Esta area e exclusiva para profissionais.", flash[:alert]
   end
+
+  test "lists upcoming appointments with the patient name" do
+    sign_in users(:professional_user)
+
+    get professional_root_url
+
+    assert_response :success
+    assert_select "a[href='#{professional_appointment_path(appointments(:camila_juliana))}']", text: /Camila Rocha/
+    assert_match "0 sessões", response.body
+    assert_select "a[href='#']", 0
+  end
 end

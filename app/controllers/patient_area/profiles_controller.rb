@@ -5,6 +5,9 @@ module PatientArea
     def show
       @active_appointments = @patient.appointments.active.includes(:professional).ordered.limit(3)
       @psychologists = @patient.appointments.includes(:professional).map(&:professional).uniq.first(4)
+
+      Conversation.ensure_for_appointments!(@patient.appointments.includes(:professional))
+      @conversation_ids_by_professional = @patient.conversations.pluck(:professional_id, :id).to_h
     end
 
     def edit

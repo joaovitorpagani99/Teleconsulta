@@ -1,18 +1,18 @@
-<% content_for :title, "Consulta em andamento" %>
+<% content_for :title, "Sala de video" %>
 
 <div class="mx-auto w-full max-w-[1320px]">
-  <div class="mb-6 flex items-start justify-between gap-6">
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-6">
     <div>
       <p class="font-[Inter] text-sm font-medium uppercase tracking-[0.16em] text-slate-400">Sala de video</p>
-      <h1 class="mt-2 font-[Poppins] text-[42px] font-bold leading-tight text-[#16364A]">Consulta em andamento</h1>
-      <p class="mt-3 max-w-2xl font-[Inter] text-[15px] leading-7 text-slate-600">
-        Entre na sala para testar a experiencia de video agora ou use o mesmo acesso quando chegar o horario da consulta.
+      <h1 class="mt-2 font-[Poppins] text-[34px] font-bold leading-tight text-[#16364A] md:text-[42px]">Consulta com <%= counterpart_name %></h1>
+      <p class="mt-3 font-[Inter] text-[15px] leading-7 text-slate-600">
+        <%= l(appointment.scheduled_at, format: "%d/%m/%Y") %>, das <%= appointment.scheduled_at.strftime("%H:%M") %> as <%= appointment.ends_at.strftime("%H:%M") %>
       </p>
     </div>
 
     <% if testing_mode %>
       <div class="rounded-[20px] border border-[#D8E5EF] bg-white px-5 py-4 text-sm text-slate-500 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-        Modo de teste liberado fora do horario da consulta.
+        Fora do horario da consulta: use para testar camera, audio e conexao.
       </div>
     <% end %>
   </div>
@@ -23,8 +23,8 @@
     data-video-room-current-user-id-value="<%= current_user.id %>"
     data-video-room-ice-servers-url-value="<%= ice_servers_path %>"
     data-video-room-leave-url="<%= leave_path %>"
-    class="rounded-[36px] border border-[#4976F0] bg-[#EAF4F6] p-5 shadow-[0_24px_70px_rgba(39,92,124,0.12)]">
-    <div class="relative overflow-hidden rounded-[28px] bg-[#211B17]">
+    class="grid gap-4 rounded-[28px] border border-[#4976F0] bg-[#EAF4F6] p-3 shadow-[0_24px_70px_rgba(39,92,124,0.12)] md:rounded-[36px] md:p-5 2xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div data-video-room-target="stage" class="relative overflow-hidden rounded-[22px] bg-[#211B17] md:rounded-[28px]">
       <div
         data-video-room-layer="background"
         class="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,#5c4f45_0%,#211B17_75%)]"></div>
@@ -33,52 +33,71 @@
           preview e controles acima do video: fundo z-0, midia z-10, UI z-20. %>
       <video
         data-video-room-target="remoteVideo"
-        class="relative z-10 hidden aspect-[16/9] w-full object-cover"
+        class="relative z-10 hidden aspect-[3/4] w-full object-cover sm:aspect-[16/9]"
         autoplay
         playsinline></video>
 
-      <div data-video-room-target="remotePlaceholder" class="relative z-10 flex aspect-[16/9] w-full items-center justify-center overflow-hidden">
+      <div data-video-room-target="remotePlaceholder" class="relative z-10 flex aspect-[3/4] w-full items-center justify-center overflow-hidden sm:aspect-[16/9]">
         <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,208,160,0.14)_0%,rgba(255,255,255,0.04)_100%)]"></div>
-        <div class="relative flex flex-col items-center text-center">
-          <div class="grid h-28 w-28 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur">
+        <div class="relative flex flex-col items-center px-6 text-center">
+          <div class="grid h-20 w-20 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur md:h-28 md:w-28">
             <%= image_tag "branding/professional-avatar-placeholder.svg",
-                          alt: "Participante aguardando",
-                          class: "h-20 w-20 object-cover" %>
+                          alt: "",
+                          class: "h-14 w-14 object-cover md:h-20 md:w-20" %>
           </div>
-          <p class="mt-6 font-[Poppins] text-[34px] font-semibold text-white"><%= counterpart_name %></p>
-          <p data-video-room-target="status" class="mt-3 font-[Inter] text-sm text-white/75">Aguardando a entrada do outro participante...</p>
+          <p class="mt-4 font-[Poppins] text-2xl font-semibold text-white md:mt-6 md:text-[34px]"><%= counterpart_name %></p>
+          <p class="mt-2 font-[Inter] text-sm text-white/75">A chamada comeca assim que a outra pessoa entrar na sala.</p>
         </div>
+      </div>
+
+      <%# O status fica fora do placeholder para continuar visivel durante a
+          chamada (ex.: "Conexao perdida" com o video congelado). %>
+      <div class="absolute left-4 top-4 z-20 flex max-w-[calc(100%-10rem)] items-center md:max-w-[calc(100%-13rem)] gap-2 rounded-2xl bg-black/45 px-4 py-2 font-[Inter] text-xs text-white backdrop-blur md:text-sm" aria-live="polite">
+        <span data-video-room-target="callTimer" class="hidden font-semibold tabular-nums"></span>
+        <span data-video-room-target="status">Aguardando a entrada do outro participante...</span>
       </div>
 
       <div
         data-video-room-layer="local-preview"
-        class="absolute right-5 top-5 z-20 overflow-hidden rounded-[16px] border border-white/30 bg-white/10 shadow-[0_18px_40px_rgba(15,23,42,0.28)] backdrop-blur">
+        class="absolute right-4 top-4 z-20 overflow-hidden rounded-[16px] border border-white/30 bg-white/10 shadow-[0_18px_40px_rgba(15,23,42,0.28)] backdrop-blur">
+        <%# Espelhado como um espelho: e assim que a pessoa espera se ver. %>
         <video
           data-video-room-target="localVideo"
-          class="h-[112px] w-[132px] bg-[#111] object-cover"
+          class="h-[90px] w-[120px] -scale-x-100 bg-[#111] object-cover md:h-[112px] md:w-[150px]"
           autoplay
           playsinline
           muted></video>
+        <div data-video-room-target="localVideoOff" class="absolute inset-0 hidden place-items-center bg-[#111] text-xs text-white/70">
+          Camera desligada
+        </div>
+        <span class="absolute bottom-1 left-2 text-[11px] font-semibold text-white drop-shadow">Voce</span>
       </div>
 
       <div
-        data-video-room-layer="controls"
-        class="absolute inset-x-0 bottom-5 z-20 flex justify-center px-4">
-        <div class="flex items-center gap-4 rounded-full bg-black/10 px-4 py-3 backdrop-blur">
-          <%= render Ui::CallControlButtonComponent.new(
-            icon: "video-camera",
-            label: "Alternar camera",
-            variant: :active,
-            pressed: true,
-            data: {
-              action: "click->video-room#toggleCamera",
-              video_room_target: "cameraButton"
-            }
-          ) %>
+        data-video-room-target="replacedNotice"
+        class="absolute inset-0 z-30 hidden flex-col items-center justify-center gap-3 bg-[#211B17]/95 px-6 text-center text-white">
+        <%= heroicon "device-phone-mobile", variant: :outline, options: { class: "h-10 w-10 text-white/80" } %>
+        <p class="font-[Poppins] text-xl font-semibold">Voce entrou nesta consulta em outro dispositivo</p>
+        <p class="max-w-sm text-sm leading-6 text-white/75">A chamada continua por la. Esta tela foi desconectada para nao duplicar audio e video.</p>
+        <%= link_to "Voltar para a consulta", leave_path, class: "mt-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#16364A] transition hover:bg-slate-100" %>
+      </div>
 
+      <button
+        type="button"
+        data-video-room-target="unmuteButton"
+        data-action="click->video-room#enableRemoteAudio"
+        class="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 font-[Inter] text-sm font-semibold text-[#16364A] shadow-lg">
+        <%= heroicon "speaker-wave", variant: :solid, options: { class: "inline h-5 w-5" } %>
+        Ativar som da chamada
+      </button>
+
+      <div
+        data-video-room-layer="controls"
+        class="absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
+        <div class="flex items-center gap-3 rounded-full bg-black/25 px-4 py-3 backdrop-blur md:gap-4">
           <%= render Ui::CallControlButtonComponent.new(
             icon: "microphone",
-            label: "Alternar microfone",
+            label: "Desligar microfone",
             variant: :active,
             pressed: true,
             data: {
@@ -88,19 +107,61 @@
           ) %>
 
           <%= render Ui::CallControlButtonComponent.new(
+            icon: "video-camera",
+            label: "Desligar camera",
+            variant: :active,
+            pressed: true,
+            data: {
+              action: "click->video-room#toggleCamera",
+              video_room_target: "cameraButton"
+            }
+          ) %>
+
+          <%= render Ui::CallControlButtonComponent.new(
+            icon: "arrows-pointing-out",
+            label: "Tela cheia",
+            variant: :neutral,
+            data: { action: "click->video-room#toggleFullscreen" }
+          ) %>
+
+          <%= render Ui::CallControlButtonComponent.new(
             icon: "phone-x-mark",
             label: "Sair da consulta",
             variant: :danger,
             data: { action: "click->video-room#leave" }
           ) %>
-
-          <%= render Ui::CallControlButtonComponent.new(
-            icon: "cog-6-tooth",
-            label: "Configuracoes",
-            variant: :neutral
-          ) %>
         </div>
       </div>
     </div>
+
+    <%# Chat temporario: vai ponto a ponto pelo WebRTC (data channel), sem passar
+        pelo servidor. Nada e gravado; some ao sair ou recarregar a pagina. %>
+    <aside class="relative h-[360px] 2xl:h-auto">
+      <div class="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-white md:rounded-[28px]">
+        <div class="border-b border-[#DCE7EE] px-5 py-4">
+          <p class="font-[Poppins] text-base font-semibold text-[#16364A]">Chat da consulta</p>
+          <p class="mt-1 text-xs leading-5 text-slate-400">Vai direto entre voces dois, sem passar pelo servidor. Nada fica salvo e tudo some quando voce sai da sala.</p>
+        </div>
+
+        <div data-video-room-target="chatMessages" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 py-4" aria-live="polite">
+          <p data-video-room-target="chatEmpty" class="m-auto text-center text-sm text-slate-400">Nenhuma mensagem ainda.</p>
+        </div>
+
+        <form data-action="submit->video-room#sendChat" class="flex items-center gap-2 border-t border-[#DCE7EE] p-3">
+          <input
+            type="text"
+            data-video-room-target="chatInput"
+            maxlength="1000"
+            disabled
+            autocomplete="off"
+            aria-label="Mensagem para o chat da consulta"
+            placeholder="O chat abre quando a chamada conectar"
+            class="min-w-0 flex-1 rounded-full border border-[#D8E5EF] px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-[#4F7DF3] focus:outline-none focus:ring-0">
+          <button type="submit" aria-label="Enviar mensagem" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white transition hover:bg-[#3D6EF1]">
+            <%= heroicon "paper-airplane", variant: :solid, options: { class: "h-4 w-4" } %>
+          </button>
+        </form>
+      </div>
+    </aside>
   </section>
 </div>

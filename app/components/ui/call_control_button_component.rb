@@ -14,7 +14,7 @@ class Ui::CallControlButtonComponent < ViewComponent::Base
   attr_reader :icon, :label, :variant, :pressed, :data
 
   def classes
-    base = "flex h-14 w-14 items-center justify-center rounded-full shadow-[0_12px_28px_rgba(15,23,42,0.18)] transition"
+    base = "flex h-12 w-12 items-center justify-center rounded-full shadow-[0_12px_28px_rgba(15,23,42,0.18)] transition md:h-14 md:w-14"
 
     case variant
     when :danger

@@ -1,0 +1,12 @@
+<%= link_to href, class: "flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white px-5 py-4 shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition hover:shadow-[0_16px_48px_rgba(15,23,42,0.1)] md:px-6" do %>
+  <div class="min-w-0">
+    <p class="truncate font-[Poppins] text-lg font-semibold text-[#16364A]"><%= title %></p>
+    <p class="mt-1 text-sm text-slate-500">
+      <%= l(appointment.scheduled_at, format: :short) %> · <%= appointment_session_mode_label(appointment) %>
+    </p>
+  </div>
+
+  <span class="<%= [ "inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(appointment.status) ].join(" ") %>">
+    <%= appointment_status_label(appointment.status) %>
+  </span>
+<% end %>

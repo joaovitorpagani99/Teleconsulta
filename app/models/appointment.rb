@@ -37,6 +37,7 @@ class Appointment < ApplicationRecord
   scope :active, -> { where(status: [ :scheduled, :pending_acceptance ]) }
   scope :upcoming, -> { where("scheduled_at >= ?", Time.current) }
   scope :ordered, -> { order(:scheduled_at) }
+  scope :completed, -> { scheduled.where("ends_at < ?", Time.current) }
   scope :overlapping, ->(starts_at, ends_at) { where("scheduled_at < ? AND ends_at > ?", ends_at, starts_at) }
 
   validates :scheduled_at, :ends_at, presence: true

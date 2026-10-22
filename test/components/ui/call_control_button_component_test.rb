@@ -6,7 +6,7 @@ class Ui::CallControlButtonComponentTest < ViewComponent::TestCase
   def test_renders_danger_button
     render_inline(Ui::CallControlButtonComponent.new(icon: "phone-x-mark", label: "Sair", variant: :danger))
 
-    assert_selector("button[aria-label='Sair']")
+    assert_selector("button[aria-label='Sair'][title='Sair']")
     assert_selector("svg")
   end
 

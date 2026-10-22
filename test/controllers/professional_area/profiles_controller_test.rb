@@ -16,6 +16,8 @@ class ProfessionalArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Consultas com meus pacientes", response.body
     assert_match "Meus pacientes", response.body
     assert_match "Editar Perfil", response.body
+    assert_select "a[href='#{professional_messages_path(conversation_id: conversations(:camila_juliana).id)}']", text: "Mensagem"
+    assert_select "a[href='#']", 0
   end
 
   test "shows professional profile edit page" do
