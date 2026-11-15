@@ -1,7 +1,6 @@
 require "application_system_test_case"
 
 class VideoRoomTest < ApplicationSystemTestCase
-  # WebRTC entre dois Chromes leva alguns segundos para conectar.
   CALL_WAIT = 20
 
   setup { @appointment = appointments(:camila_juliana) }
@@ -41,8 +40,6 @@ class VideoRoomTest < ApplicationSystemTestCase
 
   private
 
-  # Entra na sala e espera a chamada conectar: o chat so abre quando o canal de
-  # dados do WebRTC esta aberto.
   def enter_room(session_name, user)
     using_session(session_name) do
       login_as user

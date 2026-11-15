@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Distancia (px) do fim da conversa em que ainda consideramos que a pessoa
-// esta acompanhando as mensagens novas.
 const STICK_THRESHOLD = 80
 
 export default class extends Controller {
@@ -9,8 +7,6 @@ export default class extends Controller {
     this.stickToBottom = true
     this.scrollToBottom()
 
-    // Mensagem nova chega pelo refresh com morph: o elemento continua o mesmo,
-    // so ganha filhos. So rola se a pessoa nao subiu para ler o historico.
     this.observer = new MutationObserver(() => {
       if (this.stickToBottom) this.scrollToBottom()
     })

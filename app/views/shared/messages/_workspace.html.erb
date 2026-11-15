@@ -1,7 +1,5 @@
 <%= turbo_stream_from [ current_user, :messages_inbox ] %>
 
-<%# No celular cabe um lado so: com conversa aberta (conversation_id na URL)
-    mostra o chat; sem ela, a lista. Do md para cima, os dois lado a lado. %>
 <div class="mx-auto flex h-[calc(100dvh-8rem)] w-full max-w-[1280px] overflow-hidden rounded-[24px] border border-[#D6E7ED] bg-white shadow-[0_28px_80px_rgba(39,92,124,0.12)] md:min-h-[600px] md:rounded-[36px] lg:h-[calc(100vh-3rem)]">
   <aside class="<%= conversation_opened ? "hidden md:flex" : "flex" %> w-full shrink-0 flex-col border-r border-[#DCE7EE] bg-white md:max-w-[320px]">
     <div class="px-5 py-5 md:px-6 md:py-6">

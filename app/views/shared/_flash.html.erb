@@ -3,8 +3,6 @@
     <% { notice => "bg-emerald-50 text-emerald-900 shadow-emerald-100", alert => "bg-rose-50 text-rose-900 shadow-rose-100" }.each do |message, tone| %>
       <% next if message.blank? %>
 
-      <%# Controller "notification" do stimulus-components: entra animado, some
-          sozinho apos o delay e pode ser fechado no X. %>
       <div
         data-controller="notification"
         data-notification-delay-value="4000"

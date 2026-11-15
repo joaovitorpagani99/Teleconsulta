@@ -1,9 +1,6 @@
 import { readFileSync } from "node:fs"
 import vm from "node:vm"
 
-// Carrega um controller Stimulus de app/javascript/controllers sem navegador:
-// tira os imports e expoe a classe. Cada arquivo de teste roda em processo
-// proprio no `node --test`, entao os globais nao vazam entre arquivos.
 export function loadController(fileName, globals = {}) {
   const path = new URL(`../../../app/javascript/controllers/${fileName}`, import.meta.url)
   const source = readFileSync(path, "utf8")
@@ -17,7 +14,6 @@ export function loadController(fileName, globals = {}) {
   return globalThis.LoadedController
 }
 
-// Elemento minimo: so o que os controllers usam (classes e atributos).
 export function fakeElement(properties = {}) {
   const classes = new Set()
   const attributes = {}

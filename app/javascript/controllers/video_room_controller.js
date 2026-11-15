@@ -1,20 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 import { createConsumer } from "@rails/actioncable"
 
-// STUN segue como fallback local. Em producao, o Rails entrega credenciais TURN
-// temporarias para que redes com NAT/firewall restritivo ainda consigam conectar.
 const FALLBACK_ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" }
 ]
 const CONNECTION_TIMEOUT_MS = 8000
-// Mesmo limite do maxlength do campo do chat em _room.html.erb.
 const MAX_CHAT_BODY_LENGTH = 1000
 const DISCONNECTION_GRACE_MS = 3000
 
 export default class extends Controller {
-  // client_ids que sairam ou foram substituidos: sinal atrasado deles nao pode
-  // virar "novo peer" depois que ja trocamos para outro dispositivo.
   departedClientIds = new Set()
 
   static targets = [
@@ -34,7 +29,6 @@ export default class extends Controller {
     "replacedNotice"
   ]
 
-  // 65000 ms -> "01:05"; passando de uma hora -> "1:01:05".
   static formatDuration(milliseconds) {
     const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000))
     const hours = Math.floor(totalSeconds / 3600)
@@ -55,7 +49,6 @@ export default class extends Controller {
     this.clientId = window.crypto?.randomUUID?.() || `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
     this.consumer = createConsumer()
 
-    // Estado da "perfect negotiation" (padrao W3C).
     this.makingOffer = false
     this.ignoreOffer = false
     this.isSettingRemoteAnswerPending = false
@@ -101,9 +94,6 @@ export default class extends Controller {
     this.localStream?.getTracks().forEach((track) => track.stop())
   }
 
-  // Ligado com ?debug=1 na URL da sala. Diz, sem chute, em qual ponta o video
-  // para: se sai (framesEncoded), se chega (framesDecoded) e se e desenhado
-  // (videoWidth do elemento).
   startDiagnostics() {
     if (!new URLSearchParams(window.location.search).has("debug")) return
     if (this.diagnosticsTimer) return
@@ -277,24 +267,18 @@ export default class extends Controller {
   handleSignal(data) {
     if (!data || data.client_id === this.clientId) return
 
-    // A mesma pessoa entrou na consulta por outro dispositivo/aba: so um
-    // dispositivo por pessoa fica na sala, e o mais recente vence.
     const fromMyself = Number(data.sender_id) === this.currentUserIdValue
     if (fromMyself && data.type === "participant_joined") return this.leaveReplacedByAnotherDevice()
     if (fromMyself) return
     if (data.target_client_id && String(data.target_client_id) !== this.clientId) return
 
     const remoteClientId = String(data.client_id || "")
-    // Reconexao do mesmo dispositivo volta a valer; qualquer outro sinal de
-    // quem ja saiu e resto em transito e e descartado.
     if (data.type === "participant_joined") this.departedClientIds.delete(remoteClientId)
     if (this.departedClientIds.has(remoteClientId)) return
     if (this.peerClientId && remoteClientId && remoteClientId !== this.peerClientId && data.type !== "participant_joined") return
 
     switch (data.type) {
       case "participant_joined":
-        // Outro dispositivo da mesma pessoa do outro lado: troca de peer na hora,
-        // sem esperar o dispositivo antigo cair (ele pode so ter perdido a rede).
         if (this.peerClientId && remoteClientId !== this.peerClientId) this.forgetPeer()
 
         this.updateStatus("Outro participante entrou. Preparando a chamada...")
@@ -332,8 +316,6 @@ export default class extends Controller {
     this.closePeerConnection()
   }
 
-  // disconnect() solta camera/microfone e sai do canal; o servidor avisa a
-  // outra ponta com participant_left deste dispositivo.
   leaveReplacedByAnotherDevice() {
     this.replaced = true
     this.disconnect()
@@ -371,7 +353,6 @@ export default class extends Controller {
       this.connectionStartedAt = performance.now()
     }
 
-    // Reconexao de cabo com ICE ja morto: renegocia em vez de esperar.
     if (!isNew && ["failed", "disconnected"].includes(peerConnection.connectionState)) {
       this.recoverConnection()
     }
@@ -379,9 +360,6 @@ export default class extends Controller {
     this.armConnectionTimeout()
   }
 
-  // O peer so entra em cena quando ambos terminaram a preparacao local. Isso
-  // evita uma oferta perdida na sala vazia e ainda permite buscar TURN/camera
-  // em paralelo com a conexao do Action Cable.
   ensurePeerConnection() {
     if (this.peerConnection) return this.peerConnection
 
@@ -405,10 +383,6 @@ export default class extends Controller {
       }
     }
 
-    // Chat da consulta: canal de dados do proprio WebRTC, ponto a ponto e
-    // cifrado. Nao passa pelo Rails nem pelo Solid Cable, entao nada e gravado
-    // em lugar nenhum. negotiated + id fixo: as duas pontas criam o mesmo
-    // canal sem precisar de troca extra de sinalizacao.
     const chatChannel = peerConnection.createDataChannel("chat", { negotiated: true, id: 0 })
     chatChannel.onopen = () => this.setChatAvailable(true)
     chatChannel.onclose = () => { if (this.chatChannel === chatChannel) this.setChatAvailable(false) }
@@ -422,18 +396,10 @@ export default class extends Controller {
     }
 
     peerConnection.ontrack = (event) => {
-      // Monta o stream remoto na mao em vez de confiar em event.streams: ele
-      // vem vazio em algumas negociacoes, e a versao anterior desistia ali —
-      // faixa chegava e o video nunca aparecia.
       if (!this.remoteStream) this.remoteStream = new MediaStream()
 
       this.remoteStream.addTrack(event.track)
 
-      // Reatribuir srcObject a cada faixa nova, e nao so na primeira: o
-      // elemento <video> nao passa a desenhar uma faixa de video que entrou no
-      // MediaStream DEPOIS da atribuicao. Como ontrack dispara separado para
-      // audio e video (e audio costuma vir primeiro), atribuir so uma vez
-      // deixa o audio tocando e o video preto para sempre.
       this.remoteVideoTarget.srcObject = this.remoteStream
 
       if (event.track.kind === "video") this.revealRemoteVideo()
@@ -472,7 +438,6 @@ export default class extends Controller {
       peerConnection.addTrack(track, this.localStream)
     })
 
-    // Sem camera/microfone local ainda queremos receber o do outro lado.
     if (!this.hasLocalVideoTrack()) peerConnection.addTransceiver("video", { direction: "recvonly" })
     if (!this.hasLocalAudioTrack()) peerConnection.addTransceiver("audio", { direction: "recvonly" })
 
@@ -519,9 +484,6 @@ export default class extends Controller {
     try {
       await this.peerConnection.addIceCandidate(candidate)
     } catch (error) {
-      // ignoreOffer suprime o ERRO de um candidato orfao da oferta descartada,
-      // e so isso — o candidato sempre e oferecido ao ICE. Descarta-lo, como a
-      // versao anterior fazia, matava a negociacao apos uma unica colisao.
       if (!this.ignoreOffer) this.logSignalError(error)
     }
   }
@@ -541,8 +503,6 @@ export default class extends Controller {
     }
   }
 
-  // Desempate deterministico e oposto nas duas pontas: decide quem cede numa
-  // colisao de ofertas.
   politeFor(remoteUserId, remoteClientId) {
     const remoteId = Number(remoteUserId)
     if (Number.isNaN(remoteId)) return true
@@ -559,9 +519,6 @@ export default class extends Controller {
     this.updateStatus("Consulta em andamento")
   }
 
-  // Sem um clique na pagina (ex.: sala aberta por link direto ou recarregada)
-  // o navegador bloqueia video COM som e o play() falha: a imagem ficava preta.
-  // Tocamos mudo para a imagem aparecer e pedimos um clique para o som.
   playRemoteVideo() {
     this.remoteVideoTarget.play().catch((error) => {
       if (error?.name !== "NotAllowedError") return
@@ -727,7 +684,6 @@ export default class extends Controller {
     this.appendChatMessage(body, false)
   }
 
-  // O chat so funciona com a chamada conectada (ele vai pelo WebRTC).
   setChatAvailable(available) {
     if (!this.hasChatInputTarget || this.replaced) return
 
@@ -743,7 +699,6 @@ export default class extends Controller {
     bubble.className = outbound
       ? "ml-auto max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-md bg-[#4F7DF3] px-3 py-2 text-sm text-white"
       : "mr-auto max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-slate-100 px-3 py-2 text-sm text-slate-700"
-    // textContent, nunca innerHTML: o texto vem do outro participante.
     bubble.textContent = body
 
     this.chatMessagesTarget.append(bubble)
@@ -766,8 +721,6 @@ export default class extends Controller {
     return this.signalQueue
   }
 
-  // Sem a faixa (camera/microfone negados ou ausentes) o botao nao tem o que
-  // alternar: fica desabilitado e diz o motivo, em vez de nao fazer nada.
   disableUnavailableControls() {
     if (!this.hasLocalAudioTrack()) this.disableControl(this.micButtonTarget, "Microfone indisponivel")
     if (!this.hasLocalVideoTrack()) {
