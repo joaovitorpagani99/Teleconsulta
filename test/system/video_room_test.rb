@@ -3,15 +3,26 @@ require "application_system_test_case"
 class VideoRoomTest < ApplicationSystemTestCase
   CALL_WAIT = 20
 
-  setup { @appointment = appointments(:camila_juliana) }
+  private_constant :CALL_WAIT
 
-  test "paciente e profissional se veem e conversam pelo chat da chamada sem passar pelo servidor" do
-    enter_room(:paciente, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
-    enter_room(:profissional, users(:professional_user)) { visit professional_appointment_video_room_path(@appointment) }
+  setup do
+    scheduled_at = 1.month.from_now.change(hour: 10, min: 0)
+    @appointment = Appointment.create!(
+      patient: patients(:camila),
+      professional: professionals(:juliana),
+      scheduled_at: scheduled_at,
+      ends_at: scheduled_at + 1.hour,
+      status: :scheduled
+    )
+  end
 
-    send_call_chat(:paciente, "segredo-da-consulta")
+  test "patient and professional exchange video and chat without sending chat through the server" do
+    enter_room(:patient, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
+    enter_room(:professional, users(:professional_user)) { visit professional_appointment_video_room_path(@appointment) }
 
-    using_session(:profissional) do
+    send_call_chat(:patient, "segredo-da-consulta")
+
+    using_session(:professional) do
       assert_selector "[data-video-room-target='remoteVideo']:not(.hidden)", wait: CALL_WAIT
       within("[data-video-room-target='chatMessages']") { assert_text "segredo-da-consulta" }
     end
@@ -21,19 +32,23 @@ class VideoRoomTest < ApplicationSystemTestCase
     assert broadcasts.none? { |payload| payload.include?("segredo-da-consulta") }, "o chat nao pode passar pelo servidor"
   end
 
-  test "quando a paciente entra por outro aparelho, o anterior sai e a chamada segue no novo" do
-    enter_room(:paciente_celular, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
-    enter_room(:profissional, users(:professional_user)) { visit professional_appointment_video_room_path(@appointment) }
-    enter_room(:paciente_notebook, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
+  test "patient switches devices and continues the connected call" do
+    enter_room(:patient_phone, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
+    enter_room(:professional, users(:professional_user)) { visit professional_appointment_video_room_path(@appointment) }
+    using_session(:patient_phone) do
+      assert_selector "[data-video-room-target='chatInput']:not([disabled])", wait: CALL_WAIT
+    end
 
-    using_session(:paciente_celular) do
-      assert_text "Voce entrou nesta consulta em outro dispositivo"
+    enter_room(:patient_laptop, users(:patient_user)) { visit patient_appointment_video_room_path(@appointment) }
+
+    using_session(:patient_phone) do
+      assert_text "Voce entrou nesta consulta em outro dispositivo", wait: CALL_WAIT
       assert_selector "[data-video-room-target='chatInput'][disabled]"
     end
 
-    send_call_chat(:paciente_notebook, "agora pelo notebook")
+    send_call_chat(:patient_laptop, "agora pelo notebook")
 
-    using_session(:profissional) do
+    using_session(:professional) do
       within("[data-video-room-target='chatMessages']") { assert_text "agora pelo notebook" }
     end
   end

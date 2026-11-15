@@ -1,52 +1,104 @@
 require "application_system_test_case"
 
 class AppointmentsFlowTest < ApplicationSystemTestCase
-  test "paciente agenda e a profissional aceita a consulta" do
+  test "patient and professional log in to schedule accept reschedule and cancel an appointment" do
     professional = professionals(:juliana)
-    date, time = free_slot_for(professional)
 
-    login_as users(:patient_user_two)
-    visit new_patient_professional_appointment_path(professional, date: date, time: time)
+    sign_in_through_form(users(:patient_user_two), patient_root_path)
+    visit new_patient_professional_appointment_path(professional)
+    click_link "16", exact: true
+    assert_no_selector "html[aria-busy='true']"
+    click_link "07:00", exact: true
+    assert_field "appointment[scheduled_at]", type: :hidden, with: Time.zone.local(2026, 11, 16, 7).to_s
+    assert_no_selector "html[aria-busy='true']"
     click_on "Proximo passo"
 
     assert_text "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
     appointment = patients(:rafael).appointments.find_by!(professional: professional)
     assert appointment.status_pending_acceptance?
+    assert_equal Time.zone.local(2026, 11, 16, 7), appointment.scheduled_at
 
-    logout
-    login_as users(:professional_user)
+    click_on "Sair"
+    assert_current_path root_path
+    sign_in_through_form(users(:professional_user), professional_root_path)
     visit professional_appointment_path(appointment)
     click_on "Aceitar consulta"
 
     assert_text "Consulta aceita com sucesso."
     assert appointment.reload.status_scheduled?
+
+    click_on "Sair"
+    assert_current_path root_path
+    sign_in_through_form(users(:patient_user_two), patient_root_path)
+    visit patient_appointment_path(appointment)
+    assert_text "Agendada"
+    click_on "Reagendar consulta"
+    click_link "17", exact: true
+    assert_no_selector "html[aria-busy='true']"
+    click_link "08:15", exact: true
+    assert_field "appointment[scheduled_at]", type: :hidden, with: Time.zone.local(2026, 11, 17, 8, 15).to_s
+    assert_no_selector "html[aria-busy='true']"
+    click_on "Salvar novo horario"
+
+    assert_text "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
+    assert appointment.reload.status_pending_acceptance?
+    assert_equal Time.zone.local(2026, 11, 17, 8, 15), appointment.scheduled_at
+
+    click_on "Sair"
+    assert_current_path root_path
+    sign_in_through_form(users(:professional_user), professional_root_path)
+    visit professional_appointment_path(appointment)
+    assert_text "08:15"
+    click_on "Aceitar consulta"
+
+    assert_text "Consulta aceita com sucesso."
+    assert appointment.reload.status_scheduled?
+
+    click_on "Sair"
+    assert_current_path root_path
+    sign_in_through_form(users(:patient_user_two), patient_root_path)
+    visit patient_appointment_path(appointment)
+    click_on "Cancelar consulta"
+    within("dialog[open]") { click_on "Sim, cancelar" }
+
+    assert_text "Consulta cancelada com sucesso."
+    assert appointment.reload.status_cancelled?
+    assert_no_link "Reagendar consulta"
+
+    click_on "Sair"
+    assert_current_path root_path
+    sign_in_through_form(users(:professional_user), professional_root_path)
+    visit professional_appointment_path(appointment)
+    assert_text "Cancelada"
+    assert_no_button "Aceitar consulta"
   end
 
-  test "dois pacientes no mesmo horario: o segundo recebe aviso de choque de horario" do
+  test "two patients log in separately and only one can book the same time" do
     professional = professionals(:juliana)
     date, time = free_slot_for(professional)
 
-    using_session(:rafael) do
-      login_as users(:patient_user_two)
+    using_session(:second_patient) do
+      sign_in_through_form(users(:patient_user_two), patient_root_path)
       visit new_patient_professional_appointment_path(professional, date: date, time: time)
     end
 
-    using_session(:camila) do
-      login_as users(:patient_user)
+    using_session(:first_patient) do
+      sign_in_through_form(users(:patient_user), patient_root_path)
       visit new_patient_professional_appointment_path(professional, date: date, time: time)
       click_on "Proximo passo"
       assert_text "Solicitacao de consulta enviada."
     end
 
-    using_session(:rafael) do
+    using_session(:second_patient) do
       click_on "Proximo passo"
 
       assert_text "Esse horário acabou de ser reservado. Escolha outro."
       assert_not patients(:rafael).appointments.exists?(professional: professional)
+      assert patients(:camila).appointments.exists?(professional: professional, scheduled_at: Time.zone.parse("#{date} #{time}"))
     end
   end
 
-  test "paciente remarca a consulta para outro horario livre" do
+  test "patient reschedules the appointment to another free time" do
     appointment = appointments(:camila_juliana)
     date, time = free_slot_for(appointment.professional, excluded_appointment: appointment)
 
@@ -61,7 +113,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert appointment.status_pending_acceptance?
   end
 
-  test "paciente cancela a consulta pelo modal e nao pode mais remarcar" do
+  test "patient cancels through the dialog and can no longer reschedule" do
     appointment = appointments(:camila_juliana)
 
     login_as users(:patient_user)
@@ -74,7 +126,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_no_link "Reagendar consulta"
   end
 
-  test "profissional cancela a consulta pelo modal" do
+  test "professional cancels through the dialog" do
     appointment = appointments(:camila_juliana)
 
     login_as users(:professional_user)
@@ -86,7 +138,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert appointment.reload.status_cancelled?
   end
 
-  test "paciente curte um psicologo e ve no painel" do
+  test "patient likes a professional and sees them on the dashboard" do
     professional = professionals(:juliana)
 
     login_as users(:patient_user)
@@ -99,7 +151,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_text professional.full_name
   end
 
-  test "profissional envia foto de perfil e foto invalida mostra aviso sem quebrar" do
+  test "professional uploads a photo and an invalid file shows a warning" do
     login_as users(:professional_user)
     visit edit_professional_profile_path
     attach_file "user[professional_attributes][photo]", file_fixture("notes.txt")
@@ -114,7 +166,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert professionals(:juliana).reload.photo.attached?
   end
 
-  test "links de privacidade e termos abrem as paginas publicas" do
+  test "privacy and terms links open the public pages" do
     visit root_path
     click_on "Política de Privacidade"
     assert_selector "h1", text: "Política de Privacidade"
@@ -123,7 +175,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Termos de Uso"
   end
 
-  test "paciente ve a confirmacao sem recarregar quando a profissional aceita pelo painel" do
+  test "patient sees the confirmation without reloading when the professional accepts from the dashboard" do
     professional = professionals(:juliana)
     date, time = free_slot_for(professional)
     appointment = Appointments::Create.call(patient: patients(:rafael), professional:, scheduled_at: Time.zone.parse("#{date} #{time}"), session_mode: "video_call").appointment
@@ -149,7 +201,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     end
   end
 
-  test "paciente nao consegue marcar dois psicologos no mesmo horario" do
+  test "patient cannot book two professionals at the same time" do
     date, time = free_slot_for(professionals(:juliana))
     Appointments::Create.call(patient: patients(:rafael), professional: professionals(:juliana), scheduled_at: Time.zone.parse("#{date} #{time}"), session_mode: "video_call")
 
@@ -161,7 +213,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_not patients(:rafael).appointments.exists?(professional: professionals(:helena))
   end
 
-  test "paciente relata problema tecnico pela sala de video" do
+  test "patient reports a technical problem from the video room" do
     appointment = appointments(:camila_juliana)
 
     login_as users(:patient_user)
@@ -172,9 +224,12 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_match "problema técnico", Conversation.find_by!(patient: appointment.patient, professional: appointment.professional).messages.last.body
   end
 
-  test "profissional ajusta os horarios e ve na hora os horarios oferecidos" do
+  test "professional opens schedule settings from the menu and previews available times" do
     login_as users(:professional_user)
-    visit edit_professional_schedule_path
+    visit professional_root_path
+    click_on "Horários"
+
+    assert_current_path edit_professional_schedule_path
 
     within "#schedule_monday" do
       fill_in "Sessão (min)", with: "50"
@@ -197,7 +252,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_equal 50, professional_schedules(:juliana_monday).reload.slot_duration_minutes
   end
 
-  test "paciente enquadra a foto antes de enviar" do
+  test "patient frames the photo before uploading" do
     login_as users(:patient_user)
     visit edit_patient_profile_path
 
@@ -209,6 +264,14 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
   end
 
   private
+
+  def sign_in_through_form(user, expected_path)
+    visit new_user_session_path
+    fill_in "E-mail", with: user.email
+    fill_in "Senha", with: "123456"
+    click_button "Entrar", exact: true
+    assert_current_path expected_path
+  end
 
   def free_slot_for(professional, excluded_appointment: nil)
     month = Date.current.beginning_of_month

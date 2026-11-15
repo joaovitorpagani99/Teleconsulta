@@ -11,5 +11,10 @@ module ActiveSupport
     parallelize(workers: :number_of_processors)
 
     fixtures :all
+
+    def before_setup
+      travel_to Time.zone.local(2026, 11, 15, 9)
+      super
+    end
   end
 end

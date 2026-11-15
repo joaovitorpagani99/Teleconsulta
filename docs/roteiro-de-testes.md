@@ -30,7 +30,7 @@ O teste de sistema da foto de perfil precisa da `libvips` instalada
 | Trocar de Psicólogo para Paciente | Cadastro segue como paciente | registrations_controller_test — sign up uses the role from the url |
 | Erro no formulário | Caixa vermelha com o motivo | registrations_controller_test — account step shows the validation errors |
 | E-mail repetido | Recusa o cadastro | registrations_controller_test — account step rejects duplicate email |
-| Login | Entra e vai para o painel certo (paciente ou psicólogo) | auth_flow_test — login page uses a single access flow |
+| Login | Entra com e-mail e senha e vai para o painel certo (paciente ou psicólogo) | appointments_flow_test — patient and professional log in to schedule accept reschedule and cancel an appointment |
 | Esqueci a senha | Abre a tela de redefinição | auth_flow_test — forgot password link opens the reset page |
 | Login/cadastro com Google | Conta existente entra direto; nova vai para a etapa 2 | `test/controllers/users/omniauth_callbacks_controller_test.rb` |
 
@@ -51,7 +51,7 @@ Conferir na mão: cadastrar um paciente e um psicólogo novos, testar o
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
-| Curtir psicólogo | Botão vira "Curtido" e ele aparece em "Meus psicólogos curtidos" no painel | `test/system/appointments_flow_test.rb` — paciente curte um psicologo e ve no painel |
+| Curtir psicólogo | Botão vira "Curtido" e ele aparece em "Meus psicólogos curtidos" no painel | `test/system/appointments_flow_test.rb` — patient likes a professional and sees them on the dashboard |
 | Filtrar a busca por curtidos | Caixa "Somente psicólogos curtidos" nos filtros; cartões curtidos mostram o selo "Curtido" | professionals_controller_test — filters the listing by liked professionals; `test/models/professional_search_test.rb` |
 | Descurtir | Sai da lista do painel | `test/controllers/patient_area/favorites_controller_test.rb` |
 | Redes sociais do psicólogo | Instagram e LinkedIn aparecem no perfil público quando preenchidos; endereço inválido é recusado | professionals_controller_test — shows the social network links; professional profiles_controller_test — saves / rejects a social network link |
@@ -60,18 +60,23 @@ Conferir na mão: cadastrar um paciente e um psicólogo novos, testar o
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
-| Paciente agenda | Consulta fica "aguardando aceite" e aparece a mensagem de solicitação enviada | appointments_flow_test — paciente agenda e a profissional aceita a consulta |
+| Paciente agenda | Consulta fica "aguardando aceite" e aparece a mensagem de solicitação enviada | appointments_flow_test — patient and professional log in to schedule accept reschedule and cancel an appointment |
 | Psicólogo aceita | Consulta passa a confirmada | mesmo teste acima |
-| Aceitar e cancelar pelo painel do psicólogo | Botões "Aceitar" e "Cancelar consulta" no cartão; volta para o painel | professional dashboard_controller_test; appointments_flow_test — paciente ve a confirmacao sem recarregar |
-| Paciente avisado do aceite | A tela do paciente muda para "Agendada" sem recarregar e chega a mensagem "Consulta confirmada para ..." na caixa de mensagens | appointments_flow_test — paciente ve a confirmacao sem recarregar; accept_test |
-| Dois pacientes no mesmo horário | O segundo recebe "Esse horario acabou de ser reservado. Escolha outro." | appointments_flow_test — dois pacientes no mesmo horario |
-| Mesmo paciente com dois psicólogos no mesmo horário | Recusado: "Você já tem outra consulta nesse horário. Escolha outro." | appointments_flow_test — paciente nao consegue marcar dois psicologos no mesmo horario; create_test e reschedule_test — patient busy |
+| Aceitar e cancelar pelo painel do psicólogo | Botões "Aceitar" e "Cancelar consulta" no cartão; volta para o painel | professional dashboard_controller_test; appointments_flow_test — patient sees the confirmation without reloading when the professional accepts from the dashboard |
+| Paciente avisado do aceite | A tela do paciente muda para "Agendada" sem recarregar e chega a mensagem "Consulta confirmada para ..." na caixa de mensagens | appointments_flow_test — patient sees the confirmation without reloading when the professional accepts from the dashboard; accept_test |
+| Dois pacientes no mesmo horário | O segundo recebe "Esse horário acabou de ser reservado. Escolha outro." | appointments_flow_test — two patients log in separately and only one can book the same time |
+| Mesmo paciente com dois psicólogos no mesmo horário | Recusado: "Você já tem outra consulta nesse horário. Escolha outro." | appointments_flow_test — patient cannot book two professionals at the same time; create_test e reschedule_test — patient busy |
 | Horário em dia sem atendimento ou em folga do psicólogo | Recusado | `test/interactors/appointments/create_test.rb` |
-| Remarcar | Novo horário salvo, volta a aguardar aceite | appointments_flow_test — paciente remarca a consulta |
+| Remarcar | Novo horário salvo, volta a aguardar aceite | appointments_flow_test — patient reschedules the appointment to another free time |
 | Remarcar para horário ocupado | Recusado | `test/interactors/appointments/reschedule_test.rb` — does not reschedule to conflicting slot |
-| Cancelar (paciente) | Modal de confirmação; depois some o "Reagendar" | appointments_flow_test — paciente cancela a consulta pelo modal |
-| Cancelar (psicólogo) | Modal de confirmação e consulta cancelada | appointments_flow_test — profissional cancela a consulta pelo modal |
+| Cancelar (paciente) | Modal de confirmação; depois some o "Reagendar" | appointments_flow_test — patient cancels through the dialog and can no longer reschedule |
+| Cancelar (psicólogo) | Modal de confirmação e consulta cancelada | appointments_flow_test — professional cancels through the dialog |
 | Consulta cancelada não remarca | Mensagem de aviso | `test/controllers/patient_area/reschedules_controller_test.rb` |
+
+O fluxo completo também entra com e-mail e senha pela tela, alterna entre
+paciente e profissional, agenda, aceita, remarca, aceita novamente e cancela
+a mesma consulta. O teste de conflito usa dois pacientes autenticados pelo
+formulário em sessões independentes, com o mesmo horário aberto antes da reserva.
 
 Conferir na mão: com duas abas (paciente e psicólogo), agendar, aceitar pelo
 painel do psicólogo (a aba do paciente muda sozinha para "Agendada"),
@@ -85,7 +90,7 @@ horário em dois pacientes e confirmar nos dois.
 | Mensagem nova | Aparece na hora para quem está com a conversa aberta, sem apagar o rascunho | `test/system/messages_test.rb` |
 | Envio recusado | Mostra o motivo e mantém o rascunho | messages_test |
 | Videochamada | Paciente e psicólogo se veem e usam o chat da chamada | `test/system/video_room_test.rb` |
-| Relatar problema técnico na sala | Mensagem enviada à outra pessoa pela caixa de mensagens e aviso "Aviso enviado" na tela | appointments_flow_test — paciente relata problema tecnico; `test/controllers/*/technical_issues_controller_test.rb` |
+| Relatar problema técnico na sala | Mensagem enviada à outra pessoa pela caixa de mensagens e aviso "Aviso enviado" na tela | appointments_flow_test — patient reports a technical problem from the video room; `test/controllers/*/technical_issues_controller_test.rb` |
 | Cancelar pela sala de vídeo (paciente) | Modal de confirmação e consulta cancelada | patient video_rooms_controller_test — offers to report a problem and to cancel |
 | Cartões do painel | Paciente: "Ver perfil" e "Mensagem". Psicólogo: "Mensagem" com contador de mensagens novas | dashboard_controller_test das duas áreas |
 | Entrar por outro aparelho | O anterior sai e a chamada continua no novo | video_room_test |
@@ -95,8 +100,8 @@ horário em dois pacientes e confirmar nos dois.
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
-| Enquadrar a foto | Ao escolher a imagem aparece um círculo: arrastar posiciona o rosto, o zoom aproxima; vai para o servidor só o recorte | appointments_flow_test — paciente enquadra a foto antes de enviar; `test/javascript/photo_cropper_controller_test.mjs` |
-| Enviar foto JPG/PNG/WEBP até 5 MB | Foto aparece no perfil e nos cartões | appointments_flow_test — profissional envia foto de perfil |
+| Enquadrar a foto | Ao escolher a imagem aparece um círculo: arrastar posiciona o rosto, o zoom aproxima; vai para o servidor só o recorte | appointments_flow_test — patient frames the photo before uploading; `test/javascript/photo_cropper_controller_test.mjs` |
+| Enviar foto JPG/PNG/WEBP até 5 MB | Foto aparece no perfil e nos cartões | appointments_flow_test — professional uploads a photo and an invalid file shows a warning |
 | Arquivo que não é imagem ou maior que 5 MB | Aviso na tela, sem erro | o mesmo teste; `test/validators/photo_validator_test.rb`; profiles_controller_test — rejects a file that is not an image |
 | Objetivos terapêuticos | Aparecem no painel e no perfil do paciente | `test/controllers/patient_area/dashboard_controller_test.rb` |
 
@@ -105,7 +110,7 @@ horário em dois pacientes e confirmar nos dois.
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
 | Abrir "Horários" no menu | Os 7 dias, com início, fim, almoço, duração da sessão e intervalo | `test/controllers/professional_area/schedules_controller_test.rb` |
-| Mudar qualquer campo | "Horários oferecidos" mostra na hora a lista que o paciente vai ver | appointments_flow_test — profissional ajusta os horarios; `test/javascript/schedule_day_controller_test.mjs` |
+| Mudar qualquer campo | "Horários oferecidos" mostra na hora a lista que o paciente vai ver | appointments_flow_test — professional opens schedule settings from the menu and previews available times; `test/javascript/schedule_day_controller_test.mjs` |
 | Sem almoço | Deixar os dois campos de almoço vazios | schedules_controller_test — opens a day that had no hours |
 | Almoço fora do expediente | Aviso no próprio dia e nada é salvo | schedules_controller_test — shows the problem when the lunch is outside the working hours |
 | Hora salva | Volta exatamente como digitada (sem deslocar pelo fuso) | professional_schedule_test — keeps the clock time typed in the form |
@@ -123,4 +128,4 @@ Sem isso o sistema funciona normalmente e nenhum e-mail sai.
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
-| Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`) | Abrem sem login, a partir do rodapé e do cadastro | appointments_flow_test — links de privacidade e termos; `test/controllers/privacy_policies_controller_test.rb`, `terms_controller_test.rb` |
+| Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`) | Abrem sem login, a partir do rodapé e do cadastro | appointments_flow_test — privacy and terms links open the public pages; `test/controllers/privacy_policies_controller_test.rb`, `terms_controller_test.rb` |
