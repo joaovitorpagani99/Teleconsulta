@@ -27,6 +27,9 @@
 class Patient < ApplicationRecord
   CONDITION_OPTIONS = [
     "Ansiedade",
+    "Autoestima",
+    "Acompanhamento",
+    "Estresse",
     "Autismo",
     "Relacionamentos"
   ].freeze

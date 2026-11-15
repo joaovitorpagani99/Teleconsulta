@@ -1,0 +1,32 @@
+<section class="rounded-[20px] border-2 border-[#407BFF] bg-white px-8 py-8 shadow-[0_12px_40px_rgba(15,23,42,0.06)]">
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex flex-col gap-5 sm:flex-row">
+      <div class="grid h-[167px] w-[183px] place-items-center overflow-hidden rounded-[100px] bg-[#E7F2F1]">
+        <%= render Ui::AvatarComponent.new(person: patient, class_name: "h-full w-full object-cover") %>
+      </div>
+
+      <div class="max-w-[720px] pt-2">
+        <h1 class="font-[Poppins] text-[26px] font-semibold text-black"><%= patient.full_name %></h1>
+        <p class="mt-4 max-w-[720px] font-[Poppins] text-[18px] font-light leading-9 text-black">
+          <%= patient.bio.presence || "Espaco reservado para a sua apresentacao pessoal, contexto atual e objetivos que deseja acompanhar ao longo do cuidado." %>
+        </p>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <% patient.associated_conditions_list.each do |condition| %>
+            <span class="inline-flex items-center justify-center rounded-full bg-[#407BFF] px-8 py-3 text-[10px] font-medium text-[#E7F2F1]">
+              <%= condition %>
+            </span>
+          <% end %>
+          <% if patient.associated_conditions_list.empty? %>
+            <p class="text-sm text-slate-500"><%= t("patient_area.goals.empty") %></p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%= link_to edit_patient_profile_path, class: "inline-flex items-center gap-2 pt-1 text-lg font-light text-[#8692A6] transition hover:text-[#1565D8]" do %>
+      <%= heroicon "pencil-square", variant: :outline, options: { class: "h-6 w-6" } %>
+      Editar Perfil
+    <% end %>
+  </div>
+</section>

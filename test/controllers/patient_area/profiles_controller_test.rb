@@ -27,7 +27,7 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Salvar Alteracoes", response.body
-    assert_match "Condicoes associadas", response.body
+    assert_match "Objetivos terapêuticos", response.body
   end
 
   test "updates patient profile" do

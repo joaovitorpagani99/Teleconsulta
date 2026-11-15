@@ -1,9 +1,13 @@
 <div class="mx-auto w-full max-w-[1092px]">
   <%= render "shared/dashboard/greeting_card",
              greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Usuário"}!",
-             subtitle: "Acompanhe aqui as suas próximas consultas.",
+             subtitle: @goals.any? ? t("patient_area.goals.selected", goals: @goals.to_sentence) : t("patient_area.goals.none_selected"),
              sessions_count: @completed_sessions_count,
              illustration: true %>
+
+  <div class="mt-10">
+    <%= render "patient_area/profiles/summary", patient: current_user.patient %>
+  </div>
 
   <% if @upcoming_appointments.any? %>
     <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>

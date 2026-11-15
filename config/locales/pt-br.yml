@@ -41,6 +41,10 @@ pt-BR:
     avatar:
       alt: "Foto de perfil de %{name}"
   patient_area:
+    goals:
+      selected: "Você selecionou o objetivo: %{goals}."
+      none_selected: "Escolha seus objetivos em Editar Perfil para personalizar o acompanhamento."
+      empty: "Nenhum objetivo selecionado ainda."
     favorites:
       title: "Meus psicólogos curtidos"
       subtitle: "Acesse e veja seus favoritos"

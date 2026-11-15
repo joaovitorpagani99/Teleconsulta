@@ -28,4 +28,24 @@ class PatientArea::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Autoestima", response.body
     assert_select "a[href='#']", 0
   end
+
+  test "shows the goals the patient selected" do
+    patients(:camila).update!(associated_conditions: "Autoestima, Ansiedade")
+    sign_in users(:patient_user)
+
+    get patient_root_url
+
+    assert_match "Você selecionou o objetivo: Autoestima e Ansiedade.", response.body
+    assert_match "Editar Perfil", response.body
+  end
+
+  test "asks the patient to choose goals when none is selected" do
+    patients(:camila).update!(associated_conditions: "")
+    sign_in users(:patient_user)
+
+    get patient_root_url
+
+    assert_match "Escolha seus objetivos em Editar Perfil", response.body
+    assert_match "Nenhum objetivo selecionado ainda.", response.body
+  end
 end
