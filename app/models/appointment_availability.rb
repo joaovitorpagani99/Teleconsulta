@@ -3,6 +3,29 @@ class AppointmentAvailability
 
   attr_reader :professional, :month, :selected_date, :selected_time
 
+  def self.from_params(professional:, params:, chosen_at: nil, excluded_appointment: nil)
+    new(
+      professional: professional,
+      month: parse_month(params[:month]) || chosen_at&.to_date&.beginning_of_month || Date.current.beginning_of_month,
+      selected_date: params[:date] || chosen_at&.to_date,
+      selected_time: params[:time] || chosen_at&.strftime("%H:%M"),
+      excluded_appointment: excluded_appointment
+    )
+  end
+
+  def self.parse_datetime(value)
+    Time.zone.parse(value.to_s) if value.present?
+  rescue ArgumentError
+    nil
+  end
+
+  def self.parse_month(value)
+    Date.strptime(value, "%Y-%m") if value.present?
+  rescue ArgumentError
+    nil
+  end
+  private_class_method :parse_month
+
   def initialize(professional:, month:, selected_date: nil, selected_time: nil, excluded_appointment: nil)
     @professional = professional
     @month = month.beginning_of_month

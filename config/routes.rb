@@ -26,7 +26,8 @@ Rails.application.routes.draw do
     root to: "dashboard#show"
     resource :profile, only: %i[show edit update], path: "perfil"
     resources :messages, only: %i[index create], path: "mensagens"
-    resources :appointments, only: %i[index show edit update] do
+    resources :appointments, only: %i[index show] do
+      resource :reschedule, only: %i[new create], path: "reagendar", path_names: { new: "" }
       resource :video_room, only: :show, path: "video" do
         resource :ice_servers, only: :create, path: "ice-servers", controller: "video_room_ice_servers"
       end

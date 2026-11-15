@@ -109,16 +109,17 @@
               variant: :primary,
               size: :lg,
               pill: true,
-              href: edit_patient_appointment_path(@appointment),
+              href: new_patient_appointment_reschedule_path(@appointment),
               class: "w-full justify-center"
             ) %>
 
-            <%= button_to cancel_patient_appointment_path(@appointment),
-                          method: :patch,
-                          form: { data: { turbo_confirm: "Tem certeza que deseja cancelar esta consulta?" } },
-                          class: "inline-flex h-12 w-full items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-6 font-[Inter] text-sm font-semibold text-rose-700 transition hover:bg-rose-100" do %>
-              <%= @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : "Cancelar consulta" %>
-            <% end %>
+            <%= render Ui::ConfirmDialogComponent.new(
+              trigger_label: @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : "Cancelar consulta",
+              title: "Cancelar esta consulta?",
+              message: "O horario sera liberado na agenda. Essa acao nao pode ser desfeita.",
+              confirm_label: "Sim, cancelar",
+              url: cancel_patient_appointment_path(@appointment)
+            ) %>
           <% else %>
             <div class="rounded-[20px] border border-slate-200 bg-white p-4 text-sm text-slate-600">
               Esta consulta ja foi cancelada e nao pode mais ser reagendada.

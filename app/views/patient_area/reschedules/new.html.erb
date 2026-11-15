@@ -1,0 +1,19 @@
+<% content_for :title, "Reagendar consulta" %>
+
+<div class="mx-auto w-full max-w-[1120px]">
+  <div class="mb-6">
+    <%= link_to patient_appointment_path(@appointment), class: "inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700" do %>
+      <%= heroicon "arrow-left", variant: :outline, options: { class: "h-4 w-4" } %>
+      Voltar para a consulta
+    <% end %>
+  </div>
+
+  <%= render "patient_area/appointments/scheduler",
+             professional: @appointment.professional,
+             availability: @availability,
+             session_mode: @session_mode,
+             errors: @appointment.errors,
+             scheduling_path: ->(query) { new_patient_appointment_reschedule_path(@appointment, query) },
+             form_url: patient_appointment_reschedule_path(@appointment),
+             submit_label: "Salvar novo horario" %>
+</div>
