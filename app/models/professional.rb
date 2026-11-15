@@ -9,6 +9,8 @@
 #  crp                 :string           not null
 #  full_name           :string           not null
 #  gender              :string           default(""), not null
+#  instagram_url       :string
+#  linkedin_url        :string
 #  location            :string
 #  phone               :string
 #  phone_country_code  :string           default("+55"), not null
@@ -63,6 +65,7 @@ class Professional < ApplicationRecord
   validates :phone_country_code, inclusion: { in: ContactOptions::COUNTRIES.map(&:last) }
   validates :user_id, uniqueness: true, allow_nil: true
   validates :crp, uniqueness: true
+  validates :instagram_url, :linkedin_url, format: { with: %r{\Ahttps?://\S+\z}, message: :invalid_url }, allow_blank: true
 
   def self.ransackable_attributes(_auth_object = nil)
     %w[audiences bio full_name gender id session_price_cents specialties]

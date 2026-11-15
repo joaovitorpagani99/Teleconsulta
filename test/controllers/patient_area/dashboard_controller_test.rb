@@ -48,4 +48,24 @@ class PatientArea::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_match "Escolha seus objetivos em Editar Perfil", response.body
     assert_match "Nenhum objetivo selecionado ainda.", response.body
   end
+
+  test "appointment card links to the professional profile and the conversation" do
+    appointment = appointments(:camila_juliana)
+    sign_in users(:patient_user)
+
+    get patient_root_url
+
+    conversation = Conversation.find_by!(patient: appointment.patient, professional: appointment.professional)
+    assert_select "a[href='#{patient_professional_path(appointment.professional)}']", text: "Ver perfil"
+    assert_select "a[href='#{patient_messages_path(conversation_id: conversation.id)}']", text: "Mensagem"
+  end
+
+  test "dashboard listens for appointment updates" do
+    sign_in users(:patient_user)
+
+    get patient_root_url
+
+    assert_select "turbo-cable-stream-source", 1
+    assert_select "meta[name='turbo-refresh-method'][content='morph']", 1
+  end
 end

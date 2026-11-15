@@ -30,6 +30,18 @@
           </div>
         </div>
 
+        <fieldset>
+          <legend class="auth-label"><%= t("auth.fields.audiences") %></legend>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            <% Professional::AUDIENCE_OPTIONS.each do |audience| %>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                <%= check_box_tag "user[professional_attributes][audiences][]", audience, resource.professional&.audience_list&.include?(audience), id: "audience_#{audience.parameterize}", class: "h-4 w-4 rounded border-slate-300 text-[#1565D8] focus:ring-0" %>
+                <%= audience %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+
         <%= render "devise/registrations/contact_fields", fields: pf %>
       <% end %>
     <% else %>

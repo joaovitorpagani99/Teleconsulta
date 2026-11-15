@@ -56,5 +56,18 @@ module Appointments
       assert_equal "slot_unavailable", result.error
       assert_equal appointments(:camila_helena).scheduled_at.to_i, appointment.reload.scheduled_at.to_i
     end
+
+    test "does not reschedule onto another appointment of the same patient" do
+      appointment = appointments(:camila_juliana)
+      free_date = appointment.professional.available_schedule_for_month(Date.current.beginning_of_month, excluded_appointment: appointment).keys.sort.first
+      free_time = appointment.professional.available_times_for(free_date, excluded_appointment: appointment).values.flatten.first
+      busy_start = Time.zone.parse("#{free_date} #{free_time}")
+      Appointment.create!(patient: patients(:camila), professional: professionals(:thiago), scheduled_at: busy_start, ends_at: busy_start + 60.minutes, session_mode: :video_call, status: :scheduled)
+
+      result = Reschedule.call(appointment:, scheduled_at: busy_start, session_mode: "video_call")
+
+      assert result.failure?
+      assert_equal "patient_busy", result.error
+    end
   end
 end

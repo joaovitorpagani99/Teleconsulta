@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -150,6 +150,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_200100) do
     t.string "location"
     t.string "phone_country_code", default: "+55", null: false
     t.string "country"
+    t.string "instagram_url"
+    t.string "linkedin_url"
     t.index ["crp"], name: "index_professionals_on_crp", unique: true
     t.index ["gender"], name: "index_professionals_on_gender"
     t.index ["published"], name: "index_professionals_on_published"

@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       resource :reschedule, only: %i[new create], path: "reagendar", path_names: { new: "" }
       resource :video_room, only: :show, path: "video" do
         resource :ice_servers, only: :create, path: "ice-servers", controller: "video_room_ice_servers"
+        resource :technical_issue, only: :create, path: "problema-tecnico"
       end
       patch :cancel, on: :member
     end
@@ -49,6 +50,7 @@ Rails.application.routes.draw do
     resources :appointments, only: %i[index show] do
       resource :video_room, only: :show, path: "video" do
         resource :ice_servers, only: :create, path: "ice-servers", controller: "video_room_ice_servers"
+        resource :technical_issue, only: :create, path: "problema-tecnico"
       end
       patch :accept, on: :member
       patch :cancel, on: :member

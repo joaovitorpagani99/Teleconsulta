@@ -7,6 +7,8 @@ pt-BR:
         photo: "Foto"
       professional:
         photo: "Foto"
+        instagram_url: "Instagram"
+        linkedin_url: "LinkedIn"
   errors:
     messages:
       blank: "não pode ficar em branco"
@@ -14,6 +16,7 @@ pt-BR:
       taken: "já está em uso"
       photo_content_type: "deve ser uma imagem JPG, PNG ou WEBP"
       photo_too_large: "deve ter no máximo 5 MB"
+      invalid_url: "deve ser um endereço começando com https://"
   support:
     array:
       words_connector: ", "
@@ -75,11 +78,29 @@ pt-BR:
       crp: "CRP"
       crp_placeholder: "Ex.: CRP 06/123456"
       specialties: "Especialidades"
+      audiences: "Públicos atendidos"
       specialties_placeholder: "Ex.: Ansiedade, TCC"
       birth_date: "Data de nascimento"
   appointments:
     cancel_dialog:
+      trigger: "Cancelar consulta"
+      title: "Cancelar esta consulta?"
       message: "O horário será liberado na agenda. Essa ação não pode ser desfeita."
+      confirm: "Sim, cancelar"
+    accepted_chat_message: "Consulta confirmada para %{scheduled_at}. Até lá!"
+    errors:
+      patient_busy: "Você já tem outra consulta nesse horário. Escolha outro."
+    technical_issue:
+      report: "Relatar problema técnico"
+      message: "Estou com um problema técnico na sala de vídeo da consulta de %{scheduled_at}."
+      sent: "Aviso enviado pelo chat de mensagens."
+  dashboard:
+    accept: "Aceitar"
+    message: "Mensagem"
+    professional_profile: "Ver perfil"
+    unread_messages:
+      one: "1 mensagem nova"
+      other: "%{count} mensagens novas"
   appointment_mailer:
     open: "Ver consulta"
     requested:
@@ -168,6 +189,10 @@ pt-BR:
   ui:
     avatar:
       alt: "Foto de perfil de %{name}"
+  professional_area:
+    profile:
+      instagram: "Instagram:"
+      linkedin: "LinkedIn:"
   patient_area:
     goals:
       selected: "Você selecionou o objetivo: %{goals}."

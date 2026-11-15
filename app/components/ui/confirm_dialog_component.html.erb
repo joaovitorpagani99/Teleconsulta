@@ -3,7 +3,8 @@
     label: trigger_label,
     variant: :danger_soft,
     pill: true,
-    full_width: true,
+    size: compact ? :sm : :md,
+    full_width: !compact,
     data: { action: "dialog#open" }
   ) %>
 

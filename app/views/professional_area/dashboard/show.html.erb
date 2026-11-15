@@ -1,3 +1,4 @@
+<%= render "shared/appointments/live_updates" %>
 <div class="mx-auto w-full max-w-[1092px]">
   <%= render "shared/dashboard/greeting_card",
              greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Profissional"}!",
@@ -19,10 +20,35 @@
     <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>
     <div class="mt-6 space-y-3">
       <% @upcoming_appointments.each do |appointment| %>
-        <%= render "shared/dashboard/upcoming_appointment",
-                   appointment: appointment,
-                   title: appointment.patient.user.full_name,
-                   href: professional_appointment_path(appointment) %>
+        <%= render layout: "shared/dashboard/upcoming_appointment",
+                   locals: { appointment:, title: appointment.patient.user.full_name, href: professional_appointment_path(appointment) } do %>
+          <% unread_count = @unread_counts_by_patient.fetch(appointment.patient_id, 0) %>
+          <%= render Ui::ButtonComponent.new(
+            label: unread_count.positive? ? t("dashboard.unread_messages", count: unread_count) : t("dashboard.message"),
+            variant: unread_count.positive? ? :primary : :secondary,
+            size: :sm,
+            pill: true,
+            href: professional_messages_path(conversation_id: @conversation_ids_by_patient[appointment.patient_id])
+          ) %>
+          <% if appointment.status_pending_acceptance? %>
+            <%= render Ui::ButtonComponent.new(
+              label: t("dashboard.accept"),
+              variant: :success,
+              size: :sm,
+              pill: true,
+              url: accept_professional_appointment_path(appointment),
+              method: :patch
+            ) %>
+          <% end %>
+          <%= render Ui::ConfirmDialogComponent.new(
+            trigger_label: t("appointments.cancel_dialog.trigger"),
+            title: t("appointments.cancel_dialog.title"),
+            message: t("appointments.cancel_dialog.message"),
+            confirm_label: t("appointments.cancel_dialog.confirm"),
+            url: cancel_professional_appointment_path(appointment),
+            compact: true
+          ) %>
+        <% end %>
       <% end %>
     </div>
   <% else %>

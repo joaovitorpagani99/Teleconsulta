@@ -94,4 +94,31 @@ class ProfessionalArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "body", /JPG, PNG ou WEBP/
     assert_not professionals(:juliana).reload.photo.attached?
   end
+
+  test "saves the social network links" do
+    sign_in users(:professional_user)
+
+    patch professional_profile_url, params: {
+      user: {
+        full_name: users(:professional_user).full_name,
+        professional_attributes: { instagram_url: "https://instagram.com/juliana", linkedin_url: "https://linkedin.com/in/juliana" }
+      }
+    }
+
+    assert_redirected_to professional_profile_url
+    assert_equal "https://instagram.com/juliana", professionals(:juliana).reload.instagram_url
+    assert_equal "https://linkedin.com/in/juliana", professionals(:juliana).linkedin_url
+  end
+
+  test "rejects a social network link that is not an address" do
+    sign_in users(:professional_user)
+
+    patch professional_profile_url, params: {
+      user: { full_name: users(:professional_user).full_name, professional_attributes: { instagram_url: "@juliana" } }
+    }
+
+    assert_response :unprocessable_entity
+    assert_match "deve ser um endereço começando com https://", response.body
+    assert_nil professionals(:juliana).reload.instagram_url
+  end
 end

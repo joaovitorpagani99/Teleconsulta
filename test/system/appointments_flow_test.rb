@@ -123,6 +123,55 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Termos de Uso"
   end
 
+  test "paciente ve a confirmacao sem recarregar quando a profissional aceita pelo painel" do
+    professional = professionals(:juliana)
+    date, time = free_slot_for(professional)
+    appointment = Appointments::Create.call(patient: patients(:rafael), professional:, scheduled_at: Time.zone.parse("#{date} #{time}"), session_mode: "video_call").appointment
+
+    using_session(:rafael) do
+      login_as users(:patient_user_two)
+      visit patient_appointment_path(appointment)
+      assert_text "Aguardando confirmacao"
+    end
+
+    using_session(:juliana) do
+      login_as users(:professional_user)
+      visit professional_root_path
+      find("form[action='#{accept_professional_appointment_path(appointment)}'] button").click
+      assert_text "Consulta aceita com sucesso."
+      assert_current_path professional_root_path
+    end
+
+    using_session(:rafael) do
+      assert_text "Agendada"
+      visit patient_messages_path
+      assert_text "Consulta confirmada para"
+    end
+  end
+
+  test "paciente nao consegue marcar dois psicologos no mesmo horario" do
+    date, time = free_slot_for(professionals(:juliana))
+    Appointments::Create.call(patient: patients(:rafael), professional: professionals(:juliana), scheduled_at: Time.zone.parse("#{date} #{time}"), session_mode: "video_call")
+
+    login_as users(:patient_user_two)
+    visit new_patient_professional_appointment_path(professionals(:helena), date: date, time: time)
+    click_on "Proximo passo"
+
+    assert_text "Você já tem outra consulta nesse horário. Escolha outro."
+    assert_not patients(:rafael).appointments.exists?(professional: professionals(:helena))
+  end
+
+  test "paciente relata problema tecnico pela sala de video" do
+    appointment = appointments(:camila_juliana)
+
+    login_as users(:patient_user)
+    visit patient_appointment_video_room_path(appointment, testing: true)
+    click_on "Relatar problema técnico"
+
+    assert_text "Aviso enviado pelo chat de mensagens."
+    assert_match "problema técnico", Conversation.find_by!(patient: appointment.patient, professional: appointment.professional).messages.last.body
+  end
+
   private
 
   def free_slot_for(professional, excluded_appointment: nil)

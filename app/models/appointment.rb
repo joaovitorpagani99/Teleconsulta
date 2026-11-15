@@ -46,6 +46,8 @@ class Appointment < ApplicationRecord
   validate :ends_at_must_be_after_scheduled_at
   validate :does_not_overlap_for_professional
 
+  after_commit :refresh_participants_appointments, on: %i[create update]
+
   def self.session_mode_options
     [
       [ "Ligacao de video", "video_call" ],
@@ -68,6 +70,12 @@ class Appointment < ApplicationRecord
   end
 
   private
+
+  def refresh_participants_appointments
+    [ patient.user, professional.user ].each do |participant|
+      broadcast_refresh_to(participant, :appointments)
+    end
+  end
 
   def scheduled_at_must_be_in_the_future
     return if scheduled_at.blank? || scheduled_at.future?

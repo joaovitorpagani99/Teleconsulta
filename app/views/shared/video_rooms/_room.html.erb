@@ -10,11 +10,37 @@
       </p>
     </div>
 
-    <% if testing_mode %>
-      <div class="rounded-[20px] border border-[#D8E5EF] bg-white px-5 py-4 text-sm text-slate-500 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-        Fora do horario da consulta: use para testar camera, audio e conexao.
+    <div class="flex flex-col items-start gap-3 md:items-end">
+      <% if testing_mode %>
+        <div class="rounded-[20px] border border-[#D8E5EF] bg-white px-5 py-4 text-sm text-slate-500 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+          Fora do horario da consulta: use para testar camera, audio e conexao.
+        </div>
+      <% end %>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="technical_issue">
+          <%= render Ui::ButtonComponent.new(
+            label: t("appointments.technical_issue.report"),
+            variant: :secondary,
+            size: :sm,
+            pill: true,
+            url: technical_issue_path,
+            method: :post
+          ) %>
+        </div>
+
+        <% if cancel_path.present? %>
+          <%= render Ui::ConfirmDialogComponent.new(
+            trigger_label: t("appointments.cancel_dialog.trigger"),
+            title: t("appointments.cancel_dialog.title"),
+            message: t("appointments.cancel_dialog.message"),
+            confirm_label: t("appointments.cancel_dialog.confirm"),
+            url: cancel_path,
+            compact: true
+          ) %>
+        <% end %>
       </div>
-    <% end %>
+    </div>
   </div>
 
   <section

@@ -3,11 +3,20 @@ module Appointments
     include Interactor
 
     def call
-      conflicting_scope = context.professional.appointments.active.overlapping(context.scheduled_at, context.ends_at)
-      conflicting_scope = conflicting_scope.where.not(id: context.appointment.id) if context.appointment.present?
-      return unless conflicting_scope.exists?
+      if conflicting(context.professional.appointments).exists?
+        context.fail!(error: "slot_unavailable", errors: [ "Esse horario acabou de ser reservado. Escolha outro." ])
+      end
 
-      context.fail!(error: "slot_unavailable", errors: [ "Esse horario acabou de ser reservado. Escolha outro." ])
+      return unless conflicting(context.patient.appointments).exists?
+
+      context.fail!(error: "patient_busy", errors: [ I18n.t("appointments.errors.patient_busy") ])
+    end
+
+    private
+
+    def conflicting(appointments)
+      scope = appointments.active.overlapping(context.scheduled_at, context.ends_at)
+      context.appointment.present? ? scope.where.not(id: context.appointment.id) : scope
     end
   end
 end

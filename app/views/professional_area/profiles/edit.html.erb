@@ -93,6 +93,16 @@
                 <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
               </div>
             </div>
+
+            <div>
+              <%= professional_fields.label :instagram_url, t("professional_area.profile.instagram"), class: "mb-2 block text-[16px] text-black/80" %>
+              <%= professional_fields.url_field :instagram_url, placeholder: "https://instagram.com/seu-perfil", class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 text-[16px] text-[#333] outline-none" %>
+            </div>
+
+            <div>
+              <%= professional_fields.label :linkedin_url, t("professional_area.profile.linkedin"), class: "mb-2 block text-[16px] text-black/80" %>
+              <%= professional_fields.url_field :linkedin_url, placeholder: "https://linkedin.com/in/seu-perfil", class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 text-[16px] text-[#333] outline-none" %>
+            </div>
           </div>
         <% end %>
 

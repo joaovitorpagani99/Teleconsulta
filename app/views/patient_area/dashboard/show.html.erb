@@ -1,3 +1,4 @@
+<%= render "shared/appointments/live_updates" %>
 <div class="mx-auto w-full max-w-[1092px]">
   <%= render "shared/dashboard/greeting_card",
              greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Usuário"}!",
@@ -13,10 +14,23 @@
     <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>
     <div class="mt-6 space-y-3">
       <% @upcoming_appointments.each do |appointment| %>
-        <%= render "shared/dashboard/upcoming_appointment",
-                   appointment: appointment,
-                   title: appointment.professional.full_name,
-                   href: patient_appointment_path(appointment) %>
+        <%= render layout: "shared/dashboard/upcoming_appointment",
+                   locals: { appointment:, title: appointment.professional.full_name, href: patient_appointment_path(appointment) } do %>
+          <%= render Ui::ButtonComponent.new(
+            label: t("dashboard.professional_profile"),
+            variant: :secondary,
+            size: :sm,
+            pill: true,
+            href: patient_professional_path(appointment.professional)
+          ) %>
+          <%= render Ui::ButtonComponent.new(
+            label: t("dashboard.message"),
+            variant: :primary,
+            size: :sm,
+            pill: true,
+            href: patient_messages_path(conversation_id: @conversation_ids_by_professional[appointment.professional_id])
+          ) %>
+        <% end %>
       <% end %>
     </div>
   <% else %>

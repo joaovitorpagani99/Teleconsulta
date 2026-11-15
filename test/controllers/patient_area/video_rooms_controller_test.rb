@@ -61,4 +61,14 @@ class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to patient_appointment_url(appointments(:camila_lucas))
     assert_equal "A consulta precisa ser por video para abrir a sala.", flash[:alert]
   end
+
+  test "patient video room offers to report a problem and to cancel" do
+    appointment = appointments(:camila_juliana)
+    sign_in users(:patient_user)
+
+    get patient_appointment_video_room_url(appointment)
+
+    assert_select "form[action='#{patient_appointment_video_room_technical_issue_path(appointment)}']", 1
+    assert_select "dialog form[action='#{cancel_patient_appointment_path(appointment)}']", 1
+  end
 end

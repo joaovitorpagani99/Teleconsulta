@@ -88,6 +88,19 @@ module Appointments
       end
     end
 
+
+    test "fails when the patient already has another appointment at the same time" do
+      selected_date, selected_time = next_available_slot_for(professionals(:juliana))
+      scheduled_at = Time.zone.parse("#{selected_date} #{selected_time}")
+      Create.call(patient: patients(:rafael), professional: professionals(:juliana), scheduled_at:, session_mode: "video_call")
+
+      result = Create.call(patient: patients(:rafael), professional: professionals(:helena), scheduled_at:, session_mode: "video_call")
+
+      assert result.failure?
+      assert_equal "patient_busy", result.error
+      assert_equal [ "Você já tem outra consulta nesse horário. Escolha outro." ], result.errors
+    end
+
     private
 
     def next_available_slot_for(professional)

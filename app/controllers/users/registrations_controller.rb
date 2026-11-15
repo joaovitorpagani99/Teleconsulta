@@ -70,13 +70,14 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def profile_step_params
     permitted = params.require(:user).permit(
       patient_attributes: %i[phone_country_code phone location country birth_date],
-      professional_attributes: %i[phone_country_code phone location country crp specialties bio session_price_cents]
-    )
+      professional_attributes: [ :phone_country_code, :phone, :location, :country, :crp, :specialties, :bio, :session_price_cents, { audiences: [] } ]
+    ).to_h
 
     if sign_up_session_data[:role] == "patient" || sign_up_session_data[:role] == :patient
-      permitted.to_h.merge(role: "patient")
+      permitted.merge(role: "patient")
     else
-      permitted.to_h.merge(role: "professional")
+      audiences = Array(permitted.dig("professional_attributes", "audiences")).compact_blank.join(", ")
+      permitted.deep_merge("professional_attributes" => { "audiences" => audiences }, "role" => "professional")
     end
   end
 

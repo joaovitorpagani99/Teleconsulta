@@ -5,5 +5,8 @@ class PatientArea::DashboardController < PatientArea::BaseController
     @completed_sessions_count = appointments.completed.count
     @goals = current_user.patient.associated_conditions_list
     @favorite_professionals = current_user.patient.favorite_professionals.listed.order(:full_name)
+
+    Conversation.ensure_for_appointments!(@upcoming_appointments)
+    @conversation_ids_by_professional = current_user.patient.conversations.pluck(:professional_id, :id).to_h
   end
 end

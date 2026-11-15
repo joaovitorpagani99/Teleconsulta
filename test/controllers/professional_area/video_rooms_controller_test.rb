@@ -31,4 +31,13 @@ class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTe
     assert_redirected_to professional_appointment_url(appointment)
     assert_equal "A consulta precisa ser por video para abrir a sala.", flash[:alert]
   end
+
+  test "professional video room offers to report a problem" do
+    appointment = appointments(:camila_juliana)
+    sign_in users(:professional_user)
+
+    get professional_appointment_video_room_url(appointment)
+
+    assert_select "form[action='#{professional_appointment_video_room_technical_issue_path(appointment)}']", 1
+  end
 end

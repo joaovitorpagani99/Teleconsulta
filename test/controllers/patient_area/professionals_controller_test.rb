@@ -119,4 +119,14 @@ class PatientArea::ProfessionalsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Nenhum profissional encontrado com os filtros aplicados.", response.body
   end
+
+  test "shows the social network links of the professional" do
+    professionals(:juliana).update!(instagram_url: "https://instagram.com/juliana")
+    sign_in users(:patient_user)
+
+    get patient_professional_url(professionals(:juliana))
+
+    assert_select "a[href='https://instagram.com/juliana'][target='_blank']", text: /Instagram/
+    assert_select "a[aria-label='LinkedIn']", 0
+  end
 end

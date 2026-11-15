@@ -58,6 +58,20 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to patient_root_url
   end
 
+  test "professional signup stores the audiences served" do
+    post account_users_registration_url, params: {
+      user: { role: "professional", full_name: "Nova Profissional", email: "publicos@example.com", password: "123456", password_confirmation: "123456" }
+    }
+    get profile_users_registration_url
+    assert_select "input[type='checkbox'][name='user[professional_attributes][audiences][]'][value='Adolescentes']", 1
+
+    post user_registration_url, params: {
+      user: { professional_attributes: { phone: "11999998888", crp: "CRP 00/000111", specialties: "TCC", audiences: [ "Adultos", "Adolescentes" ] } }
+    }
+
+    assert_equal [ "Adultos", "Adolescentes" ], User.find_by!(email: "publicos@example.com").professional.audience_list
+  end
+
   test "professional wizard flow creates user and redirects to professional dashboard" do
     email = "novo.profissional@example.com"
 

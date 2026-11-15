@@ -16,7 +16,7 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
     result = Appointments::Accept.call(appointment: @appointment, actor: current_user)
 
     if result.success?
-      redirect_to professional_appointment_path(@appointment), notice: t("flash.appointments.accepted")
+      redirect_back_or_to professional_appointment_path(@appointment), notice: t("flash.appointments.accepted")
     else
       redirect_to professional_appointment_path(@appointment), alert: t("flash.appointments.accept_failed")
     end
@@ -28,7 +28,7 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
     result = Appointments::Cancel.call(appointment: @appointment, actor: current_user)
 
     if result.success?
-      redirect_to professional_appointment_path(@appointment), notice: t("flash.appointments.cancelled")
+      redirect_back_or_to professional_appointment_path(@appointment), notice: t("flash.appointments.cancelled")
     else
       redirect_to professional_appointment_path(@appointment), alert: t("flash.appointments.cancel_failed")
     end

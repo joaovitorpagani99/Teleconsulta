@@ -95,6 +95,13 @@
                     <%= t("patient_area.favorites.favorite") %>
                   <% end %>
                 <% end %>
+                <% [ [ "Instagram", @professional.instagram_url ], [ "LinkedIn", @professional.linkedin_url ] ].each do |network, url| %>
+                  <% next if url.blank? %>
+                  <%= link_to url, target: "_blank", rel: "noopener", aria: { label: network }, class: "inline-flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#66BFD2] hover:text-[#275C7C]" do %>
+                    <%= heroicon "link", variant: :outline, options: { class: "h-4 w-4" } %>
+                    <%= network %>
+                  <% end %>
+                <% end %>
                 <% [
                   [ "phone", @professional.phone.present? ? "Contato disponivel" : "Contato sera liberado no agendamento" ],
                   [ "chat-bubble-left-right", "Resposta humanizada" ],

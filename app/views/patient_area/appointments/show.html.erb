@@ -1,3 +1,4 @@
+<%= render "shared/appointments/live_updates" %>
 <% content_for :title, "Detalhes da consulta" %>
 
 <div class="mx-auto w-full max-w-[1120px]">
@@ -112,10 +113,10 @@
             ) %>
 
             <%= render Ui::ConfirmDialogComponent.new(
-              trigger_label: @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : "Cancelar consulta",
-              title: "Cancelar esta consulta?",
+              trigger_label: @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : t("appointments.cancel_dialog.trigger"),
+              title: t("appointments.cancel_dialog.title"),
               message: t("appointments.cancel_dialog.message"),
-              confirm_label: "Sim, cancelar",
+              confirm_label: t("appointments.cancel_dialog.confirm"),
               url: cancel_patient_appointment_path(@appointment)
             ) %>
           <% else %>

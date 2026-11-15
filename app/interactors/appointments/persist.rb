@@ -5,10 +5,12 @@ module Appointments
     def call
       Appointment.transaction do
         context.professional.lock!
+        context.patient.lock!
 
         context.fail!(error: "schedule_not_available", errors: [ "O profissional nao atende nesse dia." ]) if context.professional.schedule_for(context.scheduled_at.to_date).blank?
         context.fail!(error: "blocked_time", errors: [ "Esse horario esta indisponivel para o profissional." ]) if blocked_time?
         context.fail!(error: "slot_unavailable", errors: [ "Esse horario acabou de ser reservado. Escolha outro." ]) if overlapping_appointment?
+        context.fail!(error: "patient_busy", errors: [ I18n.t("appointments.errors.patient_busy") ]) if patient_busy?
 
         context.appointment = Appointment.new(
           patient: context.patient,
@@ -37,6 +39,10 @@ module Appointments
 
     def overlapping_appointment?
       context.professional.appointments.active.overlapping(context.scheduled_at, context.ends_at).exists?
+    end
+
+    def patient_busy?
+      context.patient.appointments.active.overlapping(context.scheduled_at, context.ends_at).exists?
     end
   end
 end
