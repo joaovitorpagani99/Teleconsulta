@@ -4,7 +4,7 @@ class AuthFlowTest < ApplicationSystemTestCase
   test "login page uses a single access flow" do
     visit new_user_session_path
 
-    assert_text "Entre com seu email e senha. O sistema identifica automaticamente se sua conta e de paciente ou profissional."
+    assert_text "Entre com seu e-mail e senha. O sistema identifica se a conta é de paciente ou profissional."
     assert_no_text "Para se conectar, selecione o seu tipo de conta."
     assert_no_button "Paciente"
     assert_no_button "Psicólogo"
@@ -23,22 +23,20 @@ class AuthFlowTest < ApplicationSystemTestCase
     assert_text "Junte-se a nós!"
     assert_text "Paciente"
     assert_text "Psicólogo"
-    assert_no_field "Email*"
+    assert_no_field "E-mail"
   end
 
   test "registration account step is framed after selecting a role" do
     visit new_user_registration_path(role: "professional")
 
     assert_text "Crie sua conta profissional"
-    assert_text "Cadastro profissional"
-    assert_text "Na próxima etapa você informa CRP, especialidades e apresentação."
+    assert_text "Na próxima etapa você informa CRP, especialidades, telefone, endereço e país."
     assert_field "Nome profissional"
 
     visit new_user_registration_path(role: "patient")
 
     assert_text "Crie sua conta de paciente"
-    assert_text "Cadastro paciente"
-    assert_text "Na próxima etapa você informa telefone e data de nascimento."
+    assert_text "Na próxima etapa você informa data de nascimento, telefone, endereço e país."
     assert_field "Nome completo"
   end
 

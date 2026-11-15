@@ -22,12 +22,62 @@ pt-BR:
   app:
     name: "Telemedicina"
   auth:
+    or: "ou"
+    back: "Voltar"
     google:
       sign_up: "Registre-se usando Google"
       sign_in: "Entrar com Google"
+    sign_in:
+      title: "Bem-vindo de volta!"
+      subtitle: "Entre com seu e-mail e senha. O sistema identifica se a conta é de paciente ou profissional."
+      forgot: "Esqueceu a senha?"
+      remember_me: "Lembrar de mim"
+      submit: "Entrar"
+      no_account: "Não tem uma conta?"
+      link: "Entrar"
+    sign_up:
+      link: "Cadastre-se"
+      have_account: "Já tem uma conta?"
+      step: "Etapa %{current} de %{total}"
+      terms: "Eu concordo com os termos e condições"
+      continue: "Continuar cadastro"
+      finish: "Salvar e continuar"
+      choose:
+        title: "Junte-se a nós!"
+        subtitle: "Para começar, diga qual tipo de conta você quer abrir."
+        patient: "Paciente"
+        patient_hint: "Para encontrar psicólogos e acompanhar suas consultas."
+        professional: "Psicólogo"
+        professional_hint: "Para atender pacientes on-line."
+      account:
+        patient_title: "Crie sua conta de paciente"
+        patient_subtitle: "Primeiro, os dados de acesso. Na próxima etapa você informa data de nascimento, telefone, endereço e país."
+        professional_title: "Crie sua conta profissional"
+        professional_subtitle: "Primeiro, os dados de acesso. Na próxima etapa você informa CRP, especialidades, telefone, endereço e país."
+      profile:
+        title: "Complete seu perfil"
+        subtitle: "Para fins de regulamentação do setor, seus dados são necessários."
+    fields:
+      full_name: "Nome completo"
+      full_name_placeholder: "Digite seu nome completo"
+      professional_name: "Nome profissional"
+      professional_name_placeholder: "Nome que aparecerá no perfil"
+      email: "E-mail"
+      email_placeholder: "Digite seu e-mail"
+      password: "Crie uma senha"
+      password_placeholder: "Mínimo de 6 caracteres"
+      password_confirmation: "Confirme a senha"
+      password_confirmation_placeholder: "Repita a senha"
+      password_sign_in: "Senha"
+      password_sign_in_placeholder: "Digite sua senha"
+      crp: "CRP"
+      crp_placeholder: "Ex.: CRP 06/123456"
+      specialties: "Especialidades"
+      specialties_placeholder: "Ex.: Ansiedade, TCC"
+      birth_date: "Data de nascimento"
   appointments:
     cancel_dialog:
-      message: "O horário será liberado na agenda e a outra parte receberá um e-mail. Essa ação não pode ser desfeita."
+      message: "O horário será liberado na agenda. Essa ação não pode ser desfeita."
   appointment_mailer:
     open: "Ver consulta"
     requested:

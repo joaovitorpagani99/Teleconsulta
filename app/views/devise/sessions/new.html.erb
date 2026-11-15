@@ -1,64 +1,33 @@
 <%= render "shared/auth_split_layout" do %>
-  <p class="mb-10 text-sm leading-6 text-slate-500">
-    Não tem uma conta?
-    <%= link_to "Cadastre-se",
-                new_user_registration_path,
-                class: "font-medium text-[#1F66D8] hover:underline" %>
-  </p>
+  <h1 class="text-3xl font-semibold leading-tight text-slate-950"><%= t("auth.sign_in.title") %></h1>
+  <p class="mt-2 text-sm leading-6 text-[#8692A6]"><%= t("auth.sign_in.subtitle") %></p>
 
-  <h1 class="mb-3 text-[32px] font-semibold leading-tight text-slate-900">
-    Bem-vindo de volta!
-  </h1>
-
-  <p class="mb-8 text-base text-slate-500">
-    Entre com seu email e senha. O sistema identifica automaticamente se sua conta e de paciente ou profissional.
-  </p>
-
-  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-5" }) do |f| %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "mt-6 space-y-4" }) do |f| %>
     <div>
-      <%= f.label :email, "Email", class: "mb-2 block text-sm font-medium text-slate-700" %>
-      <%= f.email_field :email,
-                        autofocus: true,
-                        autocomplete: "email",
-                        class: "h-14 w-full rounded-xl border border-slate-300 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1F66D8]",
-                        placeholder: "Digite seu e-mail" %>
+      <%= f.label :email, t("auth.fields.email"), class: "auth-label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "auth-input", placeholder: t("auth.fields.email_placeholder") %>
     </div>
 
     <div>
-      <div class="mb-2 flex items-center justify-between">
-        <%= f.label :password, "Senha", class: "block text-sm font-medium text-slate-700" %>
-
-        <% if devise_mapping.recoverable? %>
-          <%= link_to "Esqueceu a senha?",
-                      new_password_path(resource_name),
-                      class: "text-sm font-medium text-[#1F66D8] hover:underline" %>
-        <% end %>
+      <div class="mb-1.5 flex items-center justify-between">
+        <%= f.label :password, t("auth.fields.password_sign_in"), class: "block text-sm font-medium text-slate-700" %>
+        <%= link_to t("auth.sign_in.forgot"), new_password_path(resource_name), class: "text-sm font-medium text-[#1F66D8] hover:underline" %>
       </div>
-
-      <%= f.password_field :password,
-                           autocomplete: "current-password",
-                           class: "h-14 w-full rounded-xl border border-slate-300 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1F66D8]",
-                           placeholder: "Digite sua senha" %>
+      <%= f.password_field :password, autocomplete: "current-password", class: "auth-input", placeholder: t("auth.fields.password_sign_in_placeholder") %>
     </div>
 
-    <% if devise_mapping.rememberable? %>
-      <label class="flex items-center gap-2 text-sm text-slate-600">
-        <%= f.check_box :remember_me, class: "rounded border-slate-300 text-[#1F66D8] focus:ring-0" %>
-        Lembrar de mim
-      </label>
-    <% end %>
+    <label class="flex items-center gap-2 text-sm text-slate-600">
+      <%= f.check_box :remember_me, class: "rounded border-slate-300 text-[#1F66D8] focus:ring-0" %>
+      <%= t("auth.sign_in.remember_me") %>
+    </label>
 
-    <button
-      type="submit"
-      class="flex h-14 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white transition hover:bg-[#1857ba]">
-      Entrar
-    </button>
+    <button type="submit" class="auth-submit"><%= t("auth.sign_in.submit") %></button>
   <% end %>
 
-  <div class="mt-5">
-    <%= render Ui::ButtonComponent.new(url: user_google_oauth2_omniauth_authorize_path, method: :post, variant: :secondary, size: :lg, full_width: true, form: { data: { turbo: false } }) do %>
-      <%= image_tag "google-logo.svg", alt: "", class: "mr-3 h-5 w-5" %>
-      <%= t("auth.google.sign_in") %>
-    <% end %>
-  </div>
+  <%= render "shared/google_button", url: user_google_oauth2_omniauth_authorize_path, label: t("auth.google.sign_in") %>
+
+  <p class="mt-6 text-center text-sm text-[#8692A6]">
+    <%= t("auth.sign_in.no_account") %>
+    <%= link_to t("auth.sign_up.link"), new_user_registration_path, class: "font-semibold text-[#1F66D8] hover:underline" %>
+  </p>
 <% end %>

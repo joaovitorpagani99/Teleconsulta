@@ -2,143 +2,97 @@
   <% selected_role = (params[:role].presence || resource.role.presence).to_s.presence %>
   <% professional_selected = selected_role == "professional" %>
 
-  <div class="mb-8 flex justify-end">
-    <p class="text-sm text-[#8692A6]">
-      Já tem uma conta?
-      <%= link_to "Entrar", new_user_session_path, class: "font-semibold text-[#1565D8] hover:underline" %>
-    </p>
-  </div>
-
   <% if selected_role.blank? %>
-    <div class="mx-auto max-w-[430px] pt-4">
-      <h1 class="text-[40px] font-semibold leading-tight text-slate-950">
-        Junte-se a nós!
-      </h1>
+    <p class="mb-6 text-sm text-[#8692A6]">
+      <%= t("auth.sign_up.have_account") %>
+      <%= link_to t("auth.sign_in.link"), new_user_session_path, class: "font-semibold text-[#1565D8] hover:underline" %>
+    </p>
 
-      <p class="mt-4 text-[18px] leading-8 text-[#8692A6]">
-        Para começar esta jornada, diga-nos que tipo de conta você abriria.
-      </p>
+    <h1 class="text-3xl font-semibold leading-tight text-slate-950"><%= t("auth.sign_up.choose.title") %></h1>
+    <p class="mt-2 text-base leading-7 text-[#8692A6]"><%= t("auth.sign_up.choose.subtitle") %></p>
 
-      <div class="mt-12 space-y-5">
-        <%= link_to new_user_registration_path(role: "patient"),
-                    class: "group flex items-center gap-5 rounded-[10px] bg-[#FBFBFB] px-6 py-7 shadow-[0_4px_14px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_24px_rgba(21,101,216,0.08)]" do %>
-          <div class="grid h-[52px] w-[52px] place-items-center rounded-[16px] bg-[#1565D8] text-white">
-            <%= heroicon "user", variant: :outline, class: "h-6 w-6 stroke-2" %>
-          </div>
+    <div class="mt-8 space-y-4">
+      <%= link_to new_user_registration_path(role: "patient"),
+                  class: "group flex items-center gap-4 rounded-xl border border-slate-200 bg-[#FBFBFB] px-5 py-5 transition duration-150 hover:-translate-y-0.5 hover:border-[#1565D8] hover:bg-white hover:shadow-md active:translate-y-0 active:shadow-sm" do %>
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#1565D8] text-white">
+          <%= heroicon "user", variant: :outline, class: "h-6 w-6 stroke-2" %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-slate-950"><%= t("auth.sign_up.choose.patient") %></p>
+          <p class="mt-0.5 text-sm leading-6 text-[#8692A6]"><%= t("auth.sign_up.choose.patient_hint") %></p>
+        </div>
+        <%= heroicon "arrow-right", variant: :outline, class: "h-5 w-5 text-[#1565D8] transition group-hover:translate-x-1" %>
+      <% end %>
 
-          <div class="min-w-0 flex-1">
-            <p class="text-base font-semibold text-slate-950">Paciente</p>
-            <p class="mt-1 text-sm leading-6 text-[#8692A6]">
-              Conta pessoal para gerenciar todas as suas atividades.
-            </p>
-          </div>
-        <% end %>
-
-        <%= link_to new_user_registration_path(role: "professional"),
-                    class: "group flex items-center gap-5 rounded-[10px] border border-[#1565D8] bg-[#F5F9FF] px-6 py-7 shadow-[0_2px_14px_rgba(0,0,0,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(21,101,216,0.10)]" do %>
-          <div class="grid h-[52px] w-[52px] place-items-center rounded-[16px] border border-[#1565D8]/20 bg-white text-[#1565D8]">
-            <%= heroicon "briefcase", variant: :outline, class: "h-6 w-6 stroke-2" %>
-          </div>
-
-          <div class="min-w-0 flex-1">
-            <p class="text-base font-semibold text-slate-950">Psicólogo</p>
-            <p class="mt-1 max-w-[250px] text-sm leading-6 text-[#8692A6]">
-              Para um profissional que deseja realizar atendimentos on-line.
-            </p>
-          </div>
-
-          <%= heroicon "arrow-right", variant: :outline, class: "h-5 w-5 text-[#1565D8]" %>
-        <% end %>
-      </div>
+      <%= link_to new_user_registration_path(role: "professional"),
+                  class: "group flex items-center gap-4 rounded-xl border border-slate-200 bg-[#FBFBFB] px-5 py-5 transition duration-150 hover:-translate-y-0.5 hover:border-[#1565D8] hover:bg-white hover:shadow-md active:translate-y-0 active:shadow-sm" do %>
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#1565D8]/20 bg-white text-[#1565D8]">
+          <%= heroicon "briefcase", variant: :outline, class: "h-6 w-6 stroke-2" %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-slate-950"><%= t("auth.sign_up.choose.professional") %></p>
+          <p class="mt-0.5 text-sm leading-6 text-[#8692A6]"><%= t("auth.sign_up.choose.professional_hint") %></p>
+        </div>
+        <%= heroicon "arrow-right", variant: :outline, class: "h-5 w-5 text-[#1565D8] transition group-hover:translate-x-1" %>
+      <% end %>
     </div>
   <% else %>
-    <div class="mx-auto max-w-[430px]">
-      <%= link_to new_user_registration_path, class: "mb-8 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
-        <span>←</span>
-        <span>Voltar</span>
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <%= link_to new_user_registration_path, class: "inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700" do %>
+        <%= heroicon "arrow-left", variant: :outline, class: "h-4 w-4" %>
+        <%= t("auth.back") %>
       <% end %>
-
-      <span class="inline-flex rounded-full bg-[#EEF4FF] px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-[#1565D8]">
-        Etapa 1 de 2
+      <span class="rounded-full bg-[#EEF4FF] px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#1565D8]">
+        <%= t("auth.sign_up.step", current: 1, total: 2) %>
       </span>
-
-      <h1 class="mt-4 text-[34px] font-semibold leading-tight text-slate-950">
-        <%= professional_selected ? "Crie sua conta profissional" : "Crie sua conta de paciente" %>
-      </h1>
-
-      <p class="mt-3 text-base leading-7 text-[#8692A6]">
-        <%= professional_selected ? "Vamos começar com os dados de acesso. Depois você completa o perfil profissional." : "Vamos começar com os dados de acesso. Depois você completa as informações do seu perfil." %>
-      </p>
-
-      <div class="mt-8 rounded-[14px] border <%= professional_selected ? "border-[#1565D8] bg-[#F5F9FF]" : "border-[#DDE8F5] bg-[#FBFCFE]" %> px-5 py-4">
-        <div class="flex items-center gap-4">
-          <div class="grid h-11 w-11 place-items-center rounded-[12px] bg-white <%= professional_selected ? "text-[#1565D8]" : "text-slate-700" %>">
-            <%= heroicon(professional_selected ? "briefcase" : "user", variant: :outline, class: "h-5 w-5 stroke-2") %>
-          </div>
-
-          <div>
-            <p class="text-sm font-semibold text-slate-950"><%= professional_selected ? "Cadastro profissional" : "Cadastro paciente" %></p>
-            <p class="mt-1 text-sm leading-6 text-[#8692A6]">
-              <%= professional_selected ? "Na próxima etapa você informa CRP, especialidades e apresentação." : "Na próxima etapa você informa telefone e data de nascimento." %>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "mt-8 space-y-5" }) do |f| %>
-        <%= f.hidden_field :role, value: selected_role %>
-
-        <div>
-          <%= f.label :full_name, professional_selected ? "Nome profissional" : "Nome completo", class: "mb-2 block text-sm font-medium text-slate-700" %>
-          <%= f.text_field :full_name,
-                           class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
-                           placeholder: professional_selected ? "Digite o nome que aparecerá no perfil" : "Digite seu nome completo" %>
-        </div>
-
-        <div>
-          <%= f.label :email, "Email*", class: "mb-2 block text-sm font-medium text-slate-700" %>
-          <%= f.email_field :email,
-                            autocomplete: "email",
-                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
-                            placeholder: "Digite seu e-mail" %>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <%= f.label :password, "Crie uma senha*", class: "mb-2 block text-sm font-medium text-slate-700" %>
-            <%= f.password_field :password,
-                                 autocomplete: "new-password",
-                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
-                                 placeholder: "Digite uma senha" %>
-          </div>
-
-          <div>
-            <%= f.label :password_confirmation, "Confirme sua senha", class: "mb-2 block text-sm font-medium text-slate-700" %>
-            <%= f.password_field :password_confirmation,
-                                 autocomplete: "new-password",
-                                 class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1565D8] focus:outline-none",
-                                 placeholder: "Repita a senha" %>
-          </div>
-        </div>
-
-        <label class="flex items-center gap-3 text-sm text-slate-700">
-          <input type="checkbox" class="h-5 w-5 rounded border-slate-300 text-[#1565D8] focus:ring-0" required>
-          Eu concordo com os termos e condições
-        </label>
-
-        <button
-          type="submit"
-          class="flex h-16 w-full items-center justify-center rounded-xl bg-[#1565D8] text-sm font-semibold text-white transition hover:bg-[#1157bf]">
-          Continuar cadastro
-        </button>
-      <% end %>
-
-      <div class="mt-5">
-        <%= render Ui::ButtonComponent.new(url: user_google_oauth2_omniauth_authorize_path(role: selected_role), method: :post, variant: :secondary, size: :lg, full_width: true, form: { data: { turbo: false } }) do %>
-          <%= image_tag "google-logo.svg", alt: "", class: "mr-3 h-5 w-5" %>
-          <%= t("auth.google.sign_up") %>
-        <% end %>
-      </div>
     </div>
+
+    <h1 class="text-3xl font-semibold leading-tight text-slate-950">
+      <%= professional_selected ? t("auth.sign_up.account.professional_title") : t("auth.sign_up.account.patient_title") %>
+    </h1>
+    <p class="mt-2 text-sm leading-6 text-[#8692A6]">
+      <%= professional_selected ? t("auth.sign_up.account.professional_subtitle") : t("auth.sign_up.account.patient_subtitle") %>
+    </p>
+
+    <%= form_for(resource, as: resource_name, url: account_users_registration_path, html: { class: "mt-6 space-y-4" }) do |f| %>
+      <%= render "shared/form_errors", record: resource %>
+      <%= f.hidden_field :role, value: selected_role %>
+
+      <div>
+        <%= f.label :full_name, professional_selected ? t("auth.fields.professional_name") : t("auth.fields.full_name"), class: "auth-label" %>
+        <%= f.text_field :full_name, autocomplete: "name", class: "auth-input",
+                         placeholder: professional_selected ? t("auth.fields.professional_name_placeholder") : t("auth.fields.full_name_placeholder") %>
+      </div>
+
+      <div>
+        <%= f.label :email, t("auth.fields.email"), class: "auth-label" %>
+        <%= f.email_field :email, autocomplete: "email", class: "auth-input", placeholder: t("auth.fields.email_placeholder") %>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :password, t("auth.fields.password"), class: "auth-label" %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "auth-input", placeholder: t("auth.fields.password_placeholder") %>
+        </div>
+        <div>
+          <%= f.label :password_confirmation, t("auth.fields.password_confirmation"), class: "auth-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "auth-input", placeholder: t("auth.fields.password_confirmation_placeholder") %>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-3 text-sm text-slate-700">
+        <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#1565D8] focus:ring-0" required>
+        <%= t("auth.sign_up.terms") %>
+      </label>
+
+      <button type="submit" class="auth-submit"><%= t("auth.sign_up.continue") %></button>
+    <% end %>
+
+    <%= render "shared/google_button", url: user_google_oauth2_omniauth_authorize_path(role: selected_role), label: t("auth.google.sign_up") %>
+
+    <p class="mt-6 text-center text-sm text-[#8692A6]">
+      <%= t("auth.sign_up.have_account") %>
+      <%= link_to t("auth.sign_in.link"), new_user_session_path, class: "font-semibold text-[#1565D8] hover:underline" %>
+    </p>
   <% end %>
 <% end %>
