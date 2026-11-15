@@ -44,8 +44,12 @@
     <% end %>
 
     <label class="flex items-center gap-3 text-sm text-slate-700">
-      <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#1565D8] focus:ring-0" required>
-      <%= t("auth.sign_up.terms") %>
+      <input type="checkbox" id="accept_terms" class="h-4 w-4 shrink-0 rounded border-slate-300 text-[#1565D8] focus:ring-0" required>
+      <span>
+        <%= t("auth.sign_up.terms_html",
+              terms: link_to(t("auth.sign_up.terms_link"), terms_path, target: "_blank", class: "font-medium text-[#1F66D8] hover:underline"),
+              privacy: link_to(t("auth.sign_up.privacy_link"), privacy_policy_path, target: "_blank", class: "font-medium text-[#1F66D8] hover:underline")) %>
+      </span>
     </label>
 
     <button type="submit" class="auth-submit"><%= t("auth.sign_up.finish") %></button>

@@ -173,9 +173,10 @@
         </div>
 
         <div>
-          <h3 class="text-sm font-semibold text-slate-900">Valores</h3>
+          <h3 class="text-sm font-semibold text-slate-900"><%= t("legal.footer_title") %></h3>
           <ul class="mt-4 space-y-2 text-sm text-slate-600">
-            <li>Valores</li>
+            <li><%= link_to t("legal.privacy_policy.title"), privacy_policy_path, class: "hover:text-slate-900 hover:underline" %></li>
+            <li><%= link_to t("legal.terms.title"), terms_path, class: "hover:text-slate-900 hover:underline" %></li>
           </ul>
         </div>
       </div>

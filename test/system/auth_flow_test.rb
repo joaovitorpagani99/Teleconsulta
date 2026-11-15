@@ -48,11 +48,11 @@ class AuthFlowTest < ApplicationSystemTestCase
     fill_in "E-mail", with: "dra.volta@example.com"
     fill_in "Crie uma senha", with: "123456"
     fill_in "Confirme a senha", with: "123456"
-    assert_no_field "Eu concordo com os termos e condições"
+    assert_no_field "Eu concordo com os termos de uso e a política de privacidade"
     click_on "Continuar cadastro"
 
     assert_text "Complete seu perfil"
-    assert_field "Eu concordo com os termos e condições"
+    assert_field "Eu concordo com os termos de uso e a política de privacidade"
     click_on "Voltar"
 
     assert_text "Crie sua conta profissional"
@@ -75,7 +75,7 @@ class AuthFlowTest < ApplicationSystemTestCase
 
     fill_in "Número de telefone", with: "11999990000"
     select "Brasil", from: "País de residência"
-    check "Eu concordo com os termos e condições"
+    check "Eu concordo com os termos de uso e a política de privacidade"
     click_on "Salvar e continuar"
 
     assert_current_path patient_root_path

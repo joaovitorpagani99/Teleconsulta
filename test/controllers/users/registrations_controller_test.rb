@@ -134,6 +134,18 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[patient_attributes][full_name]']", 0
   end
 
+  test "profile step asks to accept the terms with links to both documents" do
+    post account_users_registration_url, params: {
+      user: { role: "patient", full_name: "Aceite Termos", email: "aceite.termos@example.com", password: "123456", password_confirmation: "123456" }
+    }
+
+    get profile_users_registration_url
+
+    assert_select "input#accept_terms[required]"
+    assert_select "a[href=?][target=_blank]", terms_path
+    assert_select "a[href=?][target=_blank]", privacy_policy_path
+  end
+
   test "profile name comes from the account step" do
     post account_users_registration_url, params: {
       user: { role: "professional", full_name: "Dra. Nome Unico", email: "nome.unico@example.com", password: "123456", password_confirmation: "123456" }

@@ -39,7 +39,9 @@ pt-BR:
       link: "Cadastre-se"
       have_account: "Já tem uma conta?"
       step: "Etapa %{current} de %{total}"
-      terms: "Eu concordo com os termos e condições"
+      terms_html: "Eu concordo com os %{terms} e a %{privacy}"
+      terms_link: "termos de uso"
+      privacy_link: "política de privacidade"
       continue: "Continuar cadastro"
       finish: "Salvar e continuar"
       choose:
@@ -92,6 +94,65 @@ pt-BR:
     cancelled:
       subject: "Consulta cancelada"
       body: "A consulta de %{date} foi cancelada."
+  legal:
+    updated_at: "Última atualização: 15 de novembro de 2026"
+    home: "Página inicial"
+    footer_title: "Institucional"
+    privacy_policy:
+      title: "Política de Privacidade"
+      sections:
+        - title: "1. Quem somos"
+          paragraphs:
+            - "A Soul é uma plataforma web de agendamento e teleconsulta em saúde mental que conecta pacientes a psicólogos. Esta política explica quais dados pessoais tratamos, para quê e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD)."
+        - title: "2. Dados que coletamos"
+          paragraphs:
+            - "Dados de cadastro: nome, e-mail, senha (guardada de forma criptografada), tipo de conta, telefone com código do país, endereço, país de residência e data de nascimento. Para psicólogos, também CRP, especialidades, apresentação e valor da sessão."
+            - "Dados de perfil: foto de perfil e objetivos terapêuticos que o paciente escolhe informar."
+            - "Dados de uso: consultas agendadas, reagendadas ou canceladas, profissionais curtidos e mensagens trocadas no chat entre paciente e psicólogo."
+            - "Login com Google: quando você escolhe entrar com Google, recebemos apenas seu nome, e-mail e o identificador da sua conta Google. Não temos acesso à sua senha do Google nem a outros dados da conta."
+        - title: "3. Para que usamos os dados"
+          paragraphs:
+            - "Criar e manter sua conta, permitir o login, exibir o perfil dos psicólogos, agendar e gerenciar consultas, viabilizar o chat e a videochamada, e enviar avisos sobre suas consultas."
+            - "Não vendemos, alugamos nem compartilhamos seus dados com terceiros para fins de publicidade."
+        - title: "4. Videochamadas"
+          paragraphs:
+            - "As consultas por vídeo usam conexão direta entre os navegadores do paciente e do psicólogo (WebRTC). As chamadas não são gravadas pela plataforma."
+        - title: "5. Compartilhamento"
+          paragraphs:
+            - "O psicólogo vê os dados do paciente necessários para o atendimento, e o paciente vê os dados públicos do perfil do psicólogo. Os dados ficam em servidores contratados para hospedar a plataforma e só são compartilhados com autoridades quando a lei exigir."
+        - title: "6. Segurança e retenção"
+          paragraphs:
+            - "O acesso é protegido por senha criptografada e conexão segura (HTTPS), e cada usuário só acessa as próprias consultas e conversas. Mantemos os dados enquanto a conta estiver ativa ou pelo tempo exigido por lei."
+        - title: "7. Seus direitos"
+          paragraphs:
+            - "Você pode confirmar quais dados temos, corrigi-los pela edição do perfil, pedir a exclusão da conta e dos dados, e revogar o consentimento a qualquer momento, nos termos do art. 18 da LGPD."
+        - title: "8. Alterações"
+          paragraphs:
+            - "Esta política pode ser atualizada. A data da última atualização fica no topo desta página."
+    terms:
+      title: "Termos de Uso"
+      sections:
+        - title: "1. Aceite"
+          paragraphs:
+            - "Ao criar uma conta na Soul, você concorda com estes Termos de Uso e com a Política de Privacidade."
+        - title: "2. O que a plataforma oferece"
+          paragraphs:
+            - "A Soul permite que pacientes encontrem psicólogos, agendem, reagendem e cancelem consultas, conversem por chat e realizem atendimentos por videochamada."
+        - title: "3. Não é serviço de emergência"
+          paragraphs:
+            - "A plataforma não substitui atendimento de urgência. Em situação de crise ou risco à vida, ligue para o CVV (188), para o SAMU (192) ou procure o pronto-socorro mais próximo."
+        - title: "4. Responsabilidades do paciente"
+          paragraphs:
+            - "Informar dados verdadeiros, manter a senha em sigilo, comparecer às consultas agendadas ou cancelá-las com antecedência e tratar o profissional com respeito."
+        - title: "5. Responsabilidades do psicólogo"
+          paragraphs:
+            - "Possuir registro ativo no Conselho Regional de Psicologia, seguir o Código de Ética Profissional do Psicólogo e as resoluções do Conselho Federal de Psicologia sobre atendimento on-line, e manter o sigilo das informações dos pacientes."
+        - title: "6. Uso adequado"
+          paragraphs:
+            - "É proibido usar a plataforma para fins ilegais, enviar conteúdo ofensivo no chat, se passar por outra pessoa ou tentar acessar dados de outros usuários. Contas que descumprirem estes termos podem ser suspensas."
+        - title: "7. Alterações"
+          paragraphs:
+            - "Estes termos podem ser atualizados. A data da última atualização fica no topo desta página."
   contact:
     phone: "Número de telefone"
     phone_country_code: "Código do país"
