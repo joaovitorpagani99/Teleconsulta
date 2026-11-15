@@ -20,14 +20,6 @@
     <% if role == "professional" %>
       <%= f.fields_for :professional do |pf| %>
         <div>
-          <%= pf.label :full_name, "Nome profissional", class: "mb-2 block text-sm font-medium text-slate-700" %>
-          <%= pf.text_field :full_name,
-                            value: pf.object.full_name.presence || session[:sign_up_data]&.dig("full_name"),
-                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
-                            placeholder: "Digite seu nome profissional" %>
-        </div>
-
-        <div>
           <%= pf.label :crp, "CRP", class: "mb-2 block text-sm font-medium text-slate-700" %>
           <%= pf.text_field :crp,
                             class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
@@ -45,14 +37,6 @@
       <% end %>
     <% else %>
       <%= f.fields_for :patient do |pf| %>
-        <div>
-          <%= pf.label :full_name, "Nome completo", class: "mb-2 block text-sm font-medium text-slate-700" %>
-          <%= pf.text_field :full_name,
-                            value: pf.object.full_name.presence || session[:sign_up_data]&.dig("full_name"),
-                            class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
-                            placeholder: "Digite seu nome" %>
-        </div>
-
         <div>
           <%= pf.label :birth_date, "Data de nascimento", class: "mb-2 block text-sm font-medium text-slate-700" %>
           <%= pf.date_field :birth_date,

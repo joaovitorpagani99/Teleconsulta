@@ -43,7 +43,7 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     post user_google_oauth2_omniauth_authorize_path(role: "patient")
     follow_redirect!
 
-    post user_registration_url, params: { user: { patient_attributes: { full_name: "Cadastro Google", phone: "11999990000" } } }
+    post user_registration_url, params: { user: { patient_attributes: { phone: "11999990000" } } }
 
     assert_redirected_to patient_root_url
     assert_equal "google-789", User.find_by!(email: "cadastro.google@example.com").uid

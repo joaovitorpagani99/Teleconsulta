@@ -47,7 +47,6 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
         post user_registration_url, params: {
           user: {
             patient_attributes: {
-              full_name: "Novo Paciente",
               phone: "11999990000",
               birth_date: "1990-01-01"
             }
@@ -81,7 +80,6 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
         post user_registration_url, params: {
           user: {
             professional_attributes: {
-              full_name: "Nova Profissional",
               phone: "11999998888",
               crp: "CRP 00/000000",
               specialties: "TCC"
@@ -109,7 +107,6 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     post user_registration_url, params: {
       user: {
         patient_attributes: {
-          full_name: "Paciente Contato",
           phone_country_code: "+351",
           phone: "912345678",
           location: "Rua das Flores, 10, Lisboa",
@@ -134,5 +131,18 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[patient_attributes][phone_country_code]']"
     assert_select "input[name='user[patient_attributes][location]']"
     assert_select "select[name='user[patient_attributes][country]']"
+    assert_select "input[name='user[patient_attributes][full_name]']", 0
+  end
+
+  test "profile name comes from the account step" do
+    post account_users_registration_url, params: {
+      user: { role: "professional", full_name: "Dra. Nome Unico", email: "nome.unico@example.com", password: "123456", password_confirmation: "123456" }
+    }
+
+    post user_registration_url, params: {
+      user: { professional_attributes: { crp: "CRP 06/999111", specialties: "Ansiedade" } }
+    }
+
+    assert_equal "Dra. Nome Unico", User.find_by!(email: "nome.unico@example.com").professional.full_name
   end
 end

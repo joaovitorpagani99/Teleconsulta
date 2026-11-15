@@ -70,8 +70,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def profile_step_params
     permitted = params.require(:user).permit(
-      patient_attributes: %i[full_name phone_country_code phone location country birth_date],
-      professional_attributes: %i[full_name phone_country_code phone location country crp specialties bio session_price_cents]
+      patient_attributes: %i[phone_country_code phone location country birth_date],
+      professional_attributes: %i[phone_country_code phone location country crp specialties bio session_price_cents]
     )
 
     if sign_up_session_data[:role] == "patient" || sign_up_session_data[:role] == :patient
