@@ -33,6 +33,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     ensure_role_profile(resource)
     sync_profile_names(resource)
     resource.professional.published = true if resource.role == "professional"
+    resource.password = Devise.friendly_token if resource.uid.present?
 
     resource.save
     yield resource if block_given?

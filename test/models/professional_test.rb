@@ -5,11 +5,13 @@
 #  id                  :bigint           not null, primary key
 #  audiences           :string           default(""), not null
 #  bio                 :text
+#  country             :string
 #  crp                 :string           not null
 #  full_name           :string           not null
 #  gender              :string           default(""), not null
 #  location            :string
 #  phone               :string
+#  phone_country_code  :string           default("+55"), not null
 #  published           :boolean          default(FALSE), not null
 #  session_price_cents :integer          default(0), not null
 #  specialties         :string           default(""), not null

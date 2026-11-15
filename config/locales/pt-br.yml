@@ -21,6 +21,10 @@ pt-BR:
       last_word_connector: " e "
   app:
     name: "Telemedicina"
+  auth:
+    google:
+      sign_up: "Registre-se usando Google"
+      sign_in: "Entrar com Google"
   contact:
     phone: "Número de telefone"
     phone_country_code: "Código do país"
@@ -55,6 +59,10 @@ pt-BR:
     favorites:
       added: "Psicólogo adicionado aos seus curtidos."
       removed: "Psicólogo removido dos seus curtidos."
+    google:
+      choose_account_type: "Escolha o tipo de conta para concluir o cadastro com o Google."
+      unverified_email: "Seu e-mail do Google ainda não foi verificado."
+      failed: "Não foi possível entrar com o Google. Tente novamente."
     authorization:
       denied: "Voce nao tem permissao para acessar esta pagina."
     appointments:

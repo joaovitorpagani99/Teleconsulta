@@ -6,10 +6,12 @@
 #  associated_conditions  :string           default(""), not null
 #  bio                    :text
 #  birth_date             :date
+#  country                :string
 #  full_name              :string           not null
 #  location               :string
 #  needs_specialized_care :boolean          default(FALSE), not null
 #  phone                  :string
+#  phone_country_code     :string           default("+55"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  user_id                :bigint           not null
