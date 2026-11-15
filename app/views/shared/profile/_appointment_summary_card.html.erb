@@ -2,9 +2,7 @@
   <div class="p-4">
     <div class="flex items-start gap-3">
       <div class="grid h-[66px] w-[66px] place-items-center overflow-hidden rounded-full bg-[#E7F2F1]">
-        <%= image_tag "branding/professional-avatar-placeholder.svg",
-                      alt: "",
-                      class: "h-full w-full object-cover" %>
+        <%= render Ui::AvatarComponent.new(person:, class_name: "h-full w-full object-cover") %>
       </div>
 
       <div class="min-w-0">

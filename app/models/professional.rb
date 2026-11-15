@@ -5,11 +5,13 @@
 #  id                  :bigint           not null, primary key
 #  audiences           :string           default(""), not null
 #  bio                 :text
+#  country             :string
 #  crp                 :string           not null
 #  full_name           :string           not null
 #  gender              :string           default(""), not null
 #  location            :string
 #  phone               :string
+#  phone_country_code  :string           default("+55"), not null
 #  published           :boolean          default(FALSE), not null
 #  session_price_cents :integer          default(0), not null
 #  specialties         :string           default(""), not null
@@ -45,12 +47,20 @@ class Professional < ApplicationRecord
   belongs_to :user
   has_many :appointments, dependent: :destroy
   has_many :conversations, dependent: :destroy
+  has_many :favorites, dependent: :destroy
   has_many :professional_schedules, dependent: :destroy
   has_many :professional_time_offs, dependent: :destroy
 
   scope :listed, -> { where(published: true) }
 
+  has_one_attached :photo do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 256, 256 ]
+  end
+
   validates :full_name, :crp, presence: true
+  validates :photo, photo: true
+  validates :country, inclusion: { in: ContactOptions.country_names }, allow_blank: true
+  validates :phone_country_code, inclusion: { in: ContactOptions::COUNTRIES.map(&:last) }
   validates :user_id, uniqueness: true, allow_nil: true
   validates :crp, uniqueness: true
 
@@ -88,6 +98,12 @@ class Professional < ApplicationRecord
 
   def gender_label
     GENDER_OPTIONS.to_h.invert.fetch(gender, nil)
+  end
+
+  def formatted_phone
+    return if phone.blank?
+
+    "#{phone_country_code} #{phone}"
   end
 
   private

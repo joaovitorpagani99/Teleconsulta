@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
       <div class="flex flex-col gap-5 sm:flex-row">
         <div class="grid h-[167px] w-[183px] place-items-center overflow-hidden rounded-[100px] bg-[#E7F2F1]">
-          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @professional.full_name, class: "h-full w-full object-cover" %>
+          <%= render Ui::AvatarComponent.new(person: @professional, class_name: "h-full w-full object-cover") %>
         </div>
 
         <div class="max-w-[720px] pt-2">
@@ -39,6 +39,7 @@
         <% @active_appointments.each do |appointment| %>
           <%= render "shared/profile/appointment_summary_card",
                      appointment: appointment,
+                     person: appointment.patient,
                      title: appointment.patient.user.full_name,
                      subtitle: "Paciente em acompanhamento",
                      actions: [
@@ -66,8 +67,9 @@
         <% @patients.each do |patient| %>
           <% latest_appointment = patient.appointments.where(professional: @professional).ordered.first %>
           <%= render "shared/profile/person_summary_card",
+                     person: patient,
                      title: patient.user.full_name,
-                     subtitle: patient.phone.presence || "Contato a confirmar",
+                     subtitle: patient.formatted_phone || "Contato a confirmar",
                      metadata: [
                        { label: "Localizacao", value: patient.location.presence || "A definir" },
                        { label: "Ultima sessao", value: latest_appointment ? l(latest_appointment.scheduled_at.to_date, format: :default) : "Sem registro" }

@@ -11,6 +11,7 @@ module Appointments
         status: :cancelled,
         cancelled_at: Time.current
       )
+      AppointmentMailer.with(appointment:, recipient: other_party).cancelled.deliver_later
     end
 
     private
@@ -21,6 +22,10 @@ module Appointments
 
     def actor
       context.actor
+    end
+
+    def other_party
+      actor == appointment.patient.user ? appointment.professional.user : appointment.patient.user
     end
 
     def allowed_to_cancel?

@@ -13,9 +13,44 @@
   body {
     font-family: var(--font-body);
   }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  input[type="submit"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  select,
+  summary,
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  button:not(:disabled):active,
+  input[type="submit"]:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 @layer components {
+  .auth-label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .auth-input {
+    @apply h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1F66D8] focus:ring-2 focus:ring-[#1F66D8]/15;
+  }
+
+  .auth-submit {
+    @apply flex h-12 w-full items-center justify-center rounded-xl bg-[#1F66D8] text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-[#1857ba] hover:shadow-md active:bg-[#14479a];
+  }
+
   .parallax-scene {
     position: relative;
     overflow: hidden;

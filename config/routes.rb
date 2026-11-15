@@ -12,7 +12,8 @@ Rails.application.routes.draw do
   root "home#index"
 
   devise_for :users, controllers: {
-    registrations: "users/registrations"
+    registrations: "users/registrations",
+    omniauth_callbacks: "users/omniauth_callbacks"
   }
 
   devise_scope :user do
@@ -34,6 +35,7 @@ Rails.application.routes.draw do
       patch :cancel, on: :member
     end
     resources :professionals, only: %i[index show] do
+      resource :favorite, only: %i[create destroy]
       resource :appointment, only: %i[new create], controller: "appointments", path: "agendamento", path_names: { new: "" }
     end
   end

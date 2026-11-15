@@ -1,0 +1,6 @@
+<p><%= t("appointment_mailer.cancelled.body", date: l(@appointment.scheduled_at, format: :long)) %></p>
+<% if @recipient == @appointment.patient.user %>
+  <p><%= link_to t("appointment_mailer.open"), patient_appointment_url(@appointment) %></p>
+<% else %>
+  <p><%= link_to t("appointment_mailer.open"), professional_appointment_url(@appointment) %></p>
+<% end %>

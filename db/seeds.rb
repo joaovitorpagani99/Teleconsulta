@@ -1,6 +1,3 @@
-# Seeds for production demo data.
-# Keep this idempotent and safe to run multiple times.
-
 def upsert_professional!(attrs)
   user = User.find_or_initialize_by(email: attrs.fetch(:email))
   user.full_name = attrs.fetch(:full_name)
@@ -23,7 +20,15 @@ def upsert_professional!(attrs)
 
   user.save!
 
+  attach_seed_photo!(user.professional, attrs.fetch(:email))
   ensure_default_schedule_for!(user.professional)
+end
+
+def attach_seed_photo!(person, email)
+  path = Rails.root.join("db/seeds/photos/#{email.split("@").first}.png")
+  return if person.photo.attached? || !path.exist?
+
+  person.photo.attach(io: path.open, filename: path.basename.to_s, content_type: "image/png")
 end
 
 def ensure_default_schedule_for!(professional)

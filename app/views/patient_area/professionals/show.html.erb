@@ -46,9 +46,7 @@
             <div class="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
               <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
                 <div class="h-28 w-28 shrink-0 overflow-hidden rounded-[30px] border-[6px] border-white bg-[#E7F2F1] shadow-[0_24px_60px_rgba(84,136,255,0.16)] sm:h-32 sm:w-32">
-                  <%= image_tag "branding/professional-avatar-placeholder.svg",
-                                alt: "Foto ficticia de perfil de #{@professional.full_name}",
-                                class: "h-full w-full object-cover" %>
+                  <%= render Ui::AvatarComponent.new(person: @professional, class_name: "h-full w-full object-cover") %>
                 </div>
 
                 <div class="max-w-[680px]">
@@ -86,6 +84,17 @@
               </div>
 
               <div class="flex items-center gap-3 self-start xl:pt-1">
+                <% if @favorited %>
+                  <%= render Ui::ButtonComponent.new(url: patient_professional_favorite_path(@professional), method: :delete, variant: :danger_soft, size: :sm, pill: true, aria: { label: t("patient_area.favorites.remove") }) do %>
+                    <%= heroicon "heart", variant: :solid, options: { class: "mr-2 h-5 w-5" } %>
+                    <%= t("patient_area.favorites.favorited") %>
+                  <% end %>
+                <% else %>
+                  <%= render Ui::ButtonComponent.new(url: patient_professional_favorite_path(@professional), method: :post, variant: :secondary, size: :sm, pill: true, aria: { label: t("patient_area.favorites.add") }) do %>
+                    <%= heroicon "heart", variant: :outline, options: { class: "mr-2 h-5 w-5" } %>
+                    <%= t("patient_area.favorites.favorite") %>
+                  <% end %>
+                <% end %>
                 <% [
                   [ "phone", @professional.phone.present? ? "Contato disponivel" : "Contato sera liberado no agendamento" ],
                   [ "chat-bubble-left-right", "Resposta humanizada" ],
@@ -111,7 +120,7 @@
               <div class="rounded-[24px] border border-slate-100 bg-[#F8FBFF] p-5">
                 <p class="font-[Inter] text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Contato</p>
                 <p class="mt-3 font-[Poppins] text-xl font-semibold text-[#16364A]">
-                  <%= @professional.phone.presence || "A combinar" %>
+                  <%= @professional.formatted_phone || "A combinar" %>
                 </p>
                 <p class="mt-2 text-sm leading-6 text-slate-500">Voce recebe os detalhes completos ao confirmar o agendamento.</p>
               </div>

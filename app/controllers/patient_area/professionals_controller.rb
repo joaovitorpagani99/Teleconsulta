@@ -15,11 +15,13 @@ class PatientArea::ProfessionalsController < PatientArea::BaseController
     end
   end
 
-  def show; end
+  def show
+    @favorited = current_user.patient.favorites.exists?(professional: @professional)
+  end
 
   private
 
   def set_professional
-    @professional = Professional.listed.find(params[:id])
+    @professional = policy_scope(Professional).find(params[:id])
   end
 end

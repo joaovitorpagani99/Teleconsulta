@@ -27,7 +27,7 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Salvar Alteracoes", response.body
-    assert_match "Condicoes associadas", response.body
+    assert_match "Objetivos terapêuticos", response.body
   end
 
   test "updates patient profile" do
@@ -61,5 +61,19 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Goiania, GO", patient.location
     assert patient.needs_specialized_care?
     assert_equal "Ansiedade, Autismo", patient.associated_conditions
+  end
+
+  test "uploads a profile photo" do
+    sign_in users(:patient_user)
+
+    patch patient_profile_url, params: {
+      user: {
+        full_name: users(:patient_user).full_name,
+        patient_attributes: { photo: fixture_file_upload("avatar.png", "image/png") }
+      }
+    }
+
+    assert_redirected_to patient_profile_path
+    assert patients(:camila).reload.photo.attached?
   end
 end

@@ -2,14 +2,17 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
   before_action :set_appointment, only: %i[show accept cancel]
 
   def index
-    @appointments = current_user.professional.appointments.includes(:patient).ordered
+    @appointments = policy_scope(Appointment).includes(:patient).ordered
     @active_tab = allowed_tabs.include?(params[:tab]) ? params[:tab] : "upcoming"
   end
 
   def show
+    authorize @appointment
   end
 
   def accept
+    authorize @appointment
+
     result = Appointments::Accept.call(appointment: @appointment, actor: current_user)
 
     if result.success?
@@ -20,6 +23,8 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
   end
 
   def cancel
+    authorize @appointment
+
     result = Appointments::Cancel.call(appointment: @appointment, actor: current_user)
 
     if result.success?
@@ -36,6 +41,6 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
   end
 
   def set_appointment
-    @appointment = current_user.professional.appointments.includes(patient: :user).find(params[:id])
+    @appointment = policy_scope(Appointment).includes(patient: :user).find(params[:id])
   end
 end

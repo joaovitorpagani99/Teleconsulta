@@ -1,35 +1,7 @@
 <% content_for :title, "Meu perfil" %>
 
 <div class="mx-auto w-full max-w-[1220px] space-y-14">
-  <section class="rounded-[20px] border-2 border-[#407BFF] bg-white px-8 py-8 shadow-[0_12px_40px_rgba(15,23,42,0.06)]">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-      <div class="flex flex-col gap-5 sm:flex-row">
-        <div class="grid h-[167px] w-[183px] place-items-center overflow-hidden rounded-[100px] bg-[#E7F2F1]">
-          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @patient.full_name, class: "h-full w-full object-cover" %>
-        </div>
-
-        <div class="max-w-[720px] pt-2">
-          <h1 class="font-[Poppins] text-[26px] font-semibold text-black"><%= @patient.full_name %></h1>
-          <p class="mt-4 max-w-[720px] font-[Poppins] text-[18px] font-light leading-9 text-black">
-            <%= @patient.bio.presence || "Espaco reservado para a sua apresentacao pessoal, contexto atual e objetivos que deseja acompanhar ao longo do cuidado." %>
-          </p>
-
-          <div class="mt-5 flex flex-wrap gap-3">
-            <% (@patient.associated_conditions_list.presence || ["Acompanhamento", "Bem-estar"]).each do |condition| %>
-              <span class="inline-flex items-center justify-center rounded-full bg-[#407BFF] px-8 py-3 text-[10px] font-medium text-[#E7F2F1]">
-                <%= condition %>
-              </span>
-            <% end %>
-          </div>
-        </div>
-      </div>
-
-      <%= link_to edit_patient_profile_path, class: "inline-flex items-center gap-2 pt-1 text-lg font-light text-[#8692A6] transition hover:text-[#1565D8]" do %>
-        <%= heroicon "pencil-square", variant: :outline, options: { class: "h-6 w-6" } %>
-        Editar Perfil
-      <% end %>
-    </div>
-  </section>
+  <%= render "patient_area/profiles/summary", patient: @patient %>
 
   <section>
     <h2 class="font-[Poppins] text-[32px] font-bold text-[#1A1A1A]">Minhas consultas agendadas</h2>
@@ -39,6 +11,7 @@
         <% @active_appointments.each do |appointment| %>
           <%= render "shared/profile/appointment_summary_card",
                      appointment: appointment,
+                     person: appointment.professional,
                      title: appointment.professional.full_name,
                      subtitle: appointment.professional.specialty_list.first || "Psicologia online",
                      actions: [
@@ -66,10 +39,11 @@
       <div class="mt-8 grid gap-8 xl:grid-cols-3">
         <% @psychologists.each do |professional| %>
           <%= render "shared/profile/person_summary_card",
+                     person: professional,
                      title: professional.full_name,
                      subtitle: professional.specialty_list.first || "Psicologia online",
                      metadata: [
-                       { label: "Contato", value: professional.phone.presence || "A combinar" },
+                       { label: "Contato", value: professional.formatted_phone || "A combinar" },
                        { label: "CRP", value: professional.crp }
                      ],
                      actions: [

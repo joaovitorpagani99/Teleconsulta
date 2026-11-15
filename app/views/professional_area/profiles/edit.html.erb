@@ -5,7 +5,7 @@
     <div class="relative h-[220px] bg-[#66BFD2]">
       <div class="absolute left-1/2 top-8 flex -translate-x-1/2 flex-col items-center">
         <div class="grid h-[194px] w-[194px] place-items-center overflow-hidden rounded-full bg-white/10 shadow-lg">
-          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @professional.full_name, class: "h-full w-full object-cover" %>
+          <%= render Ui::AvatarComponent.new(person: @professional, class_name: "h-full w-full object-cover") %>
         </div>
       </div>
     </div>
@@ -20,6 +20,12 @@
 
         <%= form.fields_for :professional, @professional do |professional_fields| %>
           <%= professional_fields.hidden_field :id %>
+
+          <div class="mb-6">
+            <%= professional_fields.label :photo, t("profiles.photo.label"), class: "mb-2 block text-[16px] text-black/80" %>
+            <%= professional_fields.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[#E7F2F1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#16364A]" %>
+            <p class="mt-2 text-sm text-slate-500"><%= t("profiles.photo.hint") %></p>
+          </div>
 
           <div class="grid gap-x-[67px] gap-y-6 lg:grid-cols-2">
             <div>
@@ -46,21 +52,7 @@
               </div>
             </div>
 
-            <div>
-              <label class="mb-2 block text-[16px] text-black/80">Telefone:</label>
-              <div class="relative">
-                <%= professional_fields.telephone_field :phone, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
-                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-2 block text-[16px] text-black/80">Localizacao:</label>
-              <div class="relative">
-                <%= professional_fields.text_field :location, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
-                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
-              </div>
-            </div>
+            <%= render "shared/profile/contact_fields", fields: professional_fields %>
 
             <div>
               <label class="mb-2 block text-[16px] text-black/80">CRP:</label>

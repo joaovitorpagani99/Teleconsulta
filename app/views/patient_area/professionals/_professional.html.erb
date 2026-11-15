@@ -3,9 +3,7 @@
     <div class="flex items-start justify-between gap-4">
       <div class="flex items-center gap-4">
         <div class="h-20 w-20 overflow-hidden rounded-[24px] border border-white bg-white shadow-[0_12px_30px_rgba(84,136,255,0.12)]">
-          <%= image_tag "branding/professional-avatar-placeholder.svg",
-                        alt: "Foto ficticia de perfil de #{professional.full_name}",
-                        class: "h-full w-full object-cover" %>
+          <%= render Ui::AvatarComponent.new(person: professional, class_name: "h-full w-full object-cover") %>
         </div>
 
         <div>

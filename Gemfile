@@ -81,3 +81,6 @@ gem "ransack"
 
 # One-off deployment tasks that run once after deploy [https://github.com/theSteveMitchell/after_party]
 gem "after_party"
+
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 2.0"

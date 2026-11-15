@@ -15,7 +15,7 @@ class Ui::ButtonComponent < ViewComponent::Base
   end
 
   def classes
-    base = "inline-flex items-center justify-center font-semibold transition focus:outline-none"
+    base = "inline-flex items-center justify-center font-semibold transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F66D8]/40"
     base = "#{base} w-full" if @full_width
     base = "#{base} #{@pill ? "rounded-[100px]" : "rounded-xl"}"
     base = "#{base} #{size_classes}"

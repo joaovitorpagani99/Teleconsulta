@@ -11,7 +11,7 @@ class ProfessionalArea::DashboardControllerTest < ActionDispatch::IntegrationTes
 
     get professional_root_url
     assert_redirected_to patient_root_url
-    assert_equal "Esta area e exclusiva para profissionais.", flash[:alert]
+    assert_equal "Voce nao tem permissao para acessar esta pagina.", flash[:alert]
   end
 
   test "lists upcoming appointments with the patient name" do

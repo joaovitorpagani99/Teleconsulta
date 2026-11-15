@@ -12,20 +12,20 @@ class VideoRoomChannel < ApplicationCable::Channel
     @appointment = Appointment.find_by(id: params[:appointment_id])
     @client_id = params[:client_id].to_s.first(128).presence || connection_identifier
 
-    return reject unless @appointment&.video_room_participant?(current_user)
+    return reject unless participant?
 
     stream_for @appointment
     broadcast_presence("participant_joined")
   end
 
   def unsubscribed
-    return unless @appointment&.video_room_participant?(current_user)
+    return unless participant?
 
     broadcast_presence("participant_left")
   end
 
   def receive(data)
-    return unless @appointment&.video_room_participant?(current_user)
+    return unless participant?
     return unless ALLOWED_MESSAGE_TYPES.include?(data["type"])
     return if data.to_json.bytesize > MAX_SIGNAL_BYTES
 
@@ -41,6 +41,10 @@ class VideoRoomChannel < ApplicationCable::Channel
   end
 
   private
+
+  def participant?
+    @appointment.present? && AppointmentPolicy.new(current_user, @appointment).video_room?
+  end
 
   def broadcast_presence(type)
     VideoRoomChannel.broadcast_to(

@@ -1,0 +1,10 @@
+<div class="my-5 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-400">
+  <span class="h-px flex-1 bg-slate-200"></span>
+  <%= t("auth.or") %>
+  <span class="h-px flex-1 bg-slate-200"></span>
+</div>
+
+<%= render Ui::ButtonComponent.new(url:, method: :post, variant: :secondary, full_width: true, form: { data: { turbo: false } }) do %>
+  <%= image_tag "google-logo.svg", alt: "", class: "mr-3 h-5 w-5" %>
+  <%= label %>
+<% end %>

@@ -3,11 +3,17 @@ pt-BR:
     attributes:
       message:
         body: "Mensagem"
+      patient:
+        photo: "Foto"
+      professional:
+        photo: "Foto"
   errors:
     messages:
       blank: "não pode ficar em branco"
       too_long: "é muito longa (máximo: %{count} caracteres)"
       taken: "já está em uso"
+      photo_content_type: "deve ser uma imagem JPG, PNG ou WEBP"
+      photo_too_large: "deve ter no máximo 2 MB"
   support:
     array:
       words_connector: ", "
@@ -15,15 +21,121 @@ pt-BR:
       last_word_connector: " e "
   app:
     name: "Telemedicina"
+  auth:
+    or: "ou"
+    back: "Voltar"
+    google:
+      sign_up: "Registre-se usando Google"
+      sign_in: "Entrar com Google"
+    sign_in:
+      title: "Bem-vindo de volta!"
+      subtitle: "Entre com seu e-mail e senha. O sistema identifica se a conta é de paciente ou profissional."
+      forgot: "Esqueceu a senha?"
+      remember_me: "Lembrar de mim"
+      submit: "Entrar"
+      no_account: "Não tem uma conta?"
+      link: "Entrar"
+    sign_up:
+      link: "Cadastre-se"
+      have_account: "Já tem uma conta?"
+      step: "Etapa %{current} de %{total}"
+      terms: "Eu concordo com os termos e condições"
+      continue: "Continuar cadastro"
+      finish: "Salvar e continuar"
+      choose:
+        title: "Junte-se a nós!"
+        subtitle: "Para começar, diga qual tipo de conta você quer abrir."
+        patient: "Paciente"
+        patient_hint: "Para encontrar psicólogos e acompanhar suas consultas."
+        professional: "Psicólogo"
+        professional_hint: "Para atender pacientes on-line."
+      account:
+        patient_title: "Crie sua conta de paciente"
+        patient_subtitle: "Primeiro, os dados de acesso. Na próxima etapa você informa data de nascimento, telefone, endereço e país."
+        professional_title: "Crie sua conta profissional"
+        professional_subtitle: "Primeiro, os dados de acesso. Na próxima etapa você informa CRP, especialidades, telefone, endereço e país."
+      profile:
+        title: "Complete seu perfil"
+        subtitle: "Para fins de regulamentação do setor, seus dados são necessários."
+    fields:
+      full_name: "Nome completo"
+      full_name_placeholder: "Digite seu nome completo"
+      professional_name: "Nome profissional"
+      professional_name_placeholder: "Nome que aparecerá no perfil"
+      email: "E-mail"
+      email_placeholder: "Digite seu e-mail"
+      password: "Crie uma senha"
+      password_placeholder: "Mínimo de 6 caracteres"
+      password_confirmation: "Confirme a senha"
+      password_confirmation_placeholder: "Repita a senha"
+      password_sign_in: "Senha"
+      password_sign_in_placeholder: "Digite sua senha"
+      crp: "CRP"
+      crp_placeholder: "Ex.: CRP 06/123456"
+      specialties: "Especialidades"
+      specialties_placeholder: "Ex.: Ansiedade, TCC"
+      birth_date: "Data de nascimento"
+  appointments:
+    cancel_dialog:
+      message: "O horário será liberado na agenda. Essa ação não pode ser desfeita."
+  appointment_mailer:
+    open: "Ver consulta"
+    requested:
+      subject: "Nova solicitação de consulta"
+      body: "%{patient} solicitou uma consulta para %{date}. Acesse a plataforma para aceitar ou recusar."
+    rescheduled:
+      subject: "Consulta reagendada"
+      body: "%{patient} pediu para reagendar a consulta para %{date}. A consulta aguarda sua confirmação."
+    accepted:
+      subject: "Sua consulta foi confirmada"
+      body: "%{professional} confirmou sua consulta de %{date}."
+    cancelled:
+      subject: "Consulta cancelada"
+      body: "A consulta de %{date} foi cancelada."
+  contact:
+    phone: "Número de telefone"
+    phone_country_code: "Código do país"
+    phone_placeholder: "Digite seu telefone"
+    address: "Endereço"
+    address_placeholder: "Rua, número, cidade e estado"
+    country: "País de residência"
+    country_prompt: "Selecione o país"
+  profiles:
+    photo:
+      label: "Foto de perfil:"
+      hint: "JPG, PNG ou WEBP com até 2 MB."
+  ui:
+    avatar:
+      alt: "Foto de perfil de %{name}"
   patient_area:
+    goals:
+      selected: "Você selecionou o objetivo: %{goals}."
+      none_selected: "Escolha seus objetivos em Editar Perfil para personalizar o acompanhamento."
+      empty: "Nenhum objetivo selecionado ainda."
+    favorites:
+      title: "Meus psicólogos curtidos"
+      subtitle: "Acesse e veja seus favoritos"
+      empty: "Você ainda não curtiu nenhum psicólogo. Use o coração no perfil do profissional."
+      favorite: "Curtir"
+      favorited: "Curtido"
+      add: "Curtir este psicólogo"
+      remove: "Remover dos curtidos"
+      profile: "Perfil"
+      book: "Agendar"
     professionals:
       found:
         one: "profissional encontrado"
         other: "profissionais encontrados"
   flash:
-    areas:
-      patients_only: "Esta area e exclusiva para pacientes."
-      professionals_only: "Esta area e exclusiva para profissionais."
+    favorites:
+      added: "Psicólogo adicionado aos seus curtidos."
+      removed: "Psicólogo removido dos seus curtidos."
+    google:
+      choose_account_type: "Escolha o tipo de conta para concluir o cadastro com o Google."
+      unverified_email: "Seu e-mail do Google ainda não foi verificado."
+      failed: "Não foi possível entrar com o Google. Tente novamente."
+    authorization:
+      denied: "Voce nao tem permissao para acessar esta pagina."
     appointments:
       requested: "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
       reschedule_requested: "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
@@ -75,4 +187,5 @@ pt-BR:
   time:
     formats:
       short: "%d/%m/%Y às %H:%M"
+      long: "%d de %B de %Y às %H:%M"
       slot: "%H:%M"

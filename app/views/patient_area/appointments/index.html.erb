@@ -82,9 +82,7 @@
               <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-start gap-4">
                   <div class="grid h-16 w-16 place-items-center rounded-[22px] bg-[#FFF7E8]">
-                    <%= image_tag "branding/professional-avatar-placeholder.svg",
-                                  alt: "Foto ficticia de perfil de #{appointment.professional.full_name}",
-                                  class: "h-12 w-12 object-cover" %>
+                    <%= render Ui::AvatarComponent.new(person: appointment.professional, class_name: "h-12 w-12 object-cover") %>
                   </div>
 
                   <div>
@@ -134,9 +132,7 @@
               <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-start gap-4">
                   <div class="grid h-16 w-16 place-items-center rounded-[22px] bg-[#E7F2F1]">
-                    <%= image_tag "branding/professional-avatar-placeholder.svg",
-                                  alt: "Foto ficticia de perfil de #{appointment.professional.full_name}",
-                                  class: "h-12 w-12 object-cover" %>
+                    <%= render Ui::AvatarComponent.new(person: appointment.professional, class_name: "h-12 w-12 object-cover") %>
                   </div>
 
                   <div>
@@ -214,9 +210,7 @@
               <div class="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-start gap-4">
                   <div class="grid h-16 w-16 place-items-center rounded-[22px] bg-white">
-                    <%= image_tag "branding/professional-avatar-placeholder.svg",
-                                  alt: "Foto ficticia de perfil de #{appointment.professional.full_name}",
-                                  class: "h-12 w-12 object-cover opacity-75" %>
+                    <%= render Ui::AvatarComponent.new(person: appointment.professional, class_name: "h-12 w-12 object-cover opacity-75") %>
                   </div>
 
                   <div>

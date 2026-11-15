@@ -14,9 +14,7 @@
         <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div class="flex items-start gap-4">
             <div class="grid h-20 w-20 place-items-center rounded-[24px] bg-[#E7F2F1]">
-              <%= image_tag "branding/professional-avatar-placeholder.svg",
-                            alt: "Foto ficticia de perfil de #{@appointment.professional.full_name}",
-                            class: "h-14 w-14 object-cover" %>
+              <%= render Ui::AvatarComponent.new(person: @appointment.professional, class_name: "h-14 w-14 object-cover") %>
             </div>
 
             <div>
@@ -116,7 +114,7 @@
             <%= render Ui::ConfirmDialogComponent.new(
               trigger_label: @appointment.status_pending_acceptance? ? "Cancelar solicitacao" : "Cancelar consulta",
               title: "Cancelar esta consulta?",
-              message: "O horario sera liberado na agenda. Essa acao nao pode ser desfeita.",
+              message: t("appointments.cancel_dialog.message"),
               confirm_label: "Sim, cancelar",
               url: cancel_patient_appointment_path(@appointment)
             ) %>

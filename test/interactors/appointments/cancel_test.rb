@@ -2,6 +2,8 @@ require "test_helper"
 
 module Appointments
   class CancelTest < ActiveSupport::TestCase
+    include ActionMailer::TestHelper
+
     test "allows patient to cancel own appointment" do
       appointment = appointments(:camila_helena)
 
@@ -39,6 +41,14 @@ module Appointments
 
       assert result.success?
       assert appointment.reload.status_cancelled?
+    end
+
+    test "cancelling by the patient emails the professional" do
+      appointment = appointments(:camila_juliana)
+
+      assert_enqueued_email_with AppointmentMailer, :cancelled, params: { appointment: appointment, recipient: appointment.professional.user } do
+        Cancel.call(appointment: appointment, actor: appointment.patient.user)
+      end
     end
   end
 end

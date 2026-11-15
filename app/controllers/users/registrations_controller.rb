@@ -2,9 +2,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
   before_action :configure_sign_up_params, only: :create
 
   def new
-    build_resource(sign_up_session_data)
-    requested_role = params[:role].presence || session[:sign_up_data]&.dig("role")
-    resource.role ||= normalize_role(requested_role) if requested_role.present?
+    build_resource(sign_up_session_data.except(:role))
+    resource.role = normalize_role(params[:role]) if params[:role].present?
     respond_with resource
   end
 
@@ -33,6 +32,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     ensure_role_profile(resource)
     sync_profile_names(resource)
     resource.professional.published = true if resource.role == "professional"
+    resource.password = Devise.friendly_token if resource.uid.present?
 
     resource.save
     yield resource if block_given?
@@ -69,8 +69,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def profile_step_params
     permitted = params.require(:user).permit(
-      patient_attributes: %i[full_name phone birth_date],
-      professional_attributes: %i[full_name phone crp specialties bio session_price_cents]
+      patient_attributes: %i[phone_country_code phone location country birth_date],
+      professional_attributes: %i[phone_country_code phone location country crp specialties bio session_price_cents]
     )
 
     if sign_up_session_data[:role] == "patient" || sign_up_session_data[:role] == :patient
