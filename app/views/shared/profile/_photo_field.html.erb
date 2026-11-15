@@ -1,0 +1,25 @@
+<div class="mb-6" data-controller="photo-cropper">
+  <%= fields.label :photo, t("profiles.photo.label"), class: "mb-2 block text-[16px] text-black/80" %>
+  <%= fields.file_field :photo,
+                        accept: "image/jpeg,image/png,image/webp",
+                        class: "block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[#E7F2F1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#16364A]",
+                        data: { photo_cropper_target: "input", action: "change->photo-cropper#load" } %>
+  <p class="mt-2 text-sm text-slate-500"><%= t("profiles.photo.hint") %></p>
+
+  <div data-photo-cropper-target="editor" class="mt-4 hidden flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+    <div
+      data-photo-cropper-target="stage"
+      data-action="pointerdown->photo-cropper#startDrag pointermove->photo-cropper#drag pointerup->photo-cropper#endDrag pointercancel->photo-cropper#endDrag"
+      class="relative h-56 w-56 shrink-0 cursor-grab touch-none select-none overflow-hidden rounded-full bg-slate-100 ring-4 ring-[#E7F2F1] active:cursor-grabbing">
+      <img data-photo-cropper-target="image" alt="" draggable="false" class="pointer-events-none absolute left-1/2 top-1/2 max-w-none origin-center">
+    </div>
+
+    <div class="w-full max-w-xs space-y-2">
+      <p class="text-sm text-slate-600"><%= t("profiles.photo.crop_hint") %></p>
+      <label class="block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+        <%= t("profiles.photo.zoom") %>
+        <input type="range" min="1" max="3" step="0.01" value="1" data-photo-cropper-target="zoom" data-action="input->photo-cropper#zoomTo change->photo-cropper#crop" class="mt-2 w-full">
+      </label>
+    </div>
+  </div>
+</div>

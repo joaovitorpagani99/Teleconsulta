@@ -53,6 +53,8 @@ class Professional < ApplicationRecord
   has_many :professional_schedules, dependent: :destroy
   has_many :professional_time_offs, dependent: :destroy
 
+  accepts_nested_attributes_for :professional_schedules
+
   scope :listed, -> { where(published: true) }
 
   has_one_attached :photo do |attachable|

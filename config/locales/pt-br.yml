@@ -1,10 +1,64 @@
 pt-BR:
   activerecord:
+    errors:
+      models:
+        appointment:
+          attributes:
+            base:
+              patient_required: "Paciente obrigatório."
+              professional_required: "Profissional obrigatório."
+              appointment_required: "Consulta obrigatória."
+              scheduled_at_required: "Data e horário obrigatórios."
+              invalid_scheduled_at: "Data e horário inválidos."
+              scheduled_at_in_past: "Escolha um horário futuro para a consulta."
+              appointment_cancelled: "Não é possível reagendar uma consulta cancelada."
+              schedule_not_available: "O profissional não atende nesse dia."
+              outside_working_hours: "O horário escolhido está fora do expediente."
+              during_lunch_break: "Esse horário coincide com a pausa de almoço do profissional."
+              invalid_slot: "Esse horário não faz parte da agenda disponível."
+              blocked_time: "Esse horário está indisponível para o profissional."
+              slot_unavailable: "Esse horário acabou de ser reservado. Escolha outro."
+              patient_busy: "Você já tem outra consulta nesse horário. Escolha outro."
+            scheduled_at:
+              in_the_past: "deve ser no futuro"
+              overlaps_professional_appointment: "conflita com outra consulta do profissional"
+            ends_at:
+              after_start: "deve ser maior que o horário inicial"
+        professional_schedule:
+          attributes:
+            base:
+              lunch_outside_working_hours: "o horário de almoço deve estar dentro do expediente"
+            ends_at:
+              after_start: "deve ser maior que o horário inicial"
+            lunch_starts_at:
+              required_with_lunch: "deve estar presente"
+            lunch_ends_at:
+              required_with_lunch: "deve estar presente"
+              after_lunch_start: "deve ser maior que o início do almoço"
+        professional_time_off:
+          attributes:
+            ends_at:
+              after_start: "deve ser maior que o início do bloqueio"
+        message:
+          attributes:
+            sender:
+              not_a_participant: "precisa participar da conversa"
+        conversation:
+          attributes:
+            base:
+              appointment_required: "precisa de uma consulta relacionada entre paciente e profissional"
     attributes:
       message:
         body: "Mensagem"
       patient:
         photo: "Foto"
+      professional_schedule:
+        starts_at: "Início do expediente"
+        ends_at: "Fim do expediente"
+        lunch_starts_at: "Início do almoço"
+        lunch_ends_at: "Fim do almoço"
+        slot_duration_minutes: "Duração da sessão"
+        break_duration_minutes: "Intervalo"
       professional:
         photo: "Foto"
         instagram_url: "Instagram"
@@ -88,13 +142,42 @@ pt-BR:
       message: "O horário será liberado na agenda. Essa ação não pode ser desfeita."
       confirm: "Sim, cancelar"
     accepted_chat_message: "Consulta confirmada para %{scheduled_at}. Até lá!"
-    errors:
-      patient_busy: "Você já tem outra consulta nesse horário. Escolha outro."
+    statuses:
+      scheduled: "Agendada"
+      cancelled: "Cancelada"
+      pending_acceptance: "Aguardando confirmação"
+    session_modes:
+      video_call: "Ligação de vídeo"
+      phone_call: "Ligação telefônica"
+    video_room:
+      join: "Entrar no chat de vídeo"
+      test: "Entrar agora para testar"
+      live_hint: "A sala já está liberada para a consulta."
+      test_hint: "Você pode testar câmera, áudio e conexão antes do horário."
     technical_issue:
       report: "Relatar problema técnico"
       message: "Estou com um problema técnico na sala de vídeo da consulta de %{scheduled_at}."
       sent: "Aviso enviado pelo chat de mensagens."
   dashboard:
+    greeting: "%{greeting}, %{name}!"
+    upcoming: "Próximas consultas"
+    sessions_done: "Você realizou"
+    sessions:
+      one: "%{count} sessão"
+      other: "%{count} sessões"
+    professional:
+      subtitle: "Aqui está o resumo da sua agenda"
+      pending_title: "Solicitações aguardando aceite"
+      pending_message_html:
+        one: "Você tem <strong>1</strong> solicitação de consulta aguardando confirmação."
+        other: "Você tem <strong>%{count}</strong> solicitações de consulta aguardando confirmação."
+      open_schedule: "Abrir agenda"
+      empty: "Você ainda não tem nenhuma consulta em sua agenda."
+      empty_button: "Ver minha agenda"
+    patient:
+      empty: "Você não tem nenhuma consulta agendada!"
+      empty_button: "Encontrar meu Psicólogo"
+      specialty_fallback: "Psicologia online"
     accept: "Aceitar"
     message: "Mensagem"
     professional_profile: "Ver perfil"
@@ -186,10 +269,78 @@ pt-BR:
     photo:
       label: "Foto de perfil:"
       hint: "JPG, PNG ou WEBP com até 5 MB."
+      crop_hint: "Arraste a foto para enquadrar o rosto no círculo e use o zoom para aproximar. É assim que ela vai aparecer."
+      zoom: "Zoom"
   ui:
     avatar:
       alt: "Foto de perfil de %{name}"
+    search:
+      label: "Buscar"
+      submit: "Aplicar filtro"
+    sidebar:
+      expand: "Expandir menu"
+      collapse: "Recolher menu"
+  video_rooms:
+    room:
+      title: "Sala de vídeo"
+      heading: "Consulta com %{name}"
+      schedule: "%{date}, das %{starts_at} às %{ends_at}"
+      testing_notice: "Fora do horário da consulta: use para testar câmera, áudio e conexão."
+      waiting_hint: "A chamada começa assim que a outra pessoa entrar na sala."
+      waiting_status: "Aguardando a entrada do outro participante..."
+      camera_off: "Câmera desligada"
+      you: "Você"
+      replaced_title: "Você entrou nesta consulta em outro dispositivo"
+      replaced_message: "A chamada continua por lá. Esta tela foi desconectada para não duplicar áudio e vídeo."
+      back_to_appointment: "Voltar para a consulta"
+      enable_audio: "Ativar som da chamada"
+      mute_microphone: "Desligar microfone"
+      turn_off_camera: "Desligar camera"
+      fullscreen: "Tela cheia"
+      leave: "Sair da consulta"
+      chat_title: "Chat da consulta"
+      chat_hint: "Vai direto entre vocês dois, sem passar pelo servidor. Nada fica salvo e tudo some quando você sai da sala."
+      chat_empty: "Nenhuma mensagem ainda."
+      chat_input: "Mensagem para o chat da consulta"
+      chat_placeholder: "O chat abre quando a chamada conectar"
+      send: "Enviar mensagem"
+  greetings:
+    morning: "Bom dia"
+    afternoon: "Boa tarde"
+    evening: "Boa noite"
+  messages:
+    activity:
+      weeks: "%{count}sem"
+    counterpart:
+      patient_fallback: "Paciente em acompanhamento"
+    roles:
+      professional: "Psicólogo"
+      patient: "Paciente"
+    composer:
+      placeholder: "Digite a mensagem"
+    preview:
+      empty: "Nenhuma mensagem ainda. Use o campo abaixo para começar a conversa."
+      pending_acceptance: "Solicitação vinculada a consulta aguardando confirmação."
+      cancelled: "A última consulta foi cancelada, mas o histórico segue aqui."
+      scheduled: "Sessão prevista para %{scheduled_at}."
   professional_area:
+    schedule:
+      menu: "Horários"
+      title: "Horários de atendimento"
+      subtitle: "Marque os dias em que você atende e ajuste o expediente, o almoço, a duração de cada sessão e o intervalo entre elas. A lista de horários abaixo de cada dia mostra exatamente o que o paciente vai ver para agendar."
+      works_this_day: "Atendo neste dia"
+      closed: "Sem atendimento neste dia."
+      no_slots: "Nenhum horário cabe nesse expediente. Aumente o expediente ou diminua a sessão."
+      preview: "Horários oferecidos:"
+      footnote: "Deixe os dois campos de almoço vazios se não houver pausa para almoço. Consultas já marcadas continuam valendo mesmo que você mude o horário."
+      save: "Salvar horários"
+      fields:
+        starts_at: "Início"
+        ends_at: "Fim"
+        lunch_starts_at: "Almoço começa"
+        lunch_ends_at: "Almoço termina"
+        slot_duration_minutes: "Sessão (min)"
+        break_duration_minutes: "Intervalo (min)"
     profile:
       instagram: "Instagram:"
       linkedin: "LinkedIn:"
@@ -199,6 +350,7 @@ pt-BR:
       none_selected: "Escolha seus objetivos em Editar Perfil para personalizar o acompanhamento."
       empty: "Nenhum objetivo selecionado ainda."
     favorites:
+      filter: "Somente psicólogos curtidos"
       title: "Meus psicólogos curtidos"
       subtitle: "Acesse e veja seus favoritos"
       empty: "Você ainda não curtiu nenhum psicólogo. Use o coração no perfil do profissional."
@@ -213,6 +365,8 @@ pt-BR:
         one: "profissional encontrado"
         other: "profissionais encontrados"
   flash:
+    schedules:
+      updated: "Horários de atendimento atualizados."
     favorites:
       added: "Psicólogo adicionado aos seus curtidos."
       removed: "Psicólogo removido dos seus curtidos."
@@ -262,11 +416,11 @@ pt-BR:
     day_names:
       - Domingo
       - Segunda-feira
-      - Terca-feira
+      - Terça-feira
       - Quarta-feira
       - Quinta-feira
       - Sexta-feira
-      - Sabado
+      - Sábado
     formats:
       default: "%d/%m/%Y"
       short: "%d/%m/%Y"

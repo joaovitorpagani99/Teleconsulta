@@ -1,19 +1,19 @@
-<% content_for :title, "Sala de video" %>
+<% content_for :title, t("video_rooms.room.title") %>
 
 <div class="mx-auto w-full max-w-[1320px]">
   <div class="mb-6 flex flex-wrap items-start justify-between gap-6">
     <div>
-      <p class="font-[Inter] text-sm font-medium uppercase tracking-[0.16em] text-slate-400">Sala de video</p>
-      <h1 class="mt-2 font-[Poppins] text-[34px] font-bold leading-tight text-[#16364A] md:text-[42px]">Consulta com <%= counterpart_name %></h1>
+      <p class="font-[Inter] text-sm font-medium uppercase tracking-[0.16em] text-slate-400"><%= t("video_rooms.room.title") %></p>
+      <h1 class="mt-2 font-[Poppins] text-[34px] font-bold leading-tight text-[#16364A] md:text-[42px]"><%= t("video_rooms.room.heading", name: counterpart_name) %></h1>
       <p class="mt-3 font-[Inter] text-[15px] leading-7 text-slate-600">
-        <%= l(appointment.scheduled_at, format: "%d/%m/%Y") %>, das <%= appointment.scheduled_at.strftime("%H:%M") %> as <%= appointment.ends_at.strftime("%H:%M") %>
+        <%= t("video_rooms.room.schedule", date: l(appointment.scheduled_at, format: "%d/%m/%Y"), starts_at: l(appointment.scheduled_at, format: "%H:%M"), ends_at: l(appointment.ends_at, format: "%H:%M")) %>
       </p>
     </div>
 
     <div class="flex flex-col items-start gap-3 md:items-end">
       <% if testing_mode %>
         <div class="rounded-[20px] border border-[#D8E5EF] bg-white px-5 py-4 text-sm text-slate-500 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-          Fora do horario da consulta: use para testar camera, audio e conexao.
+          <%= t("video_rooms.room.testing_notice") %>
         </div>
       <% end %>
 
@@ -67,13 +67,13 @@
             <%= render Ui::AvatarComponent.new(person: counterpart, class_name: "h-14 w-14 object-cover md:h-20 md:w-20") %>
           </div>
           <p class="mt-4 font-[Poppins] text-2xl font-semibold text-white md:mt-6 md:text-[34px]"><%= counterpart_name %></p>
-          <p class="mt-2 font-[Inter] text-sm text-white/75">A chamada comeca assim que a outra pessoa entrar na sala.</p>
+          <p class="mt-2 font-[Inter] text-sm text-white/75"><%= t("video_rooms.room.waiting_hint") %></p>
         </div>
       </div>
 
       <div class="absolute left-4 top-4 z-20 flex max-w-[calc(100%-10rem)] items-center md:max-w-[calc(100%-13rem)] gap-2 rounded-2xl bg-black/45 px-4 py-2 font-[Inter] text-xs text-white backdrop-blur md:text-sm" aria-live="polite">
         <span data-video-room-target="callTimer" class="hidden font-semibold tabular-nums"></span>
-        <span data-video-room-target="status">Aguardando a entrada do outro participante...</span>
+        <span data-video-room-target="status"><%= t("video_rooms.room.waiting_status") %></span>
       </div>
 
       <div
@@ -86,18 +86,18 @@
           playsinline
           muted></video>
         <div data-video-room-target="localVideoOff" class="absolute inset-0 hidden place-items-center bg-[#111] text-xs text-white/70">
-          Camera desligada
+          <%= t("video_rooms.room.camera_off") %>
         </div>
-        <span class="absolute bottom-1 left-2 text-[11px] font-semibold text-white drop-shadow">Voce</span>
+        <span class="absolute bottom-1 left-2 text-[11px] font-semibold text-white drop-shadow"><%= t("video_rooms.room.you") %></span>
       </div>
 
       <div
         data-video-room-target="replacedNotice"
         class="absolute inset-0 z-30 hidden flex-col items-center justify-center gap-3 bg-[#211B17]/95 px-6 text-center text-white">
         <%= heroicon "device-phone-mobile", variant: :outline, options: { class: "h-10 w-10 text-white/80" } %>
-        <p class="font-[Poppins] text-xl font-semibold">Voce entrou nesta consulta em outro dispositivo</p>
-        <p class="max-w-sm text-sm leading-6 text-white/75">A chamada continua por la. Esta tela foi desconectada para nao duplicar audio e video.</p>
-        <%= link_to "Voltar para a consulta", leave_path, class: "mt-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#16364A] transition hover:bg-slate-100" %>
+        <p class="font-[Poppins] text-xl font-semibold"><%= t("video_rooms.room.replaced_title") %></p>
+        <p class="max-w-sm text-sm leading-6 text-white/75"><%= t("video_rooms.room.replaced_message") %></p>
+        <%= link_to t("video_rooms.room.back_to_appointment"), leave_path, class: "mt-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#16364A] transition hover:bg-slate-100" %>
       </div>
 
       <button
@@ -106,7 +106,7 @@
         data-action="click->video-room#enableRemoteAudio"
         class="absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 font-[Inter] text-sm font-semibold text-[#16364A] shadow-lg">
         <%= heroicon "speaker-wave", variant: :solid, options: { class: "inline h-5 w-5" } %>
-        Ativar som da chamada
+        <%= t("video_rooms.room.enable_audio") %>
       </button>
 
       <div
@@ -115,7 +115,7 @@
         <div class="flex items-center gap-3 rounded-full bg-black/25 px-4 py-3 backdrop-blur md:gap-4">
           <%= render Ui::CallControlButtonComponent.new(
             icon: "microphone",
-            label: "Desligar microfone",
+            label: t("video_rooms.room.mute_microphone"),
             variant: :active,
             pressed: true,
             data: {
@@ -126,7 +126,7 @@
 
           <%= render Ui::CallControlButtonComponent.new(
             icon: "video-camera",
-            label: "Desligar camera",
+            label: t("video_rooms.room.turn_off_camera"),
             variant: :active,
             pressed: true,
             data: {
@@ -137,14 +137,14 @@
 
           <%= render Ui::CallControlButtonComponent.new(
             icon: "arrows-pointing-out",
-            label: "Tela cheia",
+            label: t("video_rooms.room.fullscreen"),
             variant: :neutral,
             data: { action: "click->video-room#toggleFullscreen" }
           ) %>
 
           <%= render Ui::CallControlButtonComponent.new(
             icon: "phone-x-mark",
-            label: "Sair da consulta",
+            label: t("video_rooms.room.leave"),
             variant: :danger,
             data: { action: "click->video-room#leave" }
           ) %>
@@ -155,12 +155,12 @@
     <aside class="relative h-[360px] 2xl:h-auto">
       <div class="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-white md:rounded-[28px]">
         <div class="border-b border-[#DCE7EE] px-5 py-4">
-          <p class="font-[Poppins] text-base font-semibold text-[#16364A]">Chat da consulta</p>
-          <p class="mt-1 text-xs leading-5 text-slate-400">Vai direto entre voces dois, sem passar pelo servidor. Nada fica salvo e tudo some quando voce sai da sala.</p>
+          <p class="font-[Poppins] text-base font-semibold text-[#16364A]"><%= t("video_rooms.room.chat_title") %></p>
+          <p class="mt-1 text-xs leading-5 text-slate-400"><%= t("video_rooms.room.chat_hint") %></p>
         </div>
 
         <div data-video-room-target="chatMessages" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 py-4" aria-live="polite">
-          <p data-video-room-target="chatEmpty" class="m-auto text-center text-sm text-slate-400">Nenhuma mensagem ainda.</p>
+          <p data-video-room-target="chatEmpty" class="m-auto text-center text-sm text-slate-400"><%= t("video_rooms.room.chat_empty") %></p>
         </div>
 
         <form data-action="submit->video-room#sendChat" class="flex items-center gap-2 border-t border-[#DCE7EE] p-3">
@@ -170,10 +170,10 @@
             maxlength="1000"
             disabled
             autocomplete="off"
-            aria-label="Mensagem para o chat da consulta"
-            placeholder="O chat abre quando a chamada conectar"
+            aria-label="<%= t("video_rooms.room.chat_input") %>"
+            placeholder="<%= t("video_rooms.room.chat_placeholder") %>"
             class="min-w-0 flex-1 rounded-full border border-[#D8E5EF] px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-[#4F7DF3] focus:outline-none focus:ring-0">
-          <button type="submit" aria-label="Enviar mensagem" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white transition hover:bg-[#3D6EF1]">
+          <button type="submit" aria-label="<%= t("video_rooms.room.send") %>" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4F7DF3] text-white transition hover:bg-[#3D6EF1]">
             <%= heroicon "paper-airplane", variant: :solid, options: { class: "h-4 w-4" } %>
           </button>
         </form>

@@ -38,7 +38,7 @@ class Message < ApplicationRecord
     return if conversation.blank? || sender.blank?
     return if conversation.participant?(sender)
 
-    errors.add(:sender, "precisa participar da conversa")
+    errors.add(:sender, :not_a_participant)
   end
 
   def refresh_participants_inboxes

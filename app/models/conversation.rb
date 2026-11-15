@@ -55,7 +55,7 @@ class Conversation < ApplicationRecord
     details = []
     details << counterpart.location if counterpart.location.present?
     details << counterpart.associated_conditions_list.first if counterpart.respond_to?(:associated_conditions_list)
-    details.compact_blank.first || "Paciente em acompanhamento"
+    details.compact_blank.first || I18n.t("messages.counterpart.patient_fallback")
   end
 
   def latest_message
@@ -102,16 +102,9 @@ class Conversation < ApplicationRecord
 
   def preview_for(_user)
     return latest_message.body.truncate(58) if latest_message.present?
-    return "Nenhuma mensagem ainda. Use o campo abaixo para comecar a conversa." if latest_appointment.blank?
+    return I18n.t("messages.preview.empty") if latest_appointment.blank?
 
-    case latest_appointment.status.to_s
-    when "pending_acceptance"
-      "Solicitacao vinculada a consulta aguardando confirmacao."
-    when "cancelled"
-      "A ultima consulta foi cancelada, mas o historico segue aqui."
-    else
-      "Sessao prevista para #{I18n.l(latest_appointment.scheduled_at, format: :short)}."
-    end
+    I18n.t("messages.preview.#{latest_appointment.status}", scheduled_at: I18n.l(latest_appointment.scheduled_at, format: :short))
   end
 
   def participants
@@ -127,6 +120,6 @@ class Conversation < ApplicationRecord
   def must_have_related_appointment
     return if Appointment.exists?(patient:, professional:)
 
-    errors.add(:base, "precisa de uma consulta relacionada entre paciente e profissional")
+    errors.add(:base, :appointment_required)
   end
 end

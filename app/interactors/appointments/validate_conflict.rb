@@ -4,12 +4,12 @@ module Appointments
 
     def call
       if conflicting(context.professional.appointments).exists?
-        context.fail!(error: "slot_unavailable", errors: [ "Esse horario acabou de ser reservado. Escolha outro." ])
+        context.fail!(error: :slot_unavailable)
       end
 
       return unless conflicting(context.patient.appointments).exists?
 
-      context.fail!(error: "patient_busy", errors: [ I18n.t("appointments.errors.patient_busy") ])
+      context.fail!(error: :patient_busy)
     end
 
     private

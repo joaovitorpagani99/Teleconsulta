@@ -8,11 +8,7 @@ module ApplicationHelper
   end
 
   def appointment_status_label(status)
-    {
-      "scheduled" => "Agendada",
-      "cancelled" => "Cancelada",
-      "pending_acceptance" => "Aguardando confirmacao"
-    }.fetch(status.to_s, status.to_s.humanize)
+    t("appointments.statuses.#{status}")
   end
 
   def appointment_status_classes(status)
@@ -24,11 +20,11 @@ module ApplicationHelper
   end
 
   def appointment_session_mode_label(appointment)
-    appointment.session_mode_video_call? ? "Ligacao de video" : "Ligacao Telefonica"
+    t("appointments.session_modes.#{appointment.session_mode}")
   end
 
   def appointment_video_room_label(appointment)
-    appointment.video_room_live_now? ? "Entrar no chat de video" : "Entrar agora para testar"
+    appointment.video_room_live_now? ? t("appointments.video_room.join") : t("appointments.video_room.test")
   end
 
   def appointment_video_room_params(appointment)
@@ -37,17 +33,17 @@ module ApplicationHelper
 
   def appointment_video_room_hint(appointment)
     if appointment.video_room_live_now?
-      "A sala ja esta liberada para a consulta."
+      t("appointments.video_room.live_hint")
     else
-      "Voce pode testar camera, audio e conexao antes do horario."
+      t("appointments.video_room.test_hint")
     end
   end
 
   def greeting_for(time)
-    return "Bom dia" if time.hour < 12
-    return "Boa tarde" if time.hour < 18
+    return t("greetings.morning") if time.hour < 12
+    return t("greetings.afternoon") if time.hour < 18
 
-    "Boa noite"
+    t("greetings.evening")
   end
 
   def weekday_name(day_index)
@@ -70,7 +66,7 @@ module ApplicationHelper
     return "#{seconds / 1.hour}h" if seconds < 1.day
     return "#{seconds / 1.day}d" if seconds < 1.week
 
-    "#{seconds / 1.week}sem"
+    t("messages.activity.weeks", count: seconds / 1.week)
   end
 
   def messages_avatar_tone(id)

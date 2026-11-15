@@ -37,6 +37,6 @@ class ProfessionalTimeOffTest < ActiveSupport::TestCase
     )
 
     assert_not time_off.valid?
-    assert_includes time_off.errors[:ends_at], "deve ser maior que o inicio do bloqueio"
+    assert_includes time_off.errors[:ends_at], "deve ser maior que o início do bloqueio"
   end
 end

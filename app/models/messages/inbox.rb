@@ -66,7 +66,7 @@ module Messages
         record: conversation,
         counterpart_name: counterpart.full_name,
         counterpart_meta: conversation.counterpart_meta_for(user),
-        role_badge: user.patient? ? "Psicologo" : "Paciente",
+        role_badge: user.patient? ? I18n.t("messages.roles.professional") : I18n.t("messages.roles.patient"),
         preview: conversation.preview_for(user),
         activity_label: ApplicationController.helpers.messages_activity_label(conversation.last_activity_at),
         unread_count: conversation.unread_count_for(user),

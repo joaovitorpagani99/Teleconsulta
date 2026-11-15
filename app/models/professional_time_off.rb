@@ -36,6 +36,6 @@ class ProfessionalTimeOff < ApplicationRecord
     return if starts_at.blank? || ends_at.blank?
     return if starts_at < ends_at
 
-    errors.add(:ends_at, "deve ser maior que o inicio do bloqueio")
+    errors.add(:ends_at, :after_start)
   end
 end

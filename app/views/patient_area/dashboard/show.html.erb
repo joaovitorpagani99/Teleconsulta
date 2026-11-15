@@ -1,7 +1,7 @@
 <%= render "shared/appointments/live_updates" %>
 <div class="mx-auto w-full max-w-[1092px]">
   <%= render "shared/dashboard/greeting_card",
-             greeting: "#{greeting_for(Time.current)}, #{current_user&.full_name.presence || "Usuário"}!",
+             greeting: t("dashboard.greeting", greeting: greeting_for(Time.current), name: current_user.full_name),
              subtitle: @goals.any? ? t("patient_area.goals.selected", goals: @goals.to_sentence) : t("patient_area.goals.none_selected"),
              sessions_count: @completed_sessions_count,
              illustration: true %>
@@ -11,7 +11,7 @@
   </div>
 
   <% if @upcoming_appointments.any? %>
-    <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]">Próximas consultas</h2>
+    <h2 class="mt-10 font-[Poppins] text-2xl font-bold text-[#49454F] md:mt-16 md:text-[33px]"><%= t("dashboard.upcoming") %></h2>
     <div class="mt-6 space-y-3">
       <% @upcoming_appointments.each do |appointment| %>
         <%= render layout: "shared/dashboard/upcoming_appointment",
@@ -35,9 +35,9 @@
     </div>
   <% else %>
     <%= render "shared/dashboard/upcoming_consultations",
-               title: "Próximas consultas",
-               empty_message: "Você não tem nenhuma consulta agendada!",
-               button_label: "Encontrar meu Psicólogo",
+               title: t("dashboard.upcoming"),
+               empty_message: t("dashboard.patient.empty"),
+               button_label: t("dashboard.patient.empty_button"),
                button_href: patient_professionals_path %>
   <% end %>
 
@@ -51,7 +51,7 @@
           <%= render "shared/profile/person_summary_card",
                      person: professional,
                      title: professional.full_name,
-                     subtitle: professional.specialty_list.first || "Psicologia online",
+                     subtitle: professional.specialty_list.first || t("dashboard.patient.specialty_fallback"),
                      metadata: [ { label: "CRP", value: professional.crp } ],
                      actions: [
                        { label: t("patient_area.favorites.profile"), href: patient_professional_path(professional), variant: :secondary },

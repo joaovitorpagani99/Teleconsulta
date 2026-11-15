@@ -129,4 +129,15 @@ class PatientArea::ProfessionalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='https://instagram.com/juliana'][target='_blank']", text: /Instagram/
     assert_select "a[aria-label='LinkedIn']", 0
   end
+
+  test "filters the listing by liked professionals" do
+    patients(:camila).favorites.create!(professional: professionals(:helena))
+    sign_in users(:patient_user)
+
+    get patient_professionals_url, params: { q: { favorited: "1" } }
+
+    assert_select "##{ActionView::RecordIdentifier.dom_id(professionals(:helena))}", text: /Curtido/
+    assert_select "##{ActionView::RecordIdentifier.dom_id(professionals(:juliana))}", 0
+    assert_select "input#q_favorited[checked]", 1
+  end
 end

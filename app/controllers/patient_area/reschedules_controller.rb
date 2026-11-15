@@ -33,7 +33,7 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
     if result.success?
       redirect_to patient_appointment_path(@appointment), notice: t("flash.appointments.reschedule_requested")
     else
-      Array(result.errors).each { |error| @appointment.errors.add(:base, error) } if @appointment.errors.empty?
+      @appointment.errors.add(:base, result.error) if @appointment.errors.empty?
       @session_mode = reschedule_params[:session_mode].presence || @appointment.session_mode
       @availability = AppointmentAvailability.from_params(
         professional: @appointment.professional,

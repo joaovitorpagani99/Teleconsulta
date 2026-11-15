@@ -42,7 +42,7 @@ class ProfessionalScheduleTest < ActiveSupport::TestCase
     )
 
     assert_not schedule.valid?
-    assert_includes schedule.errors[:ends_at], "deve ser maior que o horario inicial"
+    assert_includes schedule.errors[:ends_at], "deve ser maior que o horário inicial"
   end
 
   test "requires lunch interval inside working hours" do
@@ -58,7 +58,7 @@ class ProfessionalScheduleTest < ActiveSupport::TestCase
     )
 
     assert_not schedule.valid?
-    assert_includes schedule.errors[:base], "o horario de almoco deve estar dentro do expediente"
+    assert_includes schedule.errors[:base], "o horário de almoço deve estar dentro do expediente"
   end
 
   test "builds slot starts honoring break and lunch" do
@@ -72,5 +72,14 @@ class ProfessionalScheduleTest < ActiveSupport::TestCase
     assert_includes slot_times, "10:45"
     assert_not_includes slot_times, "12:00"
     assert_includes slot_times, "13:00"
+  end
+
+  test "keeps the clock time typed in the form after saving" do
+    schedule = professionals(:marina).professional_schedules.create!(weekday: :sunday, starts_at: "09:00", ends_at: "11:00", slot_duration_minutes: 60, break_duration_minutes: 0)
+
+    schedule.reload
+
+    assert_equal "09:00", schedule.starts_at.strftime("%H:%M")
+    assert_equal [ "09:00", "10:00" ], schedule.slot_starts_for(Date.new(2026, 11, 22)).map { |slot| slot.strftime("%H:%M") }
   end
 end

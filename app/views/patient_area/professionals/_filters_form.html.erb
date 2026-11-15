@@ -1,6 +1,12 @@
 <%= form_with url: patient_professionals_path, method: :get, class: "space-y-9", data: { turbo_stream: true } do %>
   <%= hidden_field_tag "q[full_name_or_specialties_or_bio_i_cont]", params.dig(:q, :full_name_or_specialties_or_bio_i_cont) %>
 
+  <label for="q_favorited" class="flex items-center gap-3 font-[Inter] text-[16px] text-[#1E1E1E]">
+    <%= check_box_tag "q[favorited]", "1", favorites_only, id: "q_favorited", class: "h-5 w-5 rounded border-[#5488FF] text-[#5488FF] focus:ring-0" %>
+    <%= heroicon "heart", variant: :solid, options: { class: "h-5 w-5 text-rose-500" } %>
+    <%= t("patient_area.favorites.filter") %>
+  </label>
+
   <div>
     <label for="q_specialty" class="block font-[Inter] text-[16px] leading-6 text-[#1E1E1E]">
       Procure por especialidade ou transtorno

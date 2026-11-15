@@ -3,24 +3,24 @@ module Appointments
     include Interactor
 
     def call
-      context.fail!(error: "schedule_not_available", errors: [ "O profissional nao atende nesse dia." ]) if schedule.blank?
+      context.fail!(error: :schedule_not_available) if schedule.blank?
 
       unless schedule.covers_time?(context.scheduled_at)
-        context.fail!(error: "outside_working_hours", errors: [ "O horario escolhido esta fora do expediente." ])
+        context.fail!(error: :outside_working_hours)
       end
 
       if schedule.lunch_break_covers?(context.scheduled_at)
-        context.fail!(error: "during_lunch_break", errors: [ "Esse horario coincide com a pausa de almoco do profissional." ])
+        context.fail!(error: :during_lunch_break)
       end
 
       unless schedule.includes_slot_start?(context.scheduled_at)
-        context.fail!(error: "invalid_slot", errors: [ "Esse horario nao faz parte da agenda disponivel." ])
+        context.fail!(error: :invalid_slot)
       end
 
       context.ends_at = context.scheduled_at + schedule.slot_duration
 
       if context.ends_at > schedule.time_range_for(context.scheduled_at.to_date).fetch(:ends_at)
-        context.fail!(error: "outside_working_hours", errors: [ "O horario escolhido esta fora do expediente." ])
+        context.fail!(error: :outside_working_hours)
       end
     end
 

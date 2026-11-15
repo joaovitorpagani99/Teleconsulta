@@ -5,7 +5,7 @@ module Appointments
     def call
       return unless context.professional.professional_time_offs.overlapping(context.scheduled_at, context.ends_at).exists?
 
-      context.fail!(error: "blocked_time", errors: [ "Esse horario esta indisponivel para o profissional." ])
+      context.fail!(error: :blocked_time)
     end
   end
 end

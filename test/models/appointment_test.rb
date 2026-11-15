@@ -109,7 +109,7 @@ class AppointmentTest < ActiveSupport::TestCase
     )
 
     assert_not appointment.valid?
-    assert_includes appointment.errors[:ends_at], "deve ser maior que o horario inicial"
+    assert_includes appointment.errors[:ends_at], "deve ser maior que o horário inicial"
   end
 
   test "video room is live close to scheduled time" do

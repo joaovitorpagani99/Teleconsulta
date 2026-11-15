@@ -35,6 +35,18 @@ class ProfessionalSchedule < ApplicationRecord
     saturday: 6
   }.freeze
 
+  NEW_DAY_DEFAULTS = {
+    active: false,
+    starts_at: "08:00",
+    ends_at: "18:00",
+    lunch_starts_at: "12:00",
+    lunch_ends_at: "13:00",
+    slot_duration_minutes: 50,
+    break_duration_minutes: 10
+  }.freeze
+
+  self.skip_time_zone_conversion_for_attributes = %i[starts_at ends_at lunch_starts_at lunch_ends_at]
+
   belongs_to :professional
 
   enum :weekday, WEEKDAYS, prefix: true
@@ -156,21 +168,21 @@ class ProfessionalSchedule < ApplicationRecord
 
     return if starts_at < ends_at
 
-    errors.add(:ends_at, "deve ser maior que o horario inicial")
+    errors.add(:ends_at, :after_start)
   end
 
   def lunch_range_is_valid
     return if lunch_starts_at.blank? && lunch_ends_at.blank?
-    return errors.add(:lunch_ends_at, "deve estar presente") if lunch_starts_at.present? && lunch_ends_at.blank?
-    return errors.add(:lunch_starts_at, "deve estar presente") if lunch_starts_at.blank? && lunch_ends_at.present?
+    return errors.add(:lunch_ends_at, :required_with_lunch) if lunch_starts_at.present? && lunch_ends_at.blank?
+    return errors.add(:lunch_starts_at, :required_with_lunch) if lunch_starts_at.blank? && lunch_ends_at.present?
 
     unless lunch_starts_at < lunch_ends_at
-      errors.add(:lunch_ends_at, "deve ser maior que o inicio do almoco")
+      errors.add(:lunch_ends_at, :after_lunch_start)
       return
     end
 
     return if starts_at <= lunch_starts_at && lunch_ends_at <= ends_at
 
-    errors.add(:base, "o horario de almoco deve estar dentro do expediente")
+    errors.add(:base, :lunch_outside_working_hours)
   end
 end

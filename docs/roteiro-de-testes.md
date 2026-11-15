@@ -52,6 +52,7 @@ Conferir na mão: cadastrar um paciente e um psicólogo novos, testar o
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
 | Curtir psicólogo | Botão vira "Curtido" e ele aparece em "Meus psicólogos curtidos" no painel | `test/system/appointments_flow_test.rb` — paciente curte um psicologo e ve no painel |
+| Filtrar a busca por curtidos | Caixa "Somente psicólogos curtidos" nos filtros; cartões curtidos mostram o selo "Curtido" | professionals_controller_test — filters the listing by liked professionals; `test/models/professional_search_test.rb` |
 | Descurtir | Sai da lista do painel | `test/controllers/patient_area/favorites_controller_test.rb` |
 | Redes sociais do psicólogo | Instagram e LinkedIn aparecem no perfil público quando preenchidos; endereço inválido é recusado | professionals_controller_test — shows the social network links; professional profiles_controller_test — saves / rejects a social network link |
 
@@ -94,11 +95,22 @@ horário em dois pacientes e confirmar nos dois.
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
+| Enquadrar a foto | Ao escolher a imagem aparece um círculo: arrastar posiciona o rosto, o zoom aproxima; vai para o servidor só o recorte | appointments_flow_test — paciente enquadra a foto antes de enviar; `test/javascript/photo_cropper_controller_test.mjs` |
 | Enviar foto JPG/PNG/WEBP até 5 MB | Foto aparece no perfil e nos cartões | appointments_flow_test — profissional envia foto de perfil |
 | Arquivo que não é imagem ou maior que 5 MB | Aviso na tela, sem erro | o mesmo teste; `test/validators/photo_validator_test.rb`; profiles_controller_test — rejects a file that is not an image |
 | Objetivos terapêuticos | Aparecem no painel e no perfil do paciente | `test/controllers/patient_area/dashboard_controller_test.rb` |
 
-## 7. E-mails
+## 7. Horários de atendimento do psicólogo
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Abrir "Horários" no menu | Os 7 dias, com início, fim, almoço, duração da sessão e intervalo | `test/controllers/professional_area/schedules_controller_test.rb` |
+| Mudar qualquer campo | "Horários oferecidos" mostra na hora a lista que o paciente vai ver | appointments_flow_test — profissional ajusta os horarios; `test/javascript/schedule_day_controller_test.mjs` |
+| Sem almoço | Deixar os dois campos de almoço vazios | schedules_controller_test — opens a day that had no hours |
+| Almoço fora do expediente | Aviso no próprio dia e nada é salvo | schedules_controller_test — shows the problem when the lunch is outside the working hours |
+| Hora salva | Volta exatamente como digitada (sem deslocar pelo fuso) | professional_schedule_test — keeps the clock time typed in the form |
+
+## 8. E-mails
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|
@@ -107,7 +119,7 @@ horário em dois pacientes e confirmar nos dois.
 O envio só acontece com `SMTP_ADDRESS` configurado no `.env` do servidor.
 Sem isso o sistema funciona normalmente e nenhum e-mail sai.
 
-## 8. Páginas públicas
+## 9. Páginas públicas
 
 | Caso | Resultado esperado | Teste automático |
 |---|---|---|

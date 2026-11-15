@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class Ui::SearchInputComponent < ViewComponent::Base
-  def initialize(name:, value: nil, placeholder:, label: "Buscar", input_id: nil,
+  def initialize(name:, value: nil, placeholder:, label: I18n.t("ui.search.label"), input_id: nil,
                  leading_icon: "magnifying-glass", trailing_icon: nil,
-                 submit_icon: nil, submit_label: "Aplicar filtro", **options)
+                 submit_icon: nil, submit_label: I18n.t("ui.search.submit"), **options)
     @name = name
     @value = value
     @placeholder = placeholder

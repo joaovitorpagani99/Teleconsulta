@@ -3,10 +3,10 @@ module Appointments
     include Interactor
 
     def call
-      context.fail!(error: "appointment_required") if appointment.blank?
-      context.fail!(error: "actor_required") if actor.blank?
-      context.fail!(error: "not_allowed") unless actor == appointment.professional.user
-      context.fail!(error: "not_pending") unless appointment.status_pending_acceptance?
+      context.fail!(error: :appointment_required) if appointment.blank?
+      context.fail!(error: :actor_required) if actor.blank?
+      context.fail!(error: :not_allowed) unless actor == appointment.professional.user
+      context.fail!(error: :not_pending) unless appointment.status_pending_acceptance?
 
       appointment.update!(status: :scheduled)
       post_confirmation_message

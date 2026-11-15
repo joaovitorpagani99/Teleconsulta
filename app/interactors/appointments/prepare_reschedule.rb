@@ -3,13 +3,13 @@ module Appointments
     include Interactor
 
     def call
-      context.fail!(error: "appointment_required", errors: [ "Consulta obrigatoria." ]) if appointment.blank?
-      context.fail!(error: "scheduled_at_required", errors: [ "Data e horario obrigatorios." ]) if context.scheduled_at.blank?
-      context.fail!(error: "appointment_cancelled", errors: [ "Nao e possivel reagendar uma consulta cancelada." ]) if appointment.status_cancelled?
+      context.fail!(error: :appointment_required) if appointment.blank?
+      context.fail!(error: :scheduled_at_required) if context.scheduled_at.blank?
+      context.fail!(error: :appointment_cancelled) if appointment.status_cancelled?
 
       context.scheduled_at = parse_scheduled_at(context.scheduled_at)
-      context.fail!(error: "invalid_scheduled_at", errors: [ "Data e horario invalidos." ]) if context.scheduled_at.blank?
-      context.fail!(error: "scheduled_at_in_past", errors: [ "Escolha um horario futuro para a consulta." ]) unless context.scheduled_at.future?
+      context.fail!(error: :invalid_scheduled_at) if context.scheduled_at.blank?
+      context.fail!(error: :scheduled_at_in_past) unless context.scheduled_at.future?
 
       context.professional = appointment.professional
       context.patient = appointment.patient

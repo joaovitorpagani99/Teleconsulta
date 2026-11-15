@@ -23,7 +23,7 @@ module Appointments
       result = Accept.call(appointment: appointment, actor: appointment.patient.user)
 
       assert result.failure?
-      assert_equal "not_allowed", result.error
+      assert_equal :not_allowed, result.error
       assert appointment.reload.status_pending_acceptance?
     end
 

@@ -9,8 +9,8 @@ module Schedules
     }.freeze
 
     def call
-      context.fail!(error: "professional_required") if professional.blank?
-      context.fail!(error: "month_required") if month.blank?
+      context.fail!(error: :professional_required) if professional.blank?
+      context.fail!(error: :month_required) if month.blank?
 
       context.month = month.beginning_of_month
       context.slots_by_date = build_slots_by_date

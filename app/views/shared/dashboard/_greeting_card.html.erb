@@ -6,8 +6,8 @@
       <p class="mt-2 font-[Inter] text-base text-black md:text-[20px]"><%= subtitle %></p>
 
       <p class="mt-8 font-[Poppins] text-[16px] lg:mt-auto">
-        <span>Você realizou </span>
-        <span class="font-bold"><%= sessions_count %> <%= sessions_count == 1 ? "sessão" : "sessões" %></span>
+        <span><%= t("dashboard.sessions_done") %> </span>
+        <span class="font-bold"><%= t("dashboard.sessions", count: sessions_count) %></span>
       </p>
     </div>
 

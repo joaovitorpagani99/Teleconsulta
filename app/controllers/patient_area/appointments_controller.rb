@@ -33,7 +33,7 @@ class PatientArea::AppointmentsController < PatientArea::BaseController
         chosen_at: AppointmentAvailability.parse_datetime(appointment_params[:scheduled_at])
       )
       @appointment = result.appointment || build_appointment
-      Array(result.errors).each { |error| @appointment.errors.add(:base, error) } if @appointment.errors.empty?
+      @appointment.errors.add(:base, result.error) if @appointment.errors.empty?
       render "patient_area/appointments/new", status: :unprocessable_entity
     end
   end

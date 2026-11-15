@@ -80,7 +80,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_match "Esse horario esta indisponivel para o profissional.", response.body
+    assert_match "Esse horário está indisponível para o profissional.", response.body
   end
 
   test "lists patient appointments" do
@@ -143,7 +143,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     get patient_appointment_url(appointment)
 
     assert_response :success
-    assert_match "Aguardando confirmacao", response.body
+    assert_match "Aguardando confirmação", response.body
     assert_match "depende da confirmacao do profissional", response.body
   end
 

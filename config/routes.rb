@@ -46,6 +46,7 @@ Rails.application.routes.draw do
   namespace :professional_area, path: "app/profissional", as: :professional do
     root to: "dashboard#show"
     resource :profile, only: %i[show edit update], path: "perfil"
+    resource :schedule, only: %i[edit update], path: "horarios"
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show] do
       resource :video_room, only: :show, path: "video" do

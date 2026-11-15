@@ -33,7 +33,7 @@ module Appointments
       )
 
       assert result.failure?
-      assert_equal "schedule_not_available", result.error
+      assert_equal :schedule_not_available, result.error
     end
 
     test "fails during lunch break" do
@@ -46,7 +46,7 @@ module Appointments
       )
 
       assert result.failure?
-      assert_equal "during_lunch_break", result.error
+      assert_equal :during_lunch_break, result.error
     end
 
     test "fails when slot is blocked" do
@@ -59,7 +59,7 @@ module Appointments
       )
 
       assert result.failure?
-      assert_equal "blocked_time", result.error
+      assert_equal :blocked_time, result.error
     end
 
     test "fails when slot overlaps another appointment" do
@@ -71,7 +71,7 @@ module Appointments
       )
 
       assert result.failure?
-      assert_equal "slot_unavailable", result.error
+      assert_equal :slot_unavailable, result.error
     end
 
     test "creating emails the professional" do
@@ -97,8 +97,8 @@ module Appointments
       result = Create.call(patient: patients(:rafael), professional: professionals(:helena), scheduled_at:, session_mode: "video_call")
 
       assert result.failure?
-      assert_equal "patient_busy", result.error
-      assert_equal [ "Você já tem outra consulta nesse horário. Escolha outro." ], result.errors
+      assert_equal :patient_busy, result.error
+      assert_equal "Você já tem outra consulta nesse horário. Escolha outro.", Appointment.new.errors.generate_message(:base, result.error)
     end
 
     private

@@ -8,7 +8,7 @@ class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "Consulta com", response.body
-    assert_match "Fora do horario da consulta", response.body
+    assert_match "Fora do horário da consulta", response.body
     assert_match 'data-controller="video-room"', response.body
     assert_select "[data-video-room-ice-servers-url-value]", 1
     assert_select "[data-video-room-layer='background'].absolute.z-0", 1

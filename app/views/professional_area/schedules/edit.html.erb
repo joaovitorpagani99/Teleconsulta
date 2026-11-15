@@ -1,0 +1,62 @@
+<% content_for :title, t("professional_area.schedule.title") %>
+
+<div class="mx-auto w-full max-w-[1120px]">
+  <h1 class="font-[Poppins] text-[32px] font-bold text-[#16364A]"><%= t("professional_area.schedule.title") %></h1>
+  <p class="mt-2 max-w-3xl font-[Inter] text-[15px] leading-7 text-slate-600"><%= t("professional_area.schedule.subtitle") %></p>
+
+  <%= form_with model: @professional, url: professional_schedule_path, method: :patch, class: "mt-8 space-y-4" do |form| %>
+    <%= form.fields_for :professional_schedules, @schedules do |day| %>
+      <% schedule = day.object %>
+      <section
+        id="schedule_<%= schedule.weekday %>"
+        data-controller="schedule-day"
+        data-schedule-day-closed-label-value="<%= t("professional_area.schedule.closed") %>"
+        data-schedule-day-empty-label-value="<%= t("professional_area.schedule.no_slots") %>"
+        class="rounded-[20px] bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,0.06)]">
+        <%= day.hidden_field :weekday %>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-3 font-[Poppins] text-lg font-semibold text-[#16364A]">
+            <%= day.check_box :active, class: "h-5 w-5 rounded border-slate-300 text-[#1565D8] focus:ring-0", data: { schedule_day_target: "active", action: "schedule-day#refresh" } %>
+            <%= t("date.day_names")[ProfessionalSchedule::WEEKDAYS.fetch(schedule.weekday.to_sym)] %>
+          </label>
+          <span class="text-sm text-slate-500"><%= t("professional_area.schedule.works_this_day") %></span>
+        </div>
+
+        <% if schedule.errors.any? %>
+          <p role="alert" class="mt-3 rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-700"><%= schedule.errors.full_messages.to_sentence %></p>
+        <% end %>
+
+        <div data-schedule-day-target="fields" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <% { starts_at: "startsAt", ends_at: "endsAt", lunch_starts_at: "lunchStartsAt", lunch_ends_at: "lunchEndsAt" }.each do |attribute, target| %>
+            <div>
+              <%= day.label attribute, t("professional_area.schedule.fields.#{attribute}"), class: "mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500" %>
+              <%= day.time_field attribute, value: schedule.public_send(attribute)&.strftime("%H:%M"), class: "h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-800 focus:border-[#1565D8] focus:outline-none", data: { schedule_day_target: target, action: "input->schedule-day#refresh" } %>
+            </div>
+          <% end %>
+
+          <div>
+            <%= day.label :slot_duration_minutes, t("professional_area.schedule.fields.slot_duration_minutes"), class: "mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500" %>
+            <%= day.number_field :slot_duration_minutes, min: 15, step: 5, class: "h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-800 focus:border-[#1565D8] focus:outline-none", data: { schedule_day_target: "slotDuration", action: "input->schedule-day#refresh" } %>
+          </div>
+
+          <div>
+            <%= day.label :break_duration_minutes, t("professional_area.schedule.fields.break_duration_minutes"), class: "mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500" %>
+            <%= day.number_field :break_duration_minutes, min: 0, step: 5, class: "h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-800 focus:border-[#1565D8] focus:outline-none", data: { schedule_day_target: "breakDuration", action: "input->schedule-day#refresh" } %>
+          </div>
+        </div>
+
+        <p class="mt-4 text-sm text-slate-600">
+          <span class="font-semibold text-[#16364A]"><%= t("professional_area.schedule.preview") %></span>
+          <span data-schedule-day-target="preview"></span>
+        </p>
+      </section>
+    <% end %>
+
+    <p class="text-sm text-slate-500"><%= t("professional_area.schedule.footnote") %></p>
+
+    <div class="flex justify-end">
+      <%= render Ui::ButtonComponent.new(label: t("professional_area.schedule.save"), variant: :primary, size: :lg, pill: true, type: "submit") %>
+    </div>
+  <% end %>
+</div>

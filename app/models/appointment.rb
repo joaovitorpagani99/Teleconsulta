@@ -49,10 +49,7 @@ class Appointment < ApplicationRecord
   after_commit :refresh_participants_appointments, on: %i[create update]
 
   def self.session_mode_options
-    [
-      [ "Ligacao de video", "video_call" ],
-      [ "Ligacao Telefonica", "phone_call" ]
-    ]
+    session_modes.keys.map { |mode| [ I18n.t("appointments.session_modes.#{mode}"), mode ] }
   end
 
   def video_room_live_now?(early_minutes: 10, late_minutes: 15)
@@ -80,14 +77,14 @@ class Appointment < ApplicationRecord
   def scheduled_at_must_be_in_the_future
     return if scheduled_at.blank? || scheduled_at.future?
 
-    errors.add(:scheduled_at, "deve ser no futuro")
+    errors.add(:scheduled_at, :in_the_past)
   end
 
   def ends_at_must_be_after_scheduled_at
     return if scheduled_at.blank? || ends_at.blank?
     return if ends_at > scheduled_at
 
-    errors.add(:ends_at, "deve ser maior que o horario inicial")
+    errors.add(:ends_at, :after_start)
   end
 
   def does_not_overlap_for_professional
@@ -97,6 +94,6 @@ class Appointment < ApplicationRecord
     overlapping_scope = overlapping_scope.where.not(id: id) if persisted?
     return unless overlapping_scope.exists?
 
-    errors.add(:scheduled_at, "conflita com outra consulta do profissional")
+    errors.add(:scheduled_at, :overlaps_professional_appointment)
   end
 end

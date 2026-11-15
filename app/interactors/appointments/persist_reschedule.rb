@@ -7,10 +7,10 @@ module Appointments
         context.professional.lock!
         context.patient.lock!
 
-        context.fail!(error: "schedule_not_available", errors: [ "O profissional nao atende nesse dia." ]) if context.professional.schedule_for(context.scheduled_at.to_date).blank?
-        context.fail!(error: "blocked_time", errors: [ "Esse horario esta indisponivel para o profissional." ]) if blocked_time?
-        context.fail!(error: "slot_unavailable", errors: [ "Esse horario acabou de ser reservado. Escolha outro." ]) if overlapping_appointment?
-        context.fail!(error: "patient_busy", errors: [ I18n.t("appointments.errors.patient_busy") ]) if patient_busy?
+        context.fail!(error: :schedule_not_available) if context.professional.schedule_for(context.scheduled_at.to_date).blank?
+        context.fail!(error: :blocked_time) if blocked_time?
+        context.fail!(error: :slot_unavailable) if overlapping_appointment?
+        context.fail!(error: :patient_busy) if patient_busy?
 
         context.appointment.assign_attributes(
           scheduled_at: context.scheduled_at,
@@ -22,11 +22,7 @@ module Appointments
 
         next if context.appointment.save
 
-        context.fail!(
-          error: "invalid_appointment",
-          errors: context.appointment.errors.full_messages,
-          appointment: context.appointment
-        )
+        context.fail!(error: :invalid_appointment, appointment: context.appointment)
       end
     end
 

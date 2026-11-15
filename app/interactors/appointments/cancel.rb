@@ -3,9 +3,9 @@ module Appointments
     include Interactor
 
     def call
-      context.fail!(error: "appointment_required") if appointment.blank?
-      context.fail!(error: "actor_required") if actor.blank?
-      context.fail!(error: "not_allowed") unless allowed_to_cancel?
+      context.fail!(error: :appointment_required) if appointment.blank?
+      context.fail!(error: :actor_required) if actor.blank?
+      context.fail!(error: :not_allowed) unless allowed_to_cancel?
 
       appointment.update!(
         status: :cancelled,

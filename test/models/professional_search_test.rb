@@ -53,4 +53,21 @@ class ProfessionalSearchTest < ActiveSupport::TestCase
     assert_equal 19_000, search.selected_min_price
     assert_equal 23_000, search.selected_max_price
   end
+
+  test "shows only the professionals the patient liked when asked" do
+    patients(:camila).favorites.create!(professional: professionals(:helena))
+
+    search = ProfessionalSearch.new({ favorited: "1" }, patient: patients(:camila))
+
+    assert search.favorites_only?
+    assert_includes search.results, professionals(:helena)
+    assert_not_includes search.results, professionals(:juliana)
+  end
+
+  test "ignores the liked filter without a patient" do
+    search = ProfessionalSearch.new({ favorited: "1" })
+
+    assert_not search.favorites_only?
+    assert_includes search.results, professionals(:juliana)
+  end
 end

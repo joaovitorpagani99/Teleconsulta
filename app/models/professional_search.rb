@@ -2,13 +2,21 @@ class ProfessionalSearch
   DEFAULT_PRICE_CEILING = 30_000
   private_constant :DEFAULT_PRICE_CEILING
 
-  def initialize(query)
+  def initialize(query, patient: nil)
     @query = query.presence || {}
-    @ransack = Professional.listed.ransack(@query)
+    @patient = patient
+    @ransack = Professional.listed.ransack(@query.except(:favorited))
   end
 
   def results
-    @results ||= @ransack.result(distinct: true).order(:full_name)
+    @results ||= begin
+      professionals = @ransack.result(distinct: true).order(:full_name)
+      favorites_only? ? professionals.where(id: @patient.favorites.select(:professional_id)) : professionals
+    end
+  end
+
+  def favorites_only?
+    @patient.present? && @query[:favorited] == "1"
   end
 
   def filtering?

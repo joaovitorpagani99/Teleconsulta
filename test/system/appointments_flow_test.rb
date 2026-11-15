@@ -41,7 +41,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     using_session(:rafael) do
       click_on "Proximo passo"
 
-      assert_text "Esse horario acabou de ser reservado. Escolha outro."
+      assert_text "Esse horário acabou de ser reservado. Escolha outro."
       assert_not patients(:rafael).appointments.exists?(professional: professional)
     end
   end
@@ -131,7 +131,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     using_session(:rafael) do
       login_as users(:patient_user_two)
       visit patient_appointment_path(appointment)
-      assert_text "Aguardando confirmacao"
+      assert_text "Aguardando confirmação"
     end
 
     using_session(:juliana) do
@@ -170,6 +170,42 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
 
     assert_text "Aviso enviado pelo chat de mensagens."
     assert_match "problema técnico", Conversation.find_by!(patient: appointment.patient, professional: appointment.professional).messages.last.body
+  end
+
+  test "profissional ajusta os horarios e ve na hora os horarios oferecidos" do
+    login_as users(:professional_user)
+    visit edit_professional_schedule_path
+
+    within "#schedule_monday" do
+      fill_in "Sessão (min)", with: "50"
+      fill_in "Intervalo (min)", with: "10"
+      fill_in "Início", with: "08:00"
+      fill_in "Fim", with: "12:00"
+      fill_in "Almoço começa", with: ""
+      fill_in "Almoço termina", with: ""
+      find("[data-schedule-day-target='preview']").click
+      assert_text "08:00 · 09:00 · 10:00 · 11:00"
+    end
+
+    within "#schedule_saturday" do
+      assert_text "Sem atendimento neste dia."
+    end
+
+    click_on "Salvar horários"
+
+    assert_text "Horários de atendimento atualizados."
+    assert_equal 50, professional_schedules(:juliana_monday).reload.slot_duration_minutes
+  end
+
+  test "paciente enquadra a foto antes de enviar" do
+    login_as users(:patient_user)
+    visit edit_patient_profile_path
+
+    attach_file "Foto de perfil:", file_fixture("avatar.png").to_s
+
+    assert_text "Arraste a foto para enquadrar o rosto"
+    assert_selector "[data-photo-cropper-target='stage'] img[src^='blob:']"
+    assert_equal "avatar.jpg", page.evaluate_script("document.querySelector('[data-photo-cropper-target=input]').files[0].name")
   end
 
   private

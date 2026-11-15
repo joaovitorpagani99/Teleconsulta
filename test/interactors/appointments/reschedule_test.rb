@@ -53,7 +53,7 @@ module Appointments
       )
 
       assert result.failure?
-      assert_equal "slot_unavailable", result.error
+      assert_equal :slot_unavailable, result.error
       assert_equal appointments(:camila_helena).scheduled_at.to_i, appointment.reload.scheduled_at.to_i
     end
 
@@ -67,7 +67,7 @@ module Appointments
       result = Reschedule.call(appointment:, scheduled_at: busy_start, session_mode: "video_call")
 
       assert result.failure?
-      assert_equal "patient_busy", result.error
+      assert_equal :patient_busy, result.error
     end
   end
 end

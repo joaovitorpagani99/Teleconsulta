@@ -29,7 +29,7 @@ module Appointments
       result = Cancel.call(appointment: appointment, actor: users(:professional_user))
 
       assert result.failure?
-      assert_equal "not_allowed", result.error
+      assert_equal :not_allowed, result.error
       assert appointment.reload.status_scheduled?
     end
 

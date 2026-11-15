@@ -30,7 +30,7 @@ class Ui::SidebarComponent < ViewComponent::Base
   end
 
   def toggle_label
-    collapsed ? "Expandir menu" : "Recolher menu"
+    collapsed ? I18n.t("ui.sidebar.expand") : I18n.t("ui.sidebar.collapse")
   end
 
   def toggle_icon

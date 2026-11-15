@@ -21,11 +21,7 @@
         <%= form.fields_for :professional, @professional do |professional_fields| %>
           <%= professional_fields.hidden_field :id %>
 
-          <div class="mb-6">
-            <%= professional_fields.label :photo, t("profiles.photo.label"), class: "mb-2 block text-[16px] text-black/80" %>
-            <%= professional_fields.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[#E7F2F1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#16364A]" %>
-            <p class="mt-2 text-sm text-slate-500"><%= t("profiles.photo.hint") %></p>
-          </div>
+          <%= render "shared/profile/photo_field", fields: professional_fields %>
 
           <div class="grid gap-x-[67px] gap-y-6 lg:grid-cols-2">
             <div>

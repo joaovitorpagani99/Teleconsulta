@@ -13,7 +13,7 @@
 <% if @professionals.any? %>
   <div class="mt-8 grid gap-7 md:grid-cols-2 2xl:grid-cols-3">
     <% @professionals.each do |professional| %>
-      <%= render "professional", professional: professional %>
+      <%= render "professional", professional: professional, favorited: @favorite_ids.include?(professional.id) %>
     <% end %>
   </div>
 <% else %>
