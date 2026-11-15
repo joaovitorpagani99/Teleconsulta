@@ -1,11 +1,40 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [ main ]
 
 jobs:
+  deploy_digitalocean:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    needs: [scan_ruby, scan_js, lint, test, system-test]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-digitalocean
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DO_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DO_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Build and deploy tested commit
+        env:
+          DEPLOY_HOST: ${{ vars.DO_DEPLOY_HOST }}
+          DEPLOY_URL: ${{ vars.DO_DEPLOY_URL }}
+        run: |
+          docker build -t "telemedicina:$GITHUB_SHA" .
+          bin/deploy-digitalocean "telemedicina:$GITHUB_SHA"
+
   scan_ruby:
     runs-on: ubuntu-latest
 

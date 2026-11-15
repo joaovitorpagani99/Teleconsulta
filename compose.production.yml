@@ -1,0 +1,80 @@
+name: telemedicina
+
+services:
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      APP_HOST: ${APP_HOST:?required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: telemedicina
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: telemedicina_production
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telemedicina -d telemedicina_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    image: ${TELEMEDICINA_IMAGE:-telemedicina:deploy-20261115}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      RAILS_ENV: production
+      RAILS_MAX_THREADS: 5
+      SOLID_QUEUE_IN_PUMA: "1"
+      HTTPS_ENABLED: "1"
+      DATABASE_URL: postgres://telemedicina:${POSTGRES_PASSWORD}@db/telemedicina_production
+      CACHE_DATABASE_URL: postgres://telemedicina:${POSTGRES_PASSWORD}@db/telemedicina_cache
+      QUEUE_DATABASE_URL: postgres://telemedicina:${POSTGRES_PASSWORD}@db/telemedicina_queue
+      CABLE_DATABASE_URL: postgres://telemedicina:${POSTGRES_PASSWORD}@db/telemedicina_cable
+    volumes:
+      - uploads:/rails/storage
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost/up"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  uploads:

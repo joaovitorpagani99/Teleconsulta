@@ -32,6 +32,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     build_resource(merged_params)
     ensure_role_profile(resource)
     sync_profile_names(resource)
+    resource.professional.published = true if resource.role == "professional"
 
     resource.save
     yield resource if block_given?

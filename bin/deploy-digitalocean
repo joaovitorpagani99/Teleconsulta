@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${DEPLOY_HOST:?Set DEPLOY_HOST}"
+: "${DEPLOY_URL:?Set DEPLOY_URL to the public HTTPS origin}"
+image="${1:?Pass the locally built telemedicina image tag}"
+[[ "$image" =~ ^telemedicina:[a-zA-Z0-9._-]+$ ]] || { echo "Invalid image tag" >&2; exit 1; }
+target="${DEPLOY_USER:-root}@${DEPLOY_HOST}"
+
+docker save "$image" | gzip -1 | ssh "$target" 'gunzip | docker load'
+scp compose.production.yml "$target:/opt/telemedicina/compose.yml"
+scp Caddyfile "$target:/opt/telemedicina/Caddyfile"
+
+ssh "$target" bash -s -- "$image" <<'REMOTE'
+set -euo pipefail
+cd /opt/telemedicina
+python3 - "$1" <<'PY'
+import os
+import sys
+from pathlib import Path
+
+path = Path('.env')
+lines = [line for line in path.read_text().splitlines() if not line.startswith('TELEMEDICINA_IMAGE=')]
+lines.append('TELEMEDICINA_IMAGE=' + sys.argv[1])
+temporary = Path('.env.next')
+fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, 'w') as stream:
+    stream.write('\n'.join(lines) + '\n')
+os.replace(temporary, path)
+PY
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 180
+docker compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile
+REMOTE
+
+curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$DEPLOY_URL/up" > /dev/null
+echo "DigitalOcean deployment healthy: $image"

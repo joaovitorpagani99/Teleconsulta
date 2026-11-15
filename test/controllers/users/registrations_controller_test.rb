@@ -92,5 +92,12 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to professional_root_url
+
+    sign_out User.find_by!(email: email)
+    sign_in users(:patient_user)
+    get patient_professionals_url
+
+    assert_response :success
+    assert_match "Nova Profissional", response.body
   end
 end
