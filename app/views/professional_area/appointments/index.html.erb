@@ -73,11 +73,14 @@
                   </span>
                   <div class="flex flex-wrap gap-2 md:justify-end">
                     <% if appointment.status_pending_acceptance? %>
-                      <%= button_to accept_professional_appointment_path(appointment),
-                                    method: :patch,
-                                    class: "inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700" do %>
-                        Aceitar consulta
-                      <% end %>
+                      <%= render Ui::ButtonComponent.new(
+                        label: "Aceitar consulta",
+                        variant: :success,
+                        size: :sm,
+                        pill: true,
+                        url: accept_professional_appointment_path(appointment),
+                        method: :patch
+                      ) %>
                     <% end %>
 
                     <% if appointment.session_mode_video_call? %>

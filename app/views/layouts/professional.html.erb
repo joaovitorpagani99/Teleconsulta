@@ -40,11 +40,14 @@
               </div>
             </div>
 
-            <%= button_to destroy_user_session_path,
-                          method: :delete,
-                          class: "inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900" do %>
-              Sair
-            <% end %>
+            <%= render Ui::ButtonComponent.new(
+              label: "Sair",
+              variant: :secondary,
+              size: :sm,
+              full_width: true,
+              url: destroy_user_session_path,
+              method: :delete
+            ) %>
           </div>
         <% end %>
       <% end %>
