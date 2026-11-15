@@ -71,7 +71,7 @@
                      title: professional.full_name,
                      subtitle: professional.specialty_list.first || "Psicologia online",
                      metadata: [
-                       { label: "Contato", value: professional.phone.presence || "A combinar" },
+                       { label: "Contato", value: professional.formatted_phone || "A combinar" },
                        { label: "CRP", value: professional.crp }
                      ],
                      actions: [

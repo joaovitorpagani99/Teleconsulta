@@ -1,0 +1,24 @@
+<div>
+  <%= fields.label :phone, t("contact.phone"), class: "mb-2 block text-sm font-medium text-slate-700" %>
+  <div class="flex gap-3">
+    <%= fields.select :phone_country_code, ContactOptions.phone_codes, {},
+                      "aria-label": t("contact.phone_country_code"),
+                      class: "h-16 w-40 shrink-0 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#1F66D8] focus:outline-none" %>
+    <%= fields.telephone_field :phone,
+                               class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                               placeholder: t("contact.phone_placeholder") %>
+  </div>
+</div>
+
+<div>
+  <%= fields.label :location, t("contact.address"), class: "mb-2 block text-sm font-medium text-slate-700" %>
+  <%= fields.text_field :location,
+                        class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none",
+                        placeholder: t("contact.address_placeholder") %>
+</div>
+
+<div>
+  <%= fields.label :country, t("contact.country"), class: "mb-2 block text-sm font-medium text-slate-700" %>
+  <%= fields.select :country, ContactOptions.country_names, { prompt: t("contact.country_prompt") },
+                    class: "h-16 w-full rounded-xl border border-slate-300 px-5 text-sm focus:border-[#1F66D8] focus:outline-none" %>
+</div>

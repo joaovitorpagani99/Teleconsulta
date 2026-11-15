@@ -52,21 +52,7 @@
               </div>
             </div>
 
-            <div>
-              <label class="mb-2 block text-[16px] text-black/80">Telefone:</label>
-              <div class="relative">
-                <%= patient_fields.telephone_field :phone, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
-                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-2 block text-[16px] text-black/80">Localizacao:</label>
-              <div class="relative">
-                <%= patient_fields.text_field :location, class: "w-full rounded-[8px] bg-[#F9F9F9] px-4 py-4 pr-12 text-[16px] text-[#333] outline-none" %>
-                <%= heroicon "pencil-square", variant: :outline, options: { class: "absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-500" } %>
-              </div>
-            </div>
+            <%= render "shared/profile/contact_fields", fields: patient_fields %>
 
             <div>
               <label class="mb-2 block text-[16px] text-black/80">Condicoes associadas:</label>

@@ -100,4 +100,39 @@ class Users::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Nova Profissional", response.body
   end
+
+  test "patient wizard stores phone country code, address and country" do
+    post account_users_registration_url, params: {
+      user: { role: "patient", full_name: "Paciente Contato", email: "contato@example.com", password: "123456", password_confirmation: "123456" }
+    }
+
+    post user_registration_url, params: {
+      user: {
+        patient_attributes: {
+          full_name: "Paciente Contato",
+          phone_country_code: "+351",
+          phone: "912345678",
+          location: "Rua das Flores, 10, Lisboa",
+          country: "Portugal"
+        }
+      }
+    }
+
+    patient = User.find_by!(email: "contato@example.com").patient
+    assert_equal "+351 912345678", patient.formatted_phone
+    assert_equal "Rua das Flores, 10, Lisboa", patient.location
+    assert_equal "Portugal", patient.country
+  end
+
+  test "profile step shows the contact fields" do
+    post account_users_registration_url, params: {
+      user: { role: "patient", full_name: "Paciente Tela", email: "tela@example.com", password: "123456", password_confirmation: "123456" }
+    }
+
+    get profile_users_registration_url
+
+    assert_select "select[name='user[patient_attributes][phone_country_code]']"
+    assert_select "input[name='user[patient_attributes][location]']"
+    assert_select "select[name='user[patient_attributes][country]']"
+  end
 end

@@ -57,6 +57,8 @@ class Professional < ApplicationRecord
 
   validates :full_name, :crp, presence: true
   validates :photo, photo: true
+  validates :country, inclusion: { in: ContactOptions.country_names }, allow_blank: true
+  validates :phone_country_code, inclusion: { in: ContactOptions::COUNTRIES.map(&:last) }
   validates :user_id, uniqueness: true, allow_nil: true
   validates :crp, uniqueness: true
 
@@ -94,6 +96,12 @@ class Professional < ApplicationRecord
 
   def gender_label
     GENDER_OPTIONS.to_h.invert.fetch(gender, nil)
+  end
+
+  def formatted_phone
+    return if phone.blank?
+
+    "#{phone_country_code} #{phone}"
   end
 
   private

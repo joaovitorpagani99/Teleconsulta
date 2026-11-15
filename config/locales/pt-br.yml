@@ -21,6 +21,14 @@ pt-BR:
       last_word_connector: " e "
   app:
     name: "Telemedicina"
+  contact:
+    phone: "Número de telefone"
+    phone_country_code: "Código do país"
+    phone_placeholder: "Digite seu telefone"
+    address: "Endereço"
+    address_placeholder: "Rua, número, cidade e estado"
+    country: "País de residência"
+    country_prompt: "Selecione o país"
   profiles:
     photo:
       label: "Foto de perfil:"

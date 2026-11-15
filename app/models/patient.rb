@@ -41,9 +41,17 @@ class Patient < ApplicationRecord
 
   validates :full_name, presence: true
   validates :photo, photo: true
+  validates :country, inclusion: { in: ContactOptions.country_names }, allow_blank: true
+  validates :phone_country_code, inclusion: { in: ContactOptions::COUNTRIES.map(&:last) }
   validates :user_id, uniqueness: true, allow_nil: true
 
   def associated_conditions_list
     associated_conditions.to_s.split(",").map(&:strip).reject(&:blank?)
+  end
+
+  def formatted_phone
+    return if phone.blank?
+
+    "#{phone_country_code} #{phone}"
   end
 end

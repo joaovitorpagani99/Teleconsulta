@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_194244) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_15_200001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_194244) do
     t.string "phone"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "phone_country_code", default: "+55", null: false
+    t.string "country"
     t.index ["user_id"], name: "index_patients_on_user_id", unique: true
   end
 
@@ -146,6 +148,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_194244) do
     t.string "specialties", default: "", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "phone_country_code", default: "+55", null: false
+    t.string "country"
     t.index ["crp"], name: "index_professionals_on_crp", unique: true
     t.index ["gender"], name: "index_professionals_on_gender"
     t.index ["published"], name: "index_professionals_on_published"

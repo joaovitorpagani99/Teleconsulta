@@ -69,7 +69,7 @@
           <%= render "shared/profile/person_summary_card",
                      person: patient,
                      title: patient.user.full_name,
-                     subtitle: patient.phone.presence || "Contato a confirmar",
+                     subtitle: patient.formatted_phone || "Contato a confirmar",
                      metadata: [
                        { label: "Localizacao", value: patient.location.presence || "A definir" },
                        { label: "Ultima sessao", value: latest_appointment ? l(latest_appointment.scheduled_at.to_date, format: :default) : "Sem registro" }
