@@ -24,6 +24,7 @@ class PatientArea::ProfilesController < PatientArea::BaseController
 
   def set_profile
     @patient = current_user.patient
+    authorize @patient, :profile?
   end
 
   def patient_profile_params

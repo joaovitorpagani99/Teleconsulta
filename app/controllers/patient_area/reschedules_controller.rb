@@ -2,6 +2,8 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
   before_action :set_appointment
 
   def new
+    authorize @appointment, :reschedule?
+
     if @appointment.status_cancelled?
       return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.cannot_reschedule_cancelled")
     end
@@ -16,6 +18,8 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
   end
 
   def create
+    authorize @appointment, :reschedule?
+
     if @appointment.status_cancelled?
       return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.cannot_reschedule_cancelled")
     end
@@ -44,7 +48,7 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
   private
 
   def set_appointment
-    @appointment = current_user.patient.appointments.includes(:professional).find(params[:appointment_id])
+    @appointment = policy_scope(Appointment).includes(:professional).find(params[:appointment_id])
   end
 
   def reschedule_params

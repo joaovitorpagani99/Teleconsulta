@@ -1,14 +1,12 @@
 class ProfessionalArea::BaseController < ApplicationController
   before_action :authenticate_user!
-  before_action :ensure_professional!
+  before_action :authorize_area
 
   layout "professional"
 
   private
 
-  def ensure_professional!
-    return if current_user.role.to_s == "professional"
-
-    redirect_to patient_root_path, alert: t("flash.areas.professionals_only")
+  def authorize_area
+    authorize :professional_area, :access?
   end
 end

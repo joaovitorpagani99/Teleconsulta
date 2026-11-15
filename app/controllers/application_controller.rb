@@ -3,6 +3,10 @@ class ApplicationController < ActionController::Base
 
   stale_when_importmap_changes
 
+  include Pundit::Authorization
+
+  rescue_from Pundit::NotAuthorizedError, with: :deny_access
+
   private
 
   def dashboard_path_for(user)
@@ -16,5 +20,11 @@ class ApplicationController < ActionController::Base
 
   def after_sign_up_path_for(resource)
     dashboard_path_for(resource)
+  end
+
+  def deny_access
+    return head :forbidden if request.format.json?
+
+    redirect_to dashboard_path_for(current_user), alert: t("flash.authorization.denied")
   end
 end

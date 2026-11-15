@@ -46,13 +46,13 @@ class AuthFlowTest < ApplicationSystemTestCase
     login_as users(:patient_user), scope: :user
 
     visit professional_root_path
-    assert_text "Esta area e exclusiva para profissionais."
+    assert_text "Voce nao tem permissao para acessar esta pagina."
   end
 
   test "professional is blocked from patient area" do
     login_as users(:professional_user), scope: :user
 
     visit patient_root_path
-    assert_text "Esta area e exclusiva para pacientes."
+    assert_text "Voce nao tem permissao para acessar esta pagina."
   end
 end

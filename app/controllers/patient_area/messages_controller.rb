@@ -2,7 +2,7 @@ class PatientArea::MessagesController < PatientArea::BaseController
   before_action :set_conversation, only: :create
 
   def index
-    Conversation.ensure_for_appointments!(current_user.patient.appointments.includes(:professional))
+    Conversation.ensure_for_appointments!(policy_scope(Appointment).includes(:professional))
     load_inbox
     @selected_conversation&.record&.mark_read_for!(current_user)
     load_inbox if @selected_conversation.present?
@@ -10,6 +10,7 @@ class PatientArea::MessagesController < PatientArea::BaseController
 
   def create
     message = @conversation.messages.build(message_params.merge(sender: current_user))
+    authorize message
 
     fallback_path = patient_messages_path(conversation_id: @conversation.id)
 
@@ -32,7 +33,7 @@ class PatientArea::MessagesController < PatientArea::BaseController
   private
 
   def accessible_conversations
-    current_user.patient.conversations.with_participants.includes(messages: :sender)
+    policy_scope(Conversation).with_participants.includes(messages: :sender)
   end
 
   def load_inbox

@@ -24,6 +24,7 @@ class ProfessionalArea::ProfilesController < ProfessionalArea::BaseController
 
   def set_profile
     @professional = current_user.professional
+    authorize @professional, :profile?
   end
 
   def professional_profile_params

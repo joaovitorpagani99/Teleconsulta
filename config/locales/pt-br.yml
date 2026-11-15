@@ -21,9 +21,8 @@ pt-BR:
         one: "profissional encontrado"
         other: "profissionais encontrados"
   flash:
-    areas:
-      patients_only: "Esta area e exclusiva para pacientes."
-      professionals_only: "Esta area e exclusiva para profissionais."
+    authorization:
+      denied: "Voce nao tem permissao para acessar esta pagina."
     appointments:
       requested: "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
       reschedule_requested: "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."

@@ -20,6 +20,6 @@ class PatientArea::ProfessionalsController < PatientArea::BaseController
   private
 
   def set_professional
-    @professional = Professional.listed.find(params[:id])
+    @professional = policy_scope(Professional).find(params[:id])
   end
 end

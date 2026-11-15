@@ -50,9 +50,14 @@ por vídeo (WebRTC).
 - Carregar registro pelo id da URL: `before_action :set_*, only: [...]`.
 - Guarda de regra de negócio fica dentro da ação, visível (ex.: consulta
   cancelada não pode ser reagendada).
-- Autorização por escopo: buscar sempre a partir de `current_user`
-  (`current_user.patient.appointments.find(...)`), o que devolve 404 para
-  registro alheio. O Pundit está instalado mas não é usado.
+- Autorização com Pundit (`app/policies/`). Registro vindo da URL é buscado
+  com `policy_scope(Model).find(...)` (registro alheio dá 404) e a ação chama
+  `authorize @registro, :acao?` na primeira linha. A área (paciente ou
+  profissional) é checada no `BaseController` por policy headless
+  (`authorize :patient_area, :access?`). Policy responde "quem pode"; regra de
+  estado ("cancelada não reagenda") continua na ação, com mensagem própria.
+- Sem permissão: `ApplicationController#deny_access` redireciona para o painel
+  do usuário com `flash.authorization.denied` (JSON recebe 403).
 - `render` com caminho explícito: `render "patient_area/reschedules/new"`.
 - Sem `helper_method` para escolher URL/título conforme o estado. Se a view
   pergunta "estou criando ou editando?", são duas telas com um partial

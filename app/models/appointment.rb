@@ -59,7 +59,7 @@ class Appointment < ApplicationRecord
     Time.current.between?(scheduled_at - early_minutes.minutes, ends_at + late_minutes.minutes)
   end
 
-  def video_room_accessible?(force_testing: false)
+  def video_room_accessible?
     session_mode_video_call? && !status_cancelled?
   end
 

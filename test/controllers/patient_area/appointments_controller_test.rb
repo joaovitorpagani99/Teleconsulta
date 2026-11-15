@@ -19,7 +19,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     get patient_appointments_url
 
     assert_redirected_to professional_root_url
-    assert_equal "Esta area e exclusiva para pacientes.", flash[:alert]
+    assert_equal "Voce nao tem permissao para acessar esta pagina.", flash[:alert]
   end
 
   test "shows scheduling screen for published professional" do
