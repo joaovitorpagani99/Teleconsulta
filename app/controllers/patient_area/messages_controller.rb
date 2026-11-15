@@ -17,7 +17,7 @@ class PatientArea::MessagesController < PatientArea::BaseController
       @conversation.mark_read_for!(current_user)
       redirect_back_or_to fallback_path
     else
-      alert = "Nao foi possivel enviar: #{message.errors.full_messages.to_sentence}."
+      alert = t("flash.messages.send_failed", errors: message.errors.full_messages.to_sentence)
 
       respond_to do |format|
         format.turbo_stream do

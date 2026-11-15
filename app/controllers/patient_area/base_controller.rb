@@ -9,6 +9,6 @@ class PatientArea::BaseController < ApplicationController
   def ensure_patient!
     return if current_user.role.to_s == "patient"
 
-    redirect_to professional_root_path, alert: "Esta area e exclusiva para pacientes."
+    redirect_to professional_root_path, alert: t("flash.areas.patients_only")
   end
 end

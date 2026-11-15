@@ -9,6 +9,6 @@ class ProfessionalArea::BaseController < ApplicationController
   def ensure_professional!
     return if current_user.role.to_s == "professional"
 
-    redirect_to patient_root_path, alert: "Esta area e exclusiva para profissionais."
+    redirect_to patient_root_path, alert: t("flash.areas.professionals_only")
   end
 end

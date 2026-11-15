@@ -5,7 +5,7 @@ class PatientArea::VideoRoomsController < PatientArea::BaseController
     @testing_mode = ActiveModel::Type::Boolean.new.cast(params[:testing])
 
     unless @appointment.video_room_accessible?(force_testing: @testing_mode)
-      redirect_to patient_appointment_path(@appointment), alert: "A sala de video sera liberada perto do horario da consulta."
+      redirect_to patient_appointment_path(@appointment), alert: t("flash.video_rooms.not_open_yet")
     end
   end
 
@@ -15,6 +15,6 @@ class PatientArea::VideoRoomsController < PatientArea::BaseController
     @appointment = current_user.patient.appointments.includes(:professional).find(params[:appointment_id])
     return if @appointment.session_mode_video_call?
 
-    redirect_to patient_appointment_path(@appointment), alert: "A consulta precisa ser por video para abrir a sala."
+    redirect_to patient_appointment_path(@appointment), alert: t("flash.video_rooms.video_only")
   end
 end

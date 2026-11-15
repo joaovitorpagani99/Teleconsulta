@@ -14,6 +14,6 @@ class ProfessionalArea::VideoRoomIceServersController < ProfessionalArea::BaseCo
     @appointment = current_user.professional.appointments.includes(patient: :user).find(params[:appointment_id])
     return if @appointment.session_mode_video_call?
 
-    redirect_to professional_appointment_path(@appointment), alert: "A consulta precisa ser por video para abrir a sala."
+    redirect_to professional_appointment_path(@appointment), alert: t("flash.video_rooms.video_only")
   end
 end

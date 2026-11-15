@@ -14,7 +14,7 @@ class PatientArea::ProfilesController < PatientArea::BaseController
 
   def update
     if current_user.update(patient_profile_params)
-      redirect_to patient_profile_path, notice: "Perfil atualizado com sucesso."
+      redirect_to patient_profile_path, notice: t("flash.profiles.updated")
     else
       render :edit, status: :unprocessable_entity
     end

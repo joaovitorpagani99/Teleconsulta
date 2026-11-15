@@ -32,8 +32,8 @@
               <%= hidden_field_tag "q[audiences_i_cont_any][]", value %>
             <% end %>
             <%= hidden_field_tag "q[specialties_or_bio_i_cont]", params.dig(:q, :specialties_or_bio_i_cont) %>
-            <%= hidden_field_tag "q[session_price_cents_gteq]", @selected_min_price %>
-            <%= hidden_field_tag "q[session_price_cents_lteq]", @selected_max_price %>
+            <%= hidden_field_tag "q[session_price_cents_gteq]", @search.selected_min_price %>
+            <%= hidden_field_tag "q[session_price_cents_lteq]", @search.selected_max_price %>
           <% end %>
 
           <%= render Ui::DrawerComponent.new(
@@ -48,14 +48,12 @@
               </button>
             <% end %>
 
-            <%= render "filters_form",
-                       specialty_options: @specialty_options,
-                       gender_options: @gender_options,
-                       audience_options: @audience_options,
-                       price_floor: @price_floor,
-                       price_ceiling: @price_ceiling,
-                       selected_min_price: @selected_min_price,
-                       selected_max_price: @selected_max_price %>
+            <%= render "patient_area/professionals/filters_form",
+                       specialty_options: @search.specialty_options,
+                       price_floor: @search.price_floor,
+                       price_ceiling: @search.price_ceiling,
+                       selected_min_price: @search.selected_min_price,
+                       selected_max_price: @search.selected_max_price %>
           <% end %>
         </div>
       </header>

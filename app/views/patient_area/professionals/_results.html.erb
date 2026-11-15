@@ -1,9 +1,9 @@
 <div class="mt-6 flex flex-wrap items-center gap-3">
   <div class="rounded-full border border-[#D9E7EE] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
-    <span class="text-[#5488FF]"><%= @professionals.size %></span> profissionais encontrados
+    <span class="text-[#5488FF]"><%= @professionals.size %></span> <%= t("patient_area.professionals.found", count: @professionals.size) %>
   </div>
 
-  <% if params[:q].present? %>
+  <% if @search.filtering? %>
     <div class="rounded-full border border-[#D9E7EE] bg-[#F7FAFF] px-4 py-2 text-sm text-slate-600 shadow-sm">
       Filtros aplicados
     </div>

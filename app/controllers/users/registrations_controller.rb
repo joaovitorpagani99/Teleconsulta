@@ -40,7 +40,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     if resource.persisted?
       session.delete(:sign_up_data)
       sign_up(resource_name, resource)
-      redirect_to after_sign_up_path_for(resource), notice: "Conta criada com sucesso."
+      redirect_to after_sign_up_path_for(resource), notice: t("flash.registrations.created")
     else
       render :profile, status: :unprocessable_content
     end
@@ -98,7 +98,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def sync_profile_names(user)
-    # Keep profile names in sync with the user name when the form omits them.
     user.patient.full_name = user.full_name if user.patient && user.patient.full_name.blank?
     user.professional.full_name = user.full_name if user.professional && user.professional.full_name.blank?
   end
