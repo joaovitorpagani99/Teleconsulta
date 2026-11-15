@@ -1,5 +1,3 @@
-<%# Celular/tablet: barra no topo + menu em <dialog> (controller "dialog" do
-    stimulus-components). Do lg para cima vale a sidebar fixa abaixo. %>
 <div data-controller="dialog" class="sticky top-0 z-30 flex w-full items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
   <div class="flex min-w-0 items-center gap-3">
     <% if brand? %>
@@ -61,7 +59,6 @@
   data-controller="sidebar"
   data-sidebar-collapsed-value="<%= collapsed %>"
   class="<%= container_classes %>">
-
   <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4">
     <div class="flex min-w-0 items-center gap-3">
       <% if brand? %>

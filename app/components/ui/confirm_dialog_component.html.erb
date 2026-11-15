@@ -1,0 +1,36 @@
+<div data-controller="dialog" class="contents">
+  <%= render Ui::ButtonComponent.new(
+    label: trigger_label,
+    variant: :danger_soft,
+    pill: true,
+    full_width: true,
+    data: { action: "dialog#open" }
+  ) %>
+
+  <dialog data-dialog-target="dialog" data-action="click->dialog#backdropClose"
+    aria-labelledby="<%= dom_id_for_title %>"
+    class="m-auto w-[calc(100%-2rem)] max-w-110 rounded-[28px] bg-white p-0 shadow-[0_20px_60px_rgba(39,92,124,0.18)] backdrop:bg-slate-950/30">
+    <div class="px-6 py-7 sm:px-8">
+      <h2 id="<%= dom_id_for_title %>" class="font-[Poppins] text-[22px] font-semibold text-[#1A1A1A]"><%= title %></h2>
+      <p class="mt-3 font-[Inter] text-[15px] leading-6 text-slate-600"><%= message %></p>
+
+      <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <%= render Ui::ButtonComponent.new(
+          label: "Voltar",
+          variant: :secondary,
+          pill: true,
+          data: { action: "dialog#close" }
+        ) %>
+
+        <%= render Ui::ButtonComponent.new(
+          label: confirm_label,
+          variant: :danger,
+          pill: true,
+          url: url,
+          method: :patch,
+          form: { class: "contents" }
+        ) %>
+      </div>
+    </div>
+  </dialog>
+</div>

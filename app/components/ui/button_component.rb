@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 class Ui::ButtonComponent < ViewComponent::Base
-  def initialize(label: nil, variant: :primary, size: :md, full_width: false, pill: false, href: nil, **options)
+  def initialize(label: nil, variant: :primary, size: :md, full_width: false, pill: false, href: nil, url: nil, method: :post, **options)
     @label = label
     @variant = variant
     @size = size
     @full_width = full_width
     @pill = pill
     @href = href
+    @url = url
+    @method = method
     @extra_class = options.delete(:class)
     @options = options
   end
@@ -24,11 +26,21 @@ class Ui::ButtonComponent < ViewComponent::Base
         "#{base} bg-[#5488FF] text-white hover:bg-[#3f76ff]"
       when :secondary
         "#{base} bg-white border border-slate-300 text-slate-700 hover:border-slate-400"
+      when :success
+        "#{base} bg-emerald-600 text-white hover:bg-emerald-700"
+      when :danger
+        "#{base} bg-rose-600 text-white hover:bg-rose-700"
+      when :danger_soft
+        "#{base} border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
       else
         base
       end
 
     [ themed, @extra_class ].reject(&:blank?).join(" ")
+  end
+
+  def submits_form?
+    @url.present?
   end
 
   def tag_name

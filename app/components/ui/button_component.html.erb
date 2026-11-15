@@ -1,3 +1,9 @@
-<%= content_tag(tag_name, class: classes, **tag_options) do %>
-  <%= content.present? ? content : @label %>
+<% if submits_form? %>
+  <%= helpers.button_to @url, method: @method, class: classes, **@options do %>
+    <%= content.present? ? content : @label %>
+  <% end %>
+<% else %>
+  <%= content_tag(tag_name, class: classes, **tag_options) do %>
+    <%= content.present? ? content : @label %>
+  <% end %>
 <% end %>
