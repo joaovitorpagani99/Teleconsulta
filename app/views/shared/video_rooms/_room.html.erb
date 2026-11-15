@@ -28,9 +28,6 @@
       <div
         data-video-room-layer="background"
         class="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,#5c4f45_0%,#211B17_75%)]"></div>
-
-      <%# A pilha explicita impede o fundo de cobrir a faixa remota e mantem
-          preview e controles acima do video: fundo z-0, midia z-10, UI z-20. %>
       <video
         data-video-room-target="remoteVideo"
         class="relative z-10 hidden aspect-[3/4] w-full object-cover sm:aspect-[16/9]"
@@ -50,8 +47,6 @@
         </div>
       </div>
 
-      <%# O status fica fora do placeholder para continuar visivel durante a
-          chamada (ex.: "Conexao perdida" com o video congelado). %>
       <div class="absolute left-4 top-4 z-20 flex max-w-[calc(100%-10rem)] items-center md:max-w-[calc(100%-13rem)] gap-2 rounded-2xl bg-black/45 px-4 py-2 font-[Inter] text-xs text-white backdrop-blur md:text-sm" aria-live="polite">
         <span data-video-room-target="callTimer" class="hidden font-semibold tabular-nums"></span>
         <span data-video-room-target="status">Aguardando a entrada do outro participante...</span>
@@ -60,7 +55,6 @@
       <div
         data-video-room-layer="local-preview"
         class="absolute right-4 top-4 z-20 overflow-hidden rounded-[16px] border border-white/30 bg-white/10 shadow-[0_18px_40px_rgba(15,23,42,0.28)] backdrop-blur">
-        <%# Espelhado como um espelho: e assim que a pessoa espera se ver. %>
         <video
           data-video-room-target="localVideo"
           class="h-[90px] w-[120px] -scale-x-100 bg-[#111] object-cover md:h-[112px] md:w-[150px]"
@@ -134,8 +128,6 @@
       </div>
     </div>
 
-    <%# Chat temporario: vai ponto a ponto pelo WebRTC (data channel), sem passar
-        pelo servidor. Nada e gravado; some ao sair ou recarregar a pagina. %>
     <aside class="relative h-[360px] 2xl:h-auto">
       <div class="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-white md:rounded-[28px]">
         <div class="border-b border-[#DCE7EE] px-5 py-4">

@@ -41,8 +41,6 @@ class Message < ApplicationRecord
     errors.add(:sender, "precisa participar da conversa")
   end
 
-  # Cada participante recarrega a propria tela de mensagens (com morph), entao
-  # conversa aberta, busca, nao lidas e leitura saem certas da propria URL.
   def refresh_participants_inboxes
     conversation.participants.each do |participant|
       broadcast_refresh_to(participant, :messages_inbox)

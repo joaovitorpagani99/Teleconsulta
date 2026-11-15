@@ -1,8 +1,6 @@
 require "test_helper"
 
 class VideoRoomChannelTest < ActionCable::Channel::TestCase
-  # assert_broadcast_on nao aceita mensagem; o rescue devolve o caso que falhou
-  # para nao se perder diagnosticabilidade no teste orientado a tabela.
   def assert_signal_relayed(appointment, payload, expected, label)
     assert_broadcast_on(appointment, expected) do
       perform :receive, payload
@@ -10,10 +8,6 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
   rescue Minitest::Assertion => error
     raise Minitest::Assertion, "#{label}: #{error.message}"
   end
-
-  # ---------------------------------------------------------------------------
-  # Subscrição — acesso à sala
-  # ---------------------------------------------------------------------------
 
   test "paciente entra na stream da consulta" do
     stub_connection current_user: users(:patient_user)
@@ -49,10 +43,6 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  # ---------------------------------------------------------------------------
-  # Presença — participant_joined
-  # ---------------------------------------------------------------------------
-
   test "ao entrar paciente transmite participant_joined com seus dados" do
     appointment    = appointments(:camila_juliana)
     patient_user   = users(:patient_user)
@@ -82,10 +72,6 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
       subscribe appointment_id: appointment.id, client_id: "client-profissional"
     end
   end
-
-  # ---------------------------------------------------------------------------
-  # Presença — participant_left
-  # ---------------------------------------------------------------------------
 
   test "ao sair paciente transmite participant_left" do
     appointment  = appointments(:camila_juliana)
@@ -119,38 +105,77 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     end
   end
 
-  # ---------------------------------------------------------------------------
-  # Sinalização WebRTC — offer, answer, ice_candidate, ready
-  # ---------------------------------------------------------------------------
-
-  test "canal repassa cada tipo de sinalizacao com os dados do remetente" do
+  test "relays ready from the patient with the patient's data" do
     appointment = appointments(:camila_juliana)
+    payload = { "type" => "ready" }
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
 
-    payloads = {
-      "ready"         => { "type" => "ready" },
-      "offer"         => { "type" => "offer", "description" => { "type" => "offer", "sdp" => "v=0..." } },
-      "answer"        => { "type" => "answer", "description" => { "type" => "answer", "sdp" => "v=0 resposta..." } },
-      "ice_candidate" => { "type" => "ice_candidate", "candidate" => { "candidate" => "candidate:1 UDP 192.168.0.1 12345 typ host", "sdpMid" => "0", "sdpMLineIndex" => 0 } }
+    assert_signal_relayed(
+      appointment,
+      payload,
+      payload.merge("client_id" => "client-paciente", "sender_id" => users(:patient_user).id),
+      "patient sending ready"
+    )
+  end
+
+  test "relays offer from the patient with the patient's data" do
+    appointment = appointments(:camila_juliana)
+    payload = { "type" => "offer", "description" => { "type" => "offer", "sdp" => "v=0..." } }
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+
+    assert_signal_relayed(
+      appointment,
+      payload,
+      payload.merge("client_id" => "client-paciente", "sender_id" => users(:patient_user).id),
+      "patient sending offer"
+    )
+  end
+
+  test "relays answer from the patient with the patient's data" do
+    appointment = appointments(:camila_juliana)
+    payload = { "type" => "answer", "description" => { "type" => "answer", "sdp" => "v=0 resposta..." } }
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
+
+    assert_signal_relayed(
+      appointment,
+      payload,
+      payload.merge("client_id" => "client-paciente", "sender_id" => users(:patient_user).id),
+      "patient sending answer"
+    )
+  end
+
+  test "relays ice_candidate from the patient with the patient's data" do
+    appointment = appointments(:camila_juliana)
+    payload = {
+      "type" => "ice_candidate",
+      "candidate" => { "candidate" => "candidate:1 UDP 192.168.0.1 12345 typ host", "sdpMid" => "0", "sdpMLineIndex" => 0 }
     }
+    stub_connection current_user: users(:patient_user)
+    subscribe appointment_id: appointment.id, client_id: "client-paciente"
 
-    senders = {
-      "paciente"     => { user: users(:patient_user), client_id: "client-paciente" },
-      "profissional" => { user: users(:professional_user), client_id: "client-profissional" }
-    }
+    assert_signal_relayed(
+      appointment,
+      payload,
+      payload.merge("client_id" => "client-paciente", "sender_id" => users(:patient_user).id),
+      "patient sending ice_candidate"
+    )
+  end
 
-    senders.each do |sender_label, sender|
-      stub_connection current_user: sender[:user]
-      subscribe appointment_id: appointment.id, client_id: sender[:client_id]
+  test "relays a signal from the professional with the professional's data" do
+    appointment = appointments(:camila_juliana)
+    payload = { "type" => "offer", "description" => { "type" => "offer", "sdp" => "v=0..." } }
+    stub_connection current_user: users(:professional_user)
+    subscribe appointment_id: appointment.id, client_id: "client-profissional"
 
-      payloads.each do |type_label, payload|
-        expected = payload.merge(
-          "client_id"   => sender[:client_id],
-          "sender_id"   => sender[:user].id
-        )
-
-        assert_signal_relayed(appointment, payload, expected, "#{sender_label} enviando #{type_label}")
-      end
-    end
+    assert_signal_relayed(
+      appointment,
+      payload,
+      payload.merge("client_id" => "client-profissional", "sender_id" => users(:professional_user).id),
+      "professional sending offer"
+    )
   end
 
   test "sinal direcionado preserva apenas o client_id de destino" do
@@ -185,10 +210,6 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
       }
     end
   end
-
-  # ---------------------------------------------------------------------------
-  # Segurança — tipos não permitidos não são repassados
-  # ---------------------------------------------------------------------------
 
   test "tipo de mensagem nao permitido nao gera broadcast" do
     appointment = appointments(:camila_juliana)

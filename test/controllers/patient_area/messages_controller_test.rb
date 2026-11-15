@@ -64,23 +64,32 @@ class PatientArea::MessagesControllerTest < ActionDispatch::IntegrationTest
   test "after sending, patient goes back to the same screen, keeping the search" do
     sign_in users(:patient_user)
     conversation = conversations(:camila_juliana)
-    cases = {
-      "com origem (busca ativa)" => {
-        headers: { "Referer" => patient_messages_url(query: "Juliana", conversation_id: conversation.id) },
-        expected: patient_messages_url(query: "Juliana", conversation_id: conversation.id)
-      },
-      "sem origem" => { headers: {}, expected: patient_messages_url(conversation_id: conversation.id) },
-      "origem em outro site" => {
-        headers: { "Referer" => "https://site-malicioso.example/phishing" },
-        expected: patient_messages_url(conversation_id: conversation.id)
-      }
-    }
 
-    cases.each do |label, scenario|
-      post patient_messages_url, params: { message: { conversation_id: conversation.id, body: "Oi" } }, headers: scenario[:headers]
+    post patient_messages_url,
+         params: { message: { conversation_id: conversation.id, body: "Oi" } },
+         headers: { "Referer" => patient_messages_url(query: "Juliana", conversation_id: conversation.id) }
 
-      assert_equal scenario[:expected], response.location, label
-    end
+    assert_equal patient_messages_url(query: "Juliana", conversation_id: conversation.id), response.location
+  end
+
+  test "after sending without a referer, patient goes back to the conversation" do
+    sign_in users(:patient_user)
+    conversation = conversations(:camila_juliana)
+
+    post patient_messages_url, params: { message: { conversation_id: conversation.id, body: "Oi" } }
+
+    assert_equal patient_messages_url(conversation_id: conversation.id), response.location
+  end
+
+  test "after sending from another site, patient goes back to the conversation, not to that site" do
+    sign_in users(:patient_user)
+    conversation = conversations(:camila_juliana)
+
+    post patient_messages_url,
+         params: { message: { conversation_id: conversation.id, body: "Oi" } },
+         headers: { "Referer" => "https://site-malicioso.example/phishing" }
+
+    assert_equal patient_messages_url(conversation_id: conversation.id), response.location
   end
 
   test "patient sees why the message was rejected and keeps the draft" do
@@ -89,15 +98,12 @@ class PatientArea::MessagesControllerTest < ActionDispatch::IntegrationTest
     expected_alert = "Nao foi possivel enviar: Mensagem não pode ficar em branco."
 
     assert_no_difference("Message.count") do
-      # Com Turbo: 422 + turbo_stream so no aviso. O Turbo trata como falha e o
-      # composer nao limpa o campo (o rascunho fica).
       post patient_messages_url, params:, as: :turbo_stream
     end
 
     assert_response :unprocessable_entity
     assert_select "turbo-stream[action='update'][target='flash_messages'] template [data-controller='notification']", text: /#{expected_alert}/
 
-    # Sem JavaScript: volta para a conversa com o mesmo aviso.
     post patient_messages_url, params: params
     assert_redirected_to patient_messages_url(conversation_id: conversations(:camila_juliana).id)
     follow_redirect!

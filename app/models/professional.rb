@@ -62,19 +62,6 @@ class Professional < ApplicationRecord
     []
   end
 
-  def self.specialty_filter_options
-    listed.pluck(:specialties)
-          .flat_map { |value| value.to_s.split(",") }
-          .map(&:strip)
-          .reject(&:blank?)
-          .uniq
-          .sort
-  end
-
-  def self.gender_options
-    GENDER_OPTIONS
-  end
-
   def available_schedule_for_month(month, excluded_appointment: nil)
     Schedules::BuildAvailability.call(
       professional: self,

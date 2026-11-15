@@ -1,9 +1,7 @@
-module PatientArea
-  class DashboardController < BaseController
-    def show
-      appointments = current_user.patient.appointments
-      @upcoming_appointments = appointments.active.upcoming.includes(:professional).ordered.limit(5)
-      @completed_sessions_count = appointments.completed.count
-    end
+class PatientArea::DashboardController < PatientArea::BaseController
+  def show
+    appointments = current_user.patient.appointments
+    @upcoming_appointments = appointments.active.upcoming.includes(:professional).ordered.limit(5)
+    @completed_sessions_count = appointments.completed.count
   end
 end

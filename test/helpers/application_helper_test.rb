@@ -1,18 +1,18 @@
 require "test_helper"
 
 class ApplicationHelperTest < ActionView::TestCase
-  test "greeting follows the time of day" do
-    cases = {
-      "06:00" => "Bom dia",
-      "11:59" => "Bom dia",
-      "12:00" => "Boa tarde",
-      "17:59" => "Boa tarde",
-      "18:00" => "Boa noite",
-      "23:30" => "Boa noite"
-    }
+  test "greets good morning from 06:00 until 11:59" do
+    assert_equal "Bom dia", greeting_for(Time.zone.parse("2026-10-21 06:00"))
+    assert_equal "Bom dia", greeting_for(Time.zone.parse("2026-10-21 11:59"))
+  end
 
-    cases.each do |clock, expected|
-      assert_equal expected, greeting_for(Time.zone.parse("2026-10-21 #{clock}")), clock
-    end
+  test "greets good afternoon from 12:00 until 17:59" do
+    assert_equal "Boa tarde", greeting_for(Time.zone.parse("2026-10-21 12:00"))
+    assert_equal "Boa tarde", greeting_for(Time.zone.parse("2026-10-21 17:59"))
+  end
+
+  test "greets good evening from 18:00 on" do
+    assert_equal "Boa noite", greeting_for(Time.zone.parse("2026-10-21 18:00"))
+    assert_equal "Boa noite", greeting_for(Time.zone.parse("2026-10-21 23:30"))
   end
 end

@@ -61,3 +61,4 @@ bin/check-video-relay
 - [Deploy na DigitalOcean e Render](docs/deploy-digitalocean.md)
 - [Especificacao de requisitos atualizada](docs/especificacao-requisitos.md)
 - [Decisao sobre TURN gerenciado](docs/adr/0003-turn-gerenciado-como-fallback.md)
+- [Regras de codigo, rotas, i18n, componentes e testes](AGENTS.md)

@@ -7,8 +7,45 @@ pt-BR:
     messages:
       blank: "não pode ficar em branco"
       too_long: "é muito longa (máximo: %{count} caracteres)"
+      taken: "já está em uso"
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " e "
+      last_word_connector: " e "
   app:
     name: "Telemedicina"
+  patient_area:
+    professionals:
+      found:
+        one: "profissional encontrado"
+        other: "profissionais encontrados"
+  flash:
+    areas:
+      patients_only: "Esta area e exclusiva para pacientes."
+      professionals_only: "Esta area e exclusiva para profissionais."
+    appointments:
+      requested: "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
+      reschedule_requested: "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
+      cannot_reschedule_cancelled: "Nao e possivel reagendar uma consulta cancelada."
+      accepted: "Consulta aceita com sucesso."
+      accept_failed: "Nao foi possivel aceitar a consulta."
+      cancelled: "Consulta cancelada com sucesso."
+      cancel_failed: "Nao foi possivel cancelar a consulta."
+    video_rooms:
+      not_open_yet: "A sala de video sera liberada perto do horario da consulta."
+      video_only: "A consulta precisa ser por video para abrir a sala."
+    profiles:
+      updated: "Perfil atualizado com sucesso."
+    registrations:
+      created: "Conta criada com sucesso."
+    messages:
+      send_failed: "Nao foi possivel enviar: %{errors}."
+    professionals:
+      filter_feedback:
+        zero: "Nenhum profissional encontrado com os filtros aplicados."
+        one: "1 profissional encontrado com os filtros aplicados."
+        other: "%{count} profissionais encontrados com os filtros aplicados."
   date:
     month_names:
       - ~

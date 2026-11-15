@@ -1,3 +1,10 @@
+## Regras do projeto
+
+Todas as regras de código, rotas, controllers, i18n, componentes e testes
+estão em AGENTS.md (compartilhado com o Codex). Siga-as:
+
+@AGENTS.md
+
 ## Tracking
 
 Roadmap/tarefas deste repo: https://github.com/users/joaovitorpagani99/projects/8 (projeto "Telemed").

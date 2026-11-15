@@ -1,29 +1,20 @@
-module ProfessionalArea
-  class VideoRoomsController < BaseController
-    before_action :set_appointment
+class ProfessionalArea::VideoRoomsController < ProfessionalArea::BaseController
+  before_action :set_appointment
 
-    def show
-      @testing_mode = ActiveModel::Type::Boolean.new.cast(params[:testing])
+  def show
+    @testing_mode = ActiveModel::Type::Boolean.new.cast(params[:testing])
 
-      unless @appointment.video_room_accessible?(force_testing: @testing_mode)
-        redirect_to professional_appointment_path(@appointment), alert: "A sala de video sera liberada perto do horario da consulta."
-      end
+    unless @appointment.video_room_accessible?(force_testing: @testing_mode)
+      redirect_to professional_appointment_path(@appointment), alert: t("flash.video_rooms.not_open_yet")
     end
+  end
 
-    def ice_servers
-      return head :forbidden unless @appointment.video_room_accessible?
+  private
 
-      response.headers["Cache-Control"] = "no-store"
-      render json: VideoRooms::IceServers.call
-    end
+  def set_appointment
+    @appointment = current_user.professional.appointments.includes(patient: :user).find(params[:appointment_id])
+    return if @appointment.session_mode_video_call?
 
-    private
-
-    def set_appointment
-      @appointment = current_user.professional.appointments.includes(patient: :user).find(params[:appointment_id])
-      return if @appointment.session_mode_video_call?
-
-      redirect_to professional_appointment_path(@appointment), alert: "A consulta precisa ser por video para abrir a sala."
-    end
+    redirect_to professional_appointment_path(@appointment), alert: t("flash.video_rooms.video_only")
   end
 end

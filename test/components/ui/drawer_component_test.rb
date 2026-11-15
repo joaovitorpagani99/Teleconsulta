@@ -18,11 +18,15 @@ class Ui::DrawerComponentTest < ViewComponent::TestCase
     assert_text :all, "Conteudo do drawer"
   end
 
-  def test_component_opens_from_the_requested_side
-    { right: "ml-auto", left: "mr-auto" }.each do |side, alignment_class|
-      render_inline(Ui::DrawerComponent.new(title: "Menu", frame_id: "drawer", side:)) { "Conteudo" }
+  def test_component_opens_from_the_right
+    render_inline(Ui::DrawerComponent.new(title: "Menu", frame_id: "drawer", side: :right)) { "Conteudo" }
 
-      assert_selector "dialog[data-side='#{side}'].#{alignment_class}", visible: :all
-    end
+    assert_selector "dialog[data-side='right'].ml-auto", visible: :all
+  end
+
+  def test_component_opens_from_the_left
+    render_inline(Ui::DrawerComponent.new(title: "Menu", frame_id: "drawer", side: :left)) { "Conteudo" }
+
+    assert_selector "dialog[data-side='left'].mr-auto", visible: :all
   end
 end

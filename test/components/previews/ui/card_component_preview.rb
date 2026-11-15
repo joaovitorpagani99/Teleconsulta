@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Ui::CardComponentPreview < ViewComponent::Preview
-  # http://localhost:3000/rails/view_components/ui/card_component/default
   def default
     render(Ui::CardComponent.new(class_name: "w-[520px]")) do
       tag.div(class: "p-6") do

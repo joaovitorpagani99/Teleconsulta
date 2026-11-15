@@ -56,7 +56,7 @@
   <div>
     <p class="font-[Inter] text-[16px] leading-6 text-[#1E1E1E]">Gênero</p>
     <div class="mt-7 space-y-6">
-      <% gender_options.each do |label, value| %>
+      <% Professional::GENDER_OPTIONS.each do |label, value| %>
         <% checkbox_id = "gender_#{value}" %>
         <label for="<%= checkbox_id %>" class="flex cursor-pointer items-center gap-3 font-[Inter] text-[16px] text-[#1E1E1E]">
           <%= check_box_tag "q[gender_in][]",
@@ -73,7 +73,7 @@
   <div>
     <p class="font-[Inter] text-[16px] leading-6 text-[#1E1E1E]">Atendimento</p>
     <div class="mt-7 space-y-6">
-      <% audience_options.each do |audience| %>
+      <% Professional::AUDIENCE_OPTIONS.each do |audience| %>
         <% checkbox_id = "audience_#{audience.parameterize}" %>
         <label for="<%= checkbox_id %>" class="flex cursor-pointer items-center gap-3 font-[Inter] text-[16px] text-[#1E1E1E]">
           <%= check_box_tag "q[audiences_i_cont_any][]",

@@ -20,13 +20,17 @@ Rails.application.routes.draw do
     get "users/sign_up/profile", to: "users/registrations#profile", as: :profile_users_registration
   end
 
+  get "app", to: "app_entry#show", as: :app_entry
+
   namespace :patient_area, path: "app/paciente", as: :patient do
     root to: "dashboard#show"
     resource :profile, only: %i[show edit update], path: "perfil"
     resources :messages, only: %i[index create], path: "mensagens"
-    resources :appointments, only: %i[index show edit update] do
-      resource :video_room, only: :show, path: "video"
-      post "video/ice-servers", to: "video_rooms#ice_servers", as: :video_room_ice_servers
+    resources :appointments, only: %i[index show] do
+      resource :reschedule, only: %i[new create], path: "reagendar", path_names: { new: "" }
+      resource :video_room, only: :show, path: "video" do
+        resource :ice_servers, only: :create, path: "ice-servers", controller: "video_room_ice_servers"
+      end
       patch :cancel, on: :member
     end
     resources :professionals, only: %i[index show] do
@@ -39,8 +43,9 @@ Rails.application.routes.draw do
     resource :profile, only: %i[show edit update], path: "perfil"
     resources :messages, only: %i[index create], path: "mensagens"
     resources :appointments, only: %i[index show] do
-      resource :video_room, only: :show, path: "video"
-      post "video/ice-servers", to: "video_rooms#ice_servers", as: :video_room_ice_servers
+      resource :video_room, only: :show, path: "video" do
+        resource :ice_servers, only: :create, path: "ice-servers", controller: "video_room_ice_servers"
+      end
       patch :accept, on: :member
       patch :cancel, on: :member
     end

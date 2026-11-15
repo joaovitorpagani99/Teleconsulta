@@ -68,20 +68,24 @@
           <% end %>
 
           <% if @appointment.status_pending_acceptance? %>
-            <%= button_to accept_professional_appointment_path(@appointment),
-                          method: :patch,
-                          class: "inline-flex h-12 w-full items-center justify-center rounded-full bg-emerald-600 px-6 font-[Inter] text-sm font-semibold text-white transition hover:bg-emerald-700" do %>
-              Aceitar consulta
-            <% end %>
+            <%= render Ui::ButtonComponent.new(
+              label: "Aceitar consulta",
+              variant: :success,
+              pill: true,
+              full_width: true,
+              url: accept_professional_appointment_path(@appointment),
+              method: :patch
+            ) %>
           <% end %>
 
           <% unless @appointment.status_cancelled? %>
-            <%= button_to cancel_professional_appointment_path(@appointment),
-                          method: :patch,
-                          form: { data: { turbo_confirm: "Tem certeza que deseja cancelar esta consulta?" } },
-                          class: "inline-flex h-12 w-full items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-6 font-[Inter] text-sm font-semibold text-rose-700 transition hover:bg-rose-100" do %>
-              Cancelar consulta
-            <% end %>
+            <%= render Ui::ConfirmDialogComponent.new(
+              trigger_label: "Cancelar consulta",
+              title: "Cancelar esta consulta?",
+              message: "O horario sera liberado na agenda. Essa acao nao pode ser desfeita.",
+              confirm_label: "Sim, cancelar",
+              url: cancel_professional_appointment_path(@appointment)
+            ) %>
           <% else %>
             <div class="rounded-[20px] border border-slate-200 bg-white p-4 text-sm text-slate-600">
               Esta consulta já foi cancelada.

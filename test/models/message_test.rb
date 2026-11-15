@@ -23,8 +23,6 @@ require "test_helper"
 require "turbo/broadcastable/test_helper"
 
 class MessageTest < ActiveSupport::TestCase
-  # O turbo-rails so inclui este helper depois que o Action Cable carrega; rodando
-  # este arquivo sozinho isso nao acontece, entao incluimos aqui.
   include Turbo::Broadcastable::TestHelper
   test "is valid with fixture data" do
     assert messages(:camila_to_juliana).valid?

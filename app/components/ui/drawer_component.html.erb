@@ -1,6 +1,3 @@
-<%# <dialog> nativo + controller "dialog" do stimulus-components: Esc, foco
-    preso no painel e backdrop vem do navegador. A animacao de deslizar fica
-    em .drawer-dialog (app/assets/tailwind/application.css). %>
 <div data-controller="dialog" data-action="turbo:submit-end->dialog#close" class="contents">
   <% if trigger? %>
     <div data-action="click->dialog#open" class="contents">

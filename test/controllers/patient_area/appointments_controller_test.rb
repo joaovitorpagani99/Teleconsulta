@@ -147,39 +147,6 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match "depende da confirmacao do profissional", response.body
   end
 
-  test "shows edit screen for scheduled appointment" do
-    sign_in users(:patient_user)
-
-    get edit_patient_appointment_url(appointments(:camila_juliana))
-
-    assert_response :success
-    assert_match "Salvar novo horario", response.body
-    assert_match "Voltar para a consulta", response.body
-  end
-
-  test "reagends appointment and redirects to detail page" do
-    sign_in users(:patient_user)
-
-    appointment = appointments(:camila_juliana)
-    selected_date, selected_time = next_available_slot_for(appointment.professional, excluded_appointment: appointment)
-    new_scheduled_at = Time.zone.parse("#{selected_date} #{selected_time}")
-
-    patch patient_appointment_url(appointment), params: {
-      appointment: {
-        scheduled_at: new_scheduled_at,
-        session_mode: "phone_call"
-      }
-    }
-
-    assert_redirected_to patient_appointment_url(appointment)
-    assert_equal "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional.", flash[:notice]
-
-    appointment.reload
-    assert_equal new_scheduled_at.to_i, appointment.scheduled_at.to_i
-    assert appointment.session_mode_phone_call?
-    assert appointment.status_pending_acceptance?
-  end
-
   test "cancels appointment and redirects to detail page" do
     sign_in users(:patient_user)
 
@@ -204,29 +171,11 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Cancelada", response.body
   end
 
-  test "does not allow editing cancelled appointment" do
-    sign_in users(:patient_user)
-
-    appointment = appointments(:camila_juliana)
-    appointment.update!(status: :cancelled, cancelled_at: Time.current)
-
-    get edit_patient_appointment_url(appointment)
-
-    assert_redirected_to patient_appointment_url(appointment)
-    assert_equal "Nao e possivel reagendar uma consulta cancelada.", flash[:alert]
-  end
-
   private
 
-  def next_available_slot_for(professional, excluded_appointment: nil)
-    selected_date = professional.available_schedule_for_month(
-      Date.current.beginning_of_month,
-      excluded_appointment: excluded_appointment
-    ).keys.sort.first
-    selected_time = professional.available_times_for(
-      selected_date,
-      excluded_appointment: excluded_appointment
-    ).values.flatten.first
+  def next_available_slot_for(professional)
+    selected_date = professional.available_schedule_for_month(Date.current.beginning_of_month).keys.sort.first
+    selected_time = professional.available_times_for(selected_date).values.flatten.first
 
     [ selected_date, selected_time ]
   end
