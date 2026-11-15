@@ -34,6 +34,7 @@ Rails.application.routes.draw do
       patch :cancel, on: :member
     end
     resources :professionals, only: %i[index show] do
+      resource :favorite, only: %i[create destroy]
       resource :appointment, only: %i[new create], controller: "appointments", path: "agendamento", path_names: { new: "" }
     end
   end

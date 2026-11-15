@@ -22,4 +22,27 @@
                button_label: "Encontrar meu Psicólogo",
                button_href: patient_professionals_path %>
   <% end %>
+
+  <section class="mt-10 md:mt-16">
+    <h2 class="font-[Poppins] text-2xl font-bold text-[#49454F] md:text-[33px]"><%= t("patient_area.favorites.title") %></h2>
+    <p class="mt-2 text-base text-[#1565D8]"><%= t("patient_area.favorites.subtitle") %></p>
+
+    <% if @favorite_professionals.any? %>
+      <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <% @favorite_professionals.each do |professional| %>
+          <%= render "shared/profile/person_summary_card",
+                     person: professional,
+                     title: professional.full_name,
+                     subtitle: professional.specialty_list.first || "Psicologia online",
+                     metadata: [ { label: "CRP", value: professional.crp } ],
+                     actions: [
+                       { label: t("patient_area.favorites.profile"), href: patient_professional_path(professional), variant: :secondary },
+                       { label: t("patient_area.favorites.book"), href: new_patient_professional_appointment_path(professional), variant: :primary }
+                     ] %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="mt-6 rounded-[20px] bg-white p-6 text-base text-slate-500 shadow-[0_12px_40px_rgba(15,23,42,0.06)]"><%= t("patient_area.favorites.empty") %></p>
+    <% end %>
+  </section>
 </div>

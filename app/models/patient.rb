@@ -32,6 +32,8 @@ class Patient < ApplicationRecord
   belongs_to :user
   has_many :appointments, dependent: :destroy
   has_many :conversations, dependent: :destroy
+  has_many :favorites, dependent: :destroy
+  has_many :favorite_professionals, through: :favorites, source: :professional
 
   has_one_attached :photo do |attachable|
     attachable.variant :thumb, resize_to_fill: [ 256, 256 ]

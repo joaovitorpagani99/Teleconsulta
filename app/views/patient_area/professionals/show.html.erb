@@ -84,6 +84,17 @@
               </div>
 
               <div class="flex items-center gap-3 self-start xl:pt-1">
+                <% if @favorited %>
+                  <%= render Ui::ButtonComponent.new(url: patient_professional_favorite_path(@professional), method: :delete, variant: :danger_soft, size: :sm, pill: true, aria: { label: t("patient_area.favorites.remove") }) do %>
+                    <%= heroicon "heart", variant: :solid, options: { class: "mr-2 h-5 w-5" } %>
+                    <%= t("patient_area.favorites.favorited") %>
+                  <% end %>
+                <% else %>
+                  <%= render Ui::ButtonComponent.new(url: patient_professional_favorite_path(@professional), method: :post, variant: :secondary, size: :sm, pill: true, aria: { label: t("patient_area.favorites.add") }) do %>
+                    <%= heroicon "heart", variant: :outline, options: { class: "mr-2 h-5 w-5" } %>
+                    <%= t("patient_area.favorites.favorite") %>
+                  <% end %>
+                <% end %>
                 <% [
                   [ "phone", @professional.phone.present? ? "Contato disponivel" : "Contato sera liberado no agendamento" ],
                   [ "chat-bubble-left-right", "Resposta humanizada" ],

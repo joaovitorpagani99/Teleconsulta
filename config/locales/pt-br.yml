@@ -29,11 +29,24 @@ pt-BR:
     avatar:
       alt: "Foto de perfil de %{name}"
   patient_area:
+    favorites:
+      title: "Meus psicólogos curtidos"
+      subtitle: "Acesse e veja seus favoritos"
+      empty: "Você ainda não curtiu nenhum psicólogo. Use o coração no perfil do profissional."
+      favorite: "Curtir"
+      favorited: "Curtido"
+      add: "Curtir este psicólogo"
+      remove: "Remover dos curtidos"
+      profile: "Perfil"
+      book: "Agendar"
     professionals:
       found:
         one: "profissional encontrado"
         other: "profissionais encontrados"
   flash:
+    favorites:
+      added: "Psicólogo adicionado aos seus curtidos."
+      removed: "Psicólogo removido dos seus curtidos."
     authorization:
       denied: "Voce nao tem permissao para acessar esta pagina."
     appointments:

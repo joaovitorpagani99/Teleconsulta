@@ -15,7 +15,9 @@ class PatientArea::ProfessionalsController < PatientArea::BaseController
     end
   end
 
-  def show; end
+  def show
+    @favorited = current_user.patient.favorites.exists?(professional: @professional)
+  end
 
   private
 

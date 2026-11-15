@@ -45,6 +45,7 @@ class Professional < ApplicationRecord
   belongs_to :user
   has_many :appointments, dependent: :destroy
   has_many :conversations, dependent: :destroy
+  has_many :favorites, dependent: :destroy
   has_many :professional_schedules, dependent: :destroy
   has_many :professional_time_offs, dependent: :destroy
 
