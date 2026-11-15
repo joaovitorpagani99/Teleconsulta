@@ -65,4 +65,18 @@ class ProfessionalArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Adultos, Casais", professional.audiences
     assert_equal 23_000, professional.session_price_cents
   end
+
+  test "uploads a profile photo" do
+    sign_in users(:professional_user)
+
+    patch professional_profile_url, params: {
+      user: {
+        full_name: users(:professional_user).full_name,
+        professional_attributes: { photo: fixture_file_upload("avatar.png", "image/png") }
+      }
+    }
+
+    assert_redirected_to professional_profile_path
+    assert professionals(:juliana).reload.photo.attached?
+  end
 end

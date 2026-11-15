@@ -31,7 +31,7 @@ class ProfessionalArea::ProfilesController < ProfessionalArea::BaseController
     permitted = params.require(:user).permit(
       :full_name,
       :email,
-      professional_attributes: %i[id phone bio location crp gender session_price_cents]
+      professional_attributes: %i[id phone bio location crp gender session_price_cents photo]
     )
 
     specialties = params.dig(:user, :professional_attributes, :specialties).to_s

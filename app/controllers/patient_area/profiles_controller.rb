@@ -31,7 +31,7 @@ class PatientArea::ProfilesController < PatientArea::BaseController
     permitted = params.require(:user).permit(
       :full_name,
       :email,
-      patient_attributes: %i[id phone bio location needs_specialized_care]
+      patient_attributes: %i[id phone bio location needs_specialized_care photo]
     )
 
     conditions = Array(params.dig(:user, :patient_attributes, :associated_conditions)).reject(&:blank?).join(", ")

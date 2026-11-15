@@ -50,7 +50,12 @@ class Professional < ApplicationRecord
 
   scope :listed, -> { where(published: true) }
 
+  has_one_attached :photo do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 256, 256 ]
+  end
+
   validates :full_name, :crp, presence: true
+  validates :photo, photo: true
   validates :user_id, uniqueness: true, allow_nil: true
   validates :crp, uniqueness: true
 

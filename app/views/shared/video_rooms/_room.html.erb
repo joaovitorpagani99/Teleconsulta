@@ -38,9 +38,7 @@
         <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,208,160,0.14)_0%,rgba(255,255,255,0.04)_100%)]"></div>
         <div class="relative flex flex-col items-center px-6 text-center">
           <div class="grid h-20 w-20 place-items-center rounded-full border border-white/15 bg-white/10 backdrop-blur md:h-28 md:w-28">
-            <%= image_tag "branding/professional-avatar-placeholder.svg",
-                          alt: "",
-                          class: "h-14 w-14 object-cover md:h-20 md:w-20" %>
+            <%= render Ui::AvatarComponent.new(person: counterpart, class_name: "h-14 w-14 object-cover md:h-20 md:w-20") %>
           </div>
           <p class="mt-4 font-[Poppins] text-2xl font-semibold text-white md:mt-6 md:text-[34px]"><%= counterpart_name %></p>
           <p class="mt-2 font-[Inter] text-sm text-white/75">A chamada comeca assim que a outra pessoa entrar na sala.</p>

@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
       <div class="flex flex-col gap-5 sm:flex-row">
         <div class="grid h-[167px] w-[183px] place-items-center overflow-hidden rounded-[100px] bg-[#E7F2F1]">
-          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @patient.full_name, class: "h-full w-full object-cover" %>
+          <%= render Ui::AvatarComponent.new(person: @patient, class_name: "h-full w-full object-cover") %>
         </div>
 
         <div class="max-w-[720px] pt-2">
@@ -39,6 +39,7 @@
         <% @active_appointments.each do |appointment| %>
           <%= render "shared/profile/appointment_summary_card",
                      appointment: appointment,
+                     person: appointment.professional,
                      title: appointment.professional.full_name,
                      subtitle: appointment.professional.specialty_list.first || "Psicologia online",
                      actions: [
@@ -66,6 +67,7 @@
       <div class="mt-8 grid gap-8 xl:grid-cols-3">
         <% @psychologists.each do |professional| %>
           <%= render "shared/profile/person_summary_card",
+                     person: professional,
                      title: professional.full_name,
                      subtitle: professional.specialty_list.first || "Psicologia online",
                      metadata: [

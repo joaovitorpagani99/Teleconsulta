@@ -62,4 +62,18 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert patient.needs_specialized_care?
     assert_equal "Ansiedade, Autismo", patient.associated_conditions
   end
+
+  test "uploads a profile photo" do
+    sign_in users(:patient_user)
+
+    patch patient_profile_url, params: {
+      user: {
+        full_name: users(:patient_user).full_name,
+        patient_attributes: { photo: fixture_file_upload("avatar.png", "image/png") }
+      }
+    }
+
+    assert_redirected_to patient_profile_path
+    assert patients(:camila).reload.photo.attached?
+  end
 end

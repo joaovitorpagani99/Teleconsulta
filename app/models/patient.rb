@@ -33,7 +33,12 @@ class Patient < ApplicationRecord
   has_many :appointments, dependent: :destroy
   has_many :conversations, dependent: :destroy
 
+  has_one_attached :photo do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 256, 256 ]
+  end
+
   validates :full_name, presence: true
+  validates :photo, photo: true
   validates :user_id, uniqueness: true, allow_nil: true
 
   def associated_conditions_list

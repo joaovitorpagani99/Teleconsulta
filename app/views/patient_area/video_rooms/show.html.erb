@@ -1,6 +1,7 @@
 <%= render "shared/video_rooms/room",
            appointment: @appointment,
            current_user:,
+           counterpart: @appointment.professional,
            counterpart_name: @appointment.professional.full_name,
            leave_path: patient_appointment_path(@appointment),
            ice_servers_path: patient_appointment_video_room_ice_servers_path(@appointment),

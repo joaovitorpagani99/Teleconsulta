@@ -3,11 +3,17 @@ pt-BR:
     attributes:
       message:
         body: "Mensagem"
+      patient:
+        photo: "Foto"
+      professional:
+        photo: "Foto"
   errors:
     messages:
       blank: "não pode ficar em branco"
       too_long: "é muito longa (máximo: %{count} caracteres)"
       taken: "já está em uso"
+      photo_content_type: "deve ser uma imagem JPG, PNG ou WEBP"
+      photo_too_large: "deve ter no máximo 2 MB"
   support:
     array:
       words_connector: ", "
@@ -15,6 +21,13 @@ pt-BR:
       last_word_connector: " e "
   app:
     name: "Telemedicina"
+  profiles:
+    photo:
+      label: "Foto de perfil:"
+      hint: "JPG, PNG ou WEBP com até 2 MB."
+  ui:
+    avatar:
+      alt: "Foto de perfil de %{name}"
   patient_area:
     professionals:
       found:

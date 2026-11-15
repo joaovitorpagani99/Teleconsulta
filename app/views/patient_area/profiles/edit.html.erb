@@ -5,7 +5,7 @@
     <div class="relative h-[220px] bg-[#66BFD2]">
       <div class="absolute left-1/2 top-8 flex -translate-x-1/2 flex-col items-center">
         <div class="grid h-[194px] w-[194px] place-items-center overflow-hidden rounded-full bg-white/10 shadow-lg">
-          <%= image_tag "branding/professional-avatar-placeholder.svg", alt: @patient.full_name, class: "h-full w-full object-cover" %>
+          <%= render Ui::AvatarComponent.new(person: @patient, class_name: "h-full w-full object-cover") %>
         </div>
       </div>
     </div>
@@ -20,6 +20,12 @@
 
         <%= form.fields_for :patient, @patient do |patient_fields| %>
           <%= patient_fields.hidden_field :id %>
+
+          <div class="mb-6">
+            <%= patient_fields.label :photo, t("profiles.photo.label"), class: "mb-2 block text-[16px] text-black/80" %>
+            <%= patient_fields.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[#E7F2F1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#16364A]" %>
+            <p class="mt-2 text-sm text-slate-500"><%= t("profiles.photo.hint") %></p>
+          </div>
 
           <div class="grid gap-x-[67px] gap-y-6 lg:grid-cols-2">
             <div>
