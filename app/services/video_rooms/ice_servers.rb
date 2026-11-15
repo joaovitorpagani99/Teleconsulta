@@ -26,9 +26,9 @@ module VideoRooms
     end
 
     def initialize(
-      key_id: ENV["CLOUDFLARE_TURN_KEY_ID"].presence || Rails.application.credentials.dig(:cloudflare, :turn_key_id),
-      api_token: ENV["CLOUDFLARE_TURN_API_TOKEN"].presence || Rails.application.credentials.dig(:cloudflare, :turn_api_token),
-      ttl: ENV.fetch("TURN_CREDENTIAL_TTL_SECONDS", DEFAULT_TTL),
+      key_id: configured_key_id,
+      api_token: configured_api_token,
+      ttl: configured_ttl,
       http_builder: nil,
       logger: Rails.logger
     )
@@ -53,6 +53,18 @@ module VideoRooms
     end
 
     private
+
+    def configured_key_id
+      ENV["CLOUDFLARE_TURN_KEY_ID"].presence || Rails.application.credentials.dig(:cloudflare, :turn_key_id)
+    end
+
+    def configured_api_token
+      ENV["CLOUDFLARE_TURN_API_TOKEN"].presence || Rails.application.credentials.dig(:cloudflare, :turn_api_token)
+    end
+
+    def configured_ttl
+      ENV.fetch("TURN_CREDENTIAL_TTL_SECONDS", DEFAULT_TTL)
+    end
 
     def configured?
       @key_id.present? && @api_token.present?
