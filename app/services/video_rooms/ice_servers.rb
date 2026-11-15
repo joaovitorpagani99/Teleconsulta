@@ -3,8 +3,6 @@ require "net/http"
 require "uri"
 
 module VideoRooms
-  # Pede à Cloudflare credenciais TURN temporárias para a videochamada.
-  # Nunca falha: sem configuração ou com erro no provedor, devolve STUN público.
   class IceServers
     ENDPOINT = "https://rtc.live.cloudflare.com/v1/turn/keys".freeze
     DEFAULT_TTL = 2.hours.to_i
@@ -17,7 +15,6 @@ module VideoRooms
     ].freeze
 
     class ProviderError < StandardError; end
-
     private_constant :ENDPOINT, :DEFAULT_TTL, :MIN_TTL, :MAX_TTL, :MAX_SERVERS,
                      :FALLBACK_ICE_SERVERS, :ProviderError
 

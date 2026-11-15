@@ -1,8 +1,3 @@
-# Um servidor STUN/TURN que o navegador usa para abrir a videochamada.
-#
-# A resposta do provedor TURN é dado externo: `from_provider` só aceita
-# entradas com protocolo ICE e, quando é TURN, com usuário e senha.
-# Qualquer outra coisa vira nil e é descartada.
 class IceServer
   ALLOWED_URL_SCHEMES = %w[stun turn turns].freeze
   TURN_PREFIXES = %w[turn: turns:].freeze
@@ -41,7 +36,6 @@ class IceServer
     @username.present? && @credential.present?
   end
 
-  # Formato que o RTCPeerConnection do navegador espera.
   def to_h
     hash = { "urls" => @single_url ? @urls.first : @urls }
     return hash unless turn?
