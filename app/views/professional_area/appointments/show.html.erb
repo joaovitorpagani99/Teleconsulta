@@ -82,7 +82,7 @@
             <%= render Ui::ConfirmDialogComponent.new(
               trigger_label: "Cancelar consulta",
               title: "Cancelar esta consulta?",
-              message: "O horario sera liberado na agenda. Essa acao nao pode ser desfeita.",
+              message: t("appointments.cancel_dialog.message"),
               confirm_label: "Sim, cancelar",
               url: cancel_professional_appointment_path(@appointment)
             ) %>

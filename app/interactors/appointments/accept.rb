@@ -9,6 +9,7 @@ module Appointments
       context.fail!(error: "not_pending") unless appointment.status_pending_acceptance?
 
       appointment.update!(status: :scheduled)
+      AppointmentMailer.with(appointment:).accepted.deliver_later
     end
 
     private

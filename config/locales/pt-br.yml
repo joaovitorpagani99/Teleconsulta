@@ -25,6 +25,23 @@ pt-BR:
     google:
       sign_up: "Registre-se usando Google"
       sign_in: "Entrar com Google"
+  appointments:
+    cancel_dialog:
+      message: "O horário será liberado na agenda e a outra parte receberá um e-mail. Essa ação não pode ser desfeita."
+  appointment_mailer:
+    open: "Ver consulta"
+    requested:
+      subject: "Nova solicitação de consulta"
+      body: "%{patient} solicitou uma consulta para %{date}. Acesse a plataforma para aceitar ou recusar."
+    rescheduled:
+      subject: "Consulta reagendada"
+      body: "%{patient} pediu para reagendar a consulta para %{date}. A consulta aguarda sua confirmação."
+    accepted:
+      subject: "Sua consulta foi confirmada"
+      body: "%{professional} confirmou sua consulta de %{date}."
+    cancelled:
+      subject: "Consulta cancelada"
+      body: "A consulta de %{date} foi cancelada."
   contact:
     phone: "Número de telefone"
     phone_country_code: "Código do país"
@@ -120,4 +137,5 @@ pt-BR:
   time:
     formats:
       short: "%d/%m/%Y às %H:%M"
+      long: "%d de %B de %Y às %H:%M"
       slot: "%H:%M"

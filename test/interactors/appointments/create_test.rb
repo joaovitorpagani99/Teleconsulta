@@ -2,6 +2,8 @@ require "test_helper"
 
 module Appointments
   class CreateTest < ActiveSupport::TestCase
+    include ActionMailer::TestHelper
+
     test "creates appointment when slot is available" do
       professional = professionals(:juliana)
       selected_date, selected_time = next_available_slot_for(professional)
@@ -70,6 +72,20 @@ module Appointments
 
       assert result.failure?
       assert_equal "slot_unavailable", result.error
+    end
+
+    test "creating emails the professional" do
+      professional = professionals(:juliana)
+      selected_date, selected_time = next_available_slot_for(professional)
+
+      assert_enqueued_emails 1 do
+        Create.call(
+          patient: patients(:rafael),
+          professional: professional,
+          scheduled_at: Time.zone.parse("#{selected_date} #{selected_time}"),
+          session_mode: "video_call"
+        )
+      end
     end
 
     private

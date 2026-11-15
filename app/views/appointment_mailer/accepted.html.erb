@@ -1,0 +1,2 @@
+<p><%= t("appointment_mailer.accepted.body", professional: @appointment.professional.full_name, date: l(@appointment.scheduled_at, format: :long)) %></p>
+<p><%= link_to t("appointment_mailer.open"), patient_appointment_url(@appointment) %></p>

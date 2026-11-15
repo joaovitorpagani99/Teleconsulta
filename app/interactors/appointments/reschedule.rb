@@ -6,6 +6,7 @@ module Appointments
              ValidateScheduleRule,
              ValidateTimeOff,
              ValidateConflict,
-             PersistReschedule
+             PersistReschedule,
+             NotifyRescheduled
   end
 end
