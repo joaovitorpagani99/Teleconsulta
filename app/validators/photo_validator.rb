@@ -1,6 +1,6 @@
 class PhotoValidator < ActiveModel::EachValidator
   CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
-  MAX_SIZE = 2.megabytes
+  MAX_SIZE = 5.megabytes
   private_constant :CONTENT_TYPES, :MAX_SIZE
 
   def validate_each(record, attribute, value)

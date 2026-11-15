@@ -1,0 +1,136 @@
+require "application_system_test_case"
+
+class AppointmentsFlowTest < ApplicationSystemTestCase
+  test "paciente agenda e a profissional aceita a consulta" do
+    professional = professionals(:juliana)
+    date, time = free_slot_for(professional)
+
+    login_as users(:patient_user_two)
+    visit new_patient_professional_appointment_path(professional, date: date, time: time)
+    click_on "Proximo passo"
+
+    assert_text "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
+    appointment = patients(:rafael).appointments.find_by!(professional: professional)
+    assert appointment.status_pending_acceptance?
+
+    logout
+    login_as users(:professional_user)
+    visit professional_appointment_path(appointment)
+    click_on "Aceitar consulta"
+
+    assert_text "Consulta aceita com sucesso."
+    assert appointment.reload.status_scheduled?
+  end
+
+  test "dois pacientes no mesmo horario: o segundo recebe aviso de choque de horario" do
+    professional = professionals(:juliana)
+    date, time = free_slot_for(professional)
+
+    using_session(:rafael) do
+      login_as users(:patient_user_two)
+      visit new_patient_professional_appointment_path(professional, date: date, time: time)
+    end
+
+    using_session(:camila) do
+      login_as users(:patient_user)
+      visit new_patient_professional_appointment_path(professional, date: date, time: time)
+      click_on "Proximo passo"
+      assert_text "Solicitacao de consulta enviada."
+    end
+
+    using_session(:rafael) do
+      click_on "Proximo passo"
+
+      assert_text "Esse horario acabou de ser reservado. Escolha outro."
+      assert_not patients(:rafael).appointments.exists?(professional: professional)
+    end
+  end
+
+  test "paciente remarca a consulta para outro horario livre" do
+    appointment = appointments(:camila_juliana)
+    date, time = free_slot_for(appointment.professional, excluded_appointment: appointment)
+
+    login_as users(:patient_user)
+    visit patient_appointment_path(appointment)
+    click_on "Reagendar consulta"
+    visit new_patient_appointment_reschedule_path(appointment, date: date, time: time)
+    click_on "Salvar novo horario"
+
+    assert_text "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
+    assert_equal Time.zone.parse("#{date} #{time}").to_i, appointment.reload.scheduled_at.to_i
+    assert appointment.status_pending_acceptance?
+  end
+
+  test "paciente cancela a consulta pelo modal e nao pode mais remarcar" do
+    appointment = appointments(:camila_juliana)
+
+    login_as users(:patient_user)
+    visit patient_appointment_path(appointment)
+    click_on "Cancelar consulta"
+    within("dialog[open]") { click_on "Sim, cancelar" }
+
+    assert_text "Consulta cancelada com sucesso."
+    assert appointment.reload.status_cancelled?
+    assert_no_link "Reagendar consulta"
+  end
+
+  test "profissional cancela a consulta pelo modal" do
+    appointment = appointments(:camila_juliana)
+
+    login_as users(:professional_user)
+    visit professional_appointment_path(appointment)
+    click_on "Cancelar consulta"
+    within("dialog[open]") { click_on "Sim, cancelar" }
+
+    assert_text "Consulta cancelada com sucesso."
+    assert appointment.reload.status_cancelled?
+  end
+
+  test "paciente curte um psicologo e ve no painel" do
+    professional = professionals(:juliana)
+
+    login_as users(:patient_user)
+    visit patient_professional_path(professional)
+    click_on "Curtir"
+
+    assert_text "Psicólogo adicionado aos seus curtidos."
+    visit patient_root_path
+    assert_text "Meus psicólogos curtidos"
+    assert_text professional.full_name
+  end
+
+  test "profissional envia foto de perfil e foto invalida mostra aviso sem quebrar" do
+    login_as users(:professional_user)
+    visit edit_professional_profile_path
+    attach_file "user[professional_attributes][photo]", file_fixture("notes.txt")
+    click_on "Salvar Alteracoes"
+
+    assert_text "JPG, PNG ou WEBP"
+
+    attach_file "user[professional_attributes][photo]", file_fixture("avatar.png")
+    click_on "Salvar Alteracoes"
+
+    assert_text "Perfil atualizado com sucesso."
+    assert professionals(:juliana).reload.photo.attached?
+  end
+
+  test "links de privacidade e termos abrem as paginas publicas" do
+    visit root_path
+    click_on "Política de Privacidade"
+    assert_selector "h1", text: "Política de Privacidade"
+
+    click_on "Termos de Uso"
+    assert_selector "h1", text: "Termos de Uso"
+  end
+
+  private
+
+  def free_slot_for(professional, excluded_appointment: nil)
+    month = Date.current.beginning_of_month
+    schedule = professional.available_schedule_for_month(month, excluded_appointment: excluded_appointment)
+    schedule = professional.available_schedule_for_month(month.next_month, excluded_appointment: excluded_appointment) if schedule.empty?
+    date = schedule.keys.min
+    time = professional.available_times_for(date, excluded_appointment: excluded_appointment).values.flatten.first
+    [ date.to_s, time ]
+  end
+end

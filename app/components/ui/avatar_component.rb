@@ -14,6 +14,10 @@ class Ui::AvatarComponent < ViewComponent::Base
   private
 
   def source
-    @person.photo.attached? ? @person.photo.variant(:thumb) : PLACEHOLDER
+    saved_photo? ? @person.photo.variant(:thumb) : PLACEHOLDER
+  end
+
+  def saved_photo?
+    @person.photo.attached? && @person.photo.blob.persisted?
   end
 end

@@ -17,4 +17,13 @@ class Ui::AvatarComponentTest < ViewComponent::TestCase
     assert_not_includes rendered, "professional-avatar-placeholder"
     assert_includes rendered, "/rails/active_storage/"
   end
+
+  test "renders the placeholder while a rejected photo is not saved" do
+    professional = professionals(:juliana)
+    professional.assign_attributes(photo: Rack::Test::UploadedFile.new(file_fixture("notes.txt"), "text/plain"))
+
+    rendered = render_inline(Ui::AvatarComponent.new(person: professional)).to_html
+
+    assert_includes rendered, "professional-avatar-placeholder"
+  end
 end

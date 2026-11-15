@@ -13,7 +13,7 @@ pt-BR:
       too_long: "é muito longa (máximo: %{count} caracteres)"
       taken: "já está em uso"
       photo_content_type: "deve ser uma imagem JPG, PNG ou WEBP"
-      photo_too_large: "deve ter no máximo 2 MB"
+      photo_too_large: "deve ter no máximo 5 MB"
   support:
     array:
       words_connector: ", "
@@ -164,7 +164,7 @@ pt-BR:
   profiles:
     photo:
       label: "Foto de perfil:"
-      hint: "JPG, PNG ou WEBP com até 2 MB."
+      hint: "JPG, PNG ou WEBP com até 5 MB."
   ui:
     avatar:
       alt: "Foto de perfil de %{name}"

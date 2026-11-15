@@ -76,4 +76,19 @@ class PatientArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to patient_profile_path
     assert patients(:camila).reload.photo.attached?
   end
+
+  test "rejects a file that is not an image and shows the edit page again" do
+    sign_in users(:patient_user)
+
+    patch patient_profile_url, params: {
+      user: {
+        full_name: users(:patient_user).full_name,
+        patient_attributes: { id: patients(:camila).id, photo: fixture_file_upload("notes.txt", "text/plain") }
+      }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "body", /JPG, PNG ou WEBP/
+    assert_not patients(:camila).reload.photo.attached?
+  end
 end

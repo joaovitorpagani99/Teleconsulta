@@ -1,0 +1,106 @@
+# Roteiro de testes das funcionalidades
+
+Lista de tudo que o sistema faz, com o teste automático que cobre cada caso e
+o passo a passo para conferir na mão (por exemplo, antes da apresentação).
+
+Endereço de produção: https://soul-tele.duckdns.org
+
+## Como rodar os testes automáticos
+
+```bash
+bin/rails test              # models, controllers, policies, interactors, mailer
+bin/rails test:system       # navegador de verdade (Chrome headless)
+node --test test/javascript/*.mjs
+bin/rubocop
+```
+
+O teste de sistema da foto de perfil precisa da `libvips` instalada
+(`sudo apt install libvips42`); no CI e no servidor ela já existe.
+
+## 1. Cadastro e login
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Abrir "Cadastre-se" | Mostra a escolha Paciente / Psicólogo | `test/system/auth_flow_test.rb` — registration page starts with role selection cards |
+| Etapa 1 (nome, e-mail, senha) | Nome pedido uma única vez | `test/controllers/users/registrations_controller_test.rb` — profile name comes from the account step |
+| Etapa 2 do paciente | Data de nascimento, telefone com código do país, endereço e país | registrations_controller_test — patient wizard stores phone country code, address and country |
+| Etapa 2 do psicólogo | CRP, especialidades, telefone, endereço e país | registrations_controller_test — professional wizard flow |
+| Termos e privacidade | Caixa obrigatória no fim da etapa 2, com links que abrem em nova aba | registrations_controller_test — profile step asks to accept the terms; auth_flow_test — patient completes signup accepting the terms |
+| Botão "Voltar" | Etapa 2 → etapa 1 (nome e e-mail mantidos) → escolha de conta | auth_flow_test — back links walk the signup steps in reverse |
+| Trocar de Psicólogo para Paciente | Cadastro segue como paciente | registrations_controller_test — sign up uses the role from the url |
+| Erro no formulário | Caixa vermelha com o motivo | registrations_controller_test — account step shows the validation errors |
+| E-mail repetido | Recusa o cadastro | registrations_controller_test — account step rejects duplicate email |
+| Login | Entra e vai para o painel certo (paciente ou psicólogo) | auth_flow_test — login page uses a single access flow |
+| Esqueci a senha | Abre a tela de redefinição | auth_flow_test — forgot password link opens the reset page |
+| Login/cadastro com Google | Conta existente entra direto; nova vai para a etapa 2 | `test/controllers/users/omniauth_callbacks_controller_test.rb` |
+
+Conferir na mão: cadastrar um paciente e um psicólogo novos, testar o
+"Voltar" nas duas etapas e entrar com Google (a conta precisa estar em
+"Usuários de teste" enquanto o app do Google estiver em modo Teste).
+
+## 2. Permissões (Pundit)
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Paciente abre a área do psicólogo | Volta ao próprio painel com aviso | auth_flow_test — patient is blocked from professional area |
+| Psicólogo abre a área do paciente | Volta ao próprio painel com aviso | auth_flow_test — professional is blocked from patient area |
+| Abrir consulta de outra pessoa | Página não encontrada (404) | `test/controllers/*/appointments_controller_test.rb` |
+| Regras de cada ação | Quem pode ver, cancelar, aceitar, remarcar, curtir | `test/policies/*` |
+
+## 3. Busca, perfil do psicólogo e curtidas
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Curtir psicólogo | Botão vira "Curtido" e ele aparece em "Meus psicólogos curtidos" no painel | `test/system/appointments_flow_test.rb` — paciente curte um psicologo e ve no painel |
+| Descurtir | Sai da lista do painel | `test/controllers/patient_area/favorites_controller_test.rb` |
+
+## 4. Agendamento, choque de horário, aceite, remarcação e cancelamento
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Paciente agenda | Consulta fica "aguardando aceite" e aparece a mensagem de solicitação enviada | appointments_flow_test — paciente agenda e a profissional aceita a consulta |
+| Psicólogo aceita | Consulta passa a confirmada | mesmo teste acima |
+| Dois pacientes no mesmo horário | O segundo recebe "Esse horario acabou de ser reservado. Escolha outro." | appointments_flow_test — dois pacientes no mesmo horario |
+| Horário em dia sem atendimento ou em folga do psicólogo | Recusado | `test/interactors/appointments/create_test.rb` |
+| Remarcar | Novo horário salvo, volta a aguardar aceite | appointments_flow_test — paciente remarca a consulta |
+| Remarcar para horário ocupado | Recusado | `test/interactors/appointments/reschedule_test.rb` — does not reschedule to conflicting slot |
+| Cancelar (paciente) | Modal de confirmação; depois some o "Reagendar" | appointments_flow_test — paciente cancela a consulta pelo modal |
+| Cancelar (psicólogo) | Modal de confirmação e consulta cancelada | appointments_flow_test — profissional cancela a consulta pelo modal |
+| Consulta cancelada não remarca | Mensagem de aviso | `test/controllers/patient_area/reschedules_controller_test.rb` |
+
+Conferir na mão: com duas abas (paciente e psicólogo), agendar, aceitar,
+remarcar e cancelar a mesma consulta. Para o choque de horário, abrir o mesmo
+horário em dois pacientes e confirmar nos dois.
+
+## 5. Mensagens e vídeo
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Mensagem nova | Aparece na hora para quem está com a conversa aberta, sem apagar o rascunho | `test/system/messages_test.rb` |
+| Envio recusado | Mostra o motivo e mantém o rascunho | messages_test |
+| Videochamada | Paciente e psicólogo se veem e usam o chat da chamada | `test/system/video_room_test.rb` |
+| Entrar por outro aparelho | O anterior sai e a chamada continua no novo | video_room_test |
+| Sala fora do horário | Liberada pelo botão "Entrar agora para testar" | `test/controllers/*/video_rooms_controller_test.rb` |
+
+## 6. Perfil e foto
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Enviar foto JPG/PNG/WEBP até 5 MB | Foto aparece no perfil e nos cartões | appointments_flow_test — profissional envia foto de perfil |
+| Arquivo que não é imagem ou maior que 5 MB | Aviso na tela, sem erro | o mesmo teste; `test/validators/photo_validator_test.rb`; profiles_controller_test — rejects a file that is not an image |
+| Objetivos terapêuticos | Aparecem no painel e no perfil do paciente | `test/controllers/patient_area/dashboard_controller_test.rb` |
+
+## 7. E-mails
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Solicitação, remarcação, aceite e cancelamento | E-mail para a outra parte | `test/mailers/appointment_mailer_test.rb`, `test/interactors/appointments/*` |
+
+O envio só acontece com `SMTP_ADDRESS` configurado no `.env` do servidor.
+Sem isso o sistema funciona normalmente e nenhum e-mail sai.
+
+## 8. Páginas públicas
+
+| Caso | Resultado esperado | Teste automático |
+|---|---|---|
+| Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`) | Abrem sem login, a partir do rodapé e do cadastro | appointments_flow_test — links de privacidade e termos; `test/controllers/privacy_policies_controller_test.rb`, `terms_controller_test.rb` |

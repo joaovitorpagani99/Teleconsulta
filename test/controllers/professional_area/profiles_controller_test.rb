@@ -79,4 +79,19 @@ class ProfessionalArea::ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to professional_profile_path
     assert professionals(:juliana).reload.photo.attached?
   end
+
+  test "rejects a file that is not an image and shows the edit page again" do
+    sign_in users(:professional_user)
+
+    patch professional_profile_url, params: {
+      user: {
+        full_name: users(:professional_user).full_name,
+        professional_attributes: { id: professionals(:juliana).id, photo: fixture_file_upload("notes.txt", "text/plain") }
+      }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "body", /JPG, PNG ou WEBP/
+    assert_not professionals(:juliana).reload.photo.attached?
+  end
 end
