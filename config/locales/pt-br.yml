@@ -146,14 +146,19 @@ pt-BR:
       scheduled: "Agendada"
       cancelled: "Cancelada"
       pending_acceptance: "Aguardando confirmação"
+      completed: "Realizada"
+      expired: "Não confirmada"
     session_modes:
       video_call: "Ligação de vídeo"
       phone_call: "Ligação telefônica"
     video_room:
-      join: "Entrar no chat de vídeo"
-      test: "Entrar agora para testar"
-      live_hint: "A sala já está liberada para a consulta."
-      test_hint: "Você pode testar câmera, áudio e conexão antes do horário."
+      join: "Entrar na sala"
+      hint: "A sala fica disponível antes e durante o horário da consulta."
+    history:
+      title: "Consultas encerradas e canceladas"
+      description: "Consulte as sessões realizadas, canceladas ou encerradas sem confirmação."
+      empty: "Quando uma consulta terminar ou for cancelada, ela aparecerá aqui."
+      read_only: "Esta consulta foi encerrada ou cancelada e está disponível apenas para consulta."
     technical_issue:
       report: "Relatar problema técnico"
       message: "Estou com um problema técnico na sala de vídeo da consulta de %{scheduled_at}."
@@ -285,7 +290,6 @@ pt-BR:
       title: "Sala de vídeo"
       heading: "Consulta com %{name}"
       schedule: "%{date}, das %{starts_at} às %{ends_at}"
-      testing_notice: "Fora do horário da consulta: use para testar câmera, áudio e conexão."
       waiting_hint: "A chamada começa assim que a outra pessoa entrar na sala."
       waiting_status: "Aguardando a entrada do outro participante..."
       camera_off: "Câmera desligada"
@@ -377,6 +381,7 @@ pt-BR:
     authorization:
       denied: "Voce nao tem permissao para acessar esta pagina."
     appointments:
+      ended: "Esta consulta já foi encerrada e não pode ser alterada."
       requested: "Solicitacao de consulta enviada. Aguarde a confirmacao do profissional."
       reschedule_requested: "Solicitacao de reagendamento enviada. Aguarde a confirmacao do profissional."
       cannot_reschedule_cancelled: "Nao e possivel reagendar uma consulta cancelada."
@@ -385,7 +390,7 @@ pt-BR:
       cancelled: "Consulta cancelada com sucesso."
       cancel_failed: "Nao foi possivel cancelar a consulta."
     video_rooms:
-      not_open_yet: "A sala de video sera liberada perto do horario da consulta."
+      unavailable: "A sala não está disponível para consultas encerradas ou canceladas."
       video_only: "A consulta precisa ser por video para abrir a sala."
     profiles:
       updated: "Perfil atualizado com sucesso."

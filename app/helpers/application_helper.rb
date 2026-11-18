@@ -23,22 +23,6 @@ module ApplicationHelper
     t("appointments.session_modes.#{appointment.session_mode}")
   end
 
-  def appointment_video_room_label(appointment)
-    appointment.video_room_live_now? ? t("appointments.video_room.join") : t("appointments.video_room.test")
-  end
-
-  def appointment_video_room_params(appointment)
-    appointment.video_room_live_now? ? {} : { testing: true }
-  end
-
-  def appointment_video_room_hint(appointment)
-    if appointment.video_room_live_now?
-      t("appointments.video_room.live_hint")
-    else
-      t("appointments.video_room.test_hint")
-    end
-  end
-
   def greeting_for(time)
     return t("greetings.morning") if time.hour < 12
     return t("greetings.afternoon") if time.hour < 18

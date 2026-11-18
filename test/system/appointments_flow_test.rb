@@ -217,7 +217,7 @@ class AppointmentsFlowTest < ApplicationSystemTestCase
     appointment = appointments(:camila_juliana)
 
     login_as users(:patient_user)
-    visit patient_appointment_video_room_path(appointment, testing: true)
+    visit patient_appointment_video_room_path(appointment)
     click_on "Relatar problema técnico"
 
     assert_text "Aviso enviado pelo chat de mensagens."

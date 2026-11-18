@@ -9,10 +9,8 @@ class ProfessionalArea::VideoRoomsController < ProfessionalArea::BaseController
     end
 
     unless @appointment.video_room_accessible?
-      return redirect_to professional_appointment_path(@appointment), alert: t("flash.video_rooms.not_open_yet")
+      redirect_to professional_appointment_path(@appointment), alert: t("flash.video_rooms.unavailable")
     end
-
-    @testing_mode = ActiveModel::Type::Boolean.new.cast(params[:testing])
   end
 
   private

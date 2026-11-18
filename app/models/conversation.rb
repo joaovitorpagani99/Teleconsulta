@@ -91,7 +91,7 @@ class Conversation < ApplicationRecord
     Appointment.where(patient:, professional:)
                .active
                .session_mode_video_call
-               .where("ends_at >= ?", Time.current)
+               .where("ends_at > ?", Time.current)
                .ordered
                .first
   end

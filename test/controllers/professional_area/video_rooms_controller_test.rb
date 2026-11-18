@@ -1,10 +1,32 @@
 require "test_helper"
 
 class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
-  test "professional can open video room in testing mode" do
+  test "cannot enter a completed room even with the old testing parameter" do
+    sign_in users(:professional_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      get professional_appointment_video_room_url(appointment, testing: true)
+
+      assert_redirected_to professional_appointment_url(appointment)
+      assert_equal I18n.t("flash.video_rooms.unavailable"), flash[:alert]
+    end
+  end
+
+  test "cannot enter a cancelled room" do
+    sign_in users(:professional_user)
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled)
+
+    get professional_appointment_video_room_url(appointment)
+
+    assert_redirected_to professional_appointment_url(appointment)
+  end
+
+  test "professional can open video room before the scheduled time" do
     sign_in users(:professional_user)
 
-    get professional_appointment_video_room_url(appointments(:camila_juliana), testing: true)
+    get professional_appointment_video_room_url(appointments(:camila_juliana))
 
     assert_response :success
     assert_match "Consulta com", response.body
@@ -26,7 +48,7 @@ class ProfessionalArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTe
     appointment = appointments(:camila_juliana)
     appointment.update!(session_mode: :phone_call)
 
-    get professional_appointment_video_room_url(appointment, testing: true)
+    get professional_appointment_video_room_url(appointment)
 
     assert_redirected_to professional_appointment_url(appointment)
     assert_equal "A consulta precisa ser por video para abrir a sala.", flash[:alert]

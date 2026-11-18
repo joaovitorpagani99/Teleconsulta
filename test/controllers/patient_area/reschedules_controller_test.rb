@@ -1,6 +1,34 @@
 require "test_helper"
 
 class PatientArea::ReschedulesControllerTest < ActionDispatch::IntegrationTest
+  test "cannot open rescheduling for a completed appointment" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      get new_patient_appointment_reschedule_url(appointment)
+
+      assert_redirected_to patient_appointment_url(appointment)
+      assert_equal I18n.t("flash.appointments.ended"), flash[:alert]
+    end
+  end
+
+  test "cannot reschedule a completed appointment" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+    original_time = appointment.scheduled_at
+
+    travel_to(appointment.ends_at) do
+      post patient_appointment_reschedule_url(appointment), params: {
+        appointment: { scheduled_at: 7.days.from_now, session_mode: "video_call" }
+      }
+
+      assert_redirected_to patient_appointment_url(appointment)
+      assert_equal I18n.t("flash.appointments.ended"), flash[:alert]
+      assert_equal original_time, appointment.reload.scheduled_at
+    end
+  end
+
   test "requires login to reschedule" do
     get new_patient_appointment_reschedule_url(appointments(:camila_juliana))
 

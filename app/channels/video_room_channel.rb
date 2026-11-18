@@ -12,7 +12,7 @@ class VideoRoomChannel < ApplicationCable::Channel
     @appointment = Appointment.find_by(id: params[:appointment_id])
     @client_id = params[:client_id].to_s.first(128).presence || connection_identifier
 
-    return reject unless participant?
+    return reject unless participant? && @appointment.video_room_accessible?
 
     stream_for @appointment
     broadcast_presence("participant_joined")

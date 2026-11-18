@@ -1,14 +1,35 @@
 require "test_helper"
 
 class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
-  test "patient can open video room in testing mode" do
+  test "cannot enter a completed room even with the old testing parameter" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      get patient_appointment_video_room_url(appointment, testing: true)
+
+      assert_redirected_to patient_appointment_url(appointment)
+      assert_equal I18n.t("flash.video_rooms.unavailable"), flash[:alert]
+    end
+  end
+
+  test "cannot enter a cancelled room" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled)
+
+    get patient_appointment_video_room_url(appointment)
+
+    assert_redirected_to patient_appointment_url(appointment)
+  end
+
+  test "patient can open video room before the scheduled time" do
     sign_in users(:patient_user)
 
-    get patient_appointment_video_room_url(appointments(:camila_juliana), testing: true)
+    get patient_appointment_video_room_url(appointments(:camila_juliana))
 
     assert_response :success
     assert_match "Consulta com", response.body
-    assert_match "Fora do horário da consulta", response.body
     assert_match 'data-controller="video-room"', response.body
     assert_select "[data-video-room-ice-servers-url-value]", 1
     assert_select "[data-video-room-layer='background'].absolute.z-0", 1
@@ -56,7 +77,7 @@ class PatientArea::VideoRoomsControllerTest < ActionDispatch::IntegrationTest
   test "patient cannot open room for phone consultation" do
     sign_in users(:patient_user)
 
-    get patient_appointment_video_room_url(appointments(:camila_lucas), testing: true)
+    get patient_appointment_video_room_url(appointments(:camila_lucas))
 
     assert_redirected_to patient_appointment_url(appointments(:camila_lucas))
     assert_equal "A consulta precisa ser por video para abrir a sala.", flash[:alert]

@@ -41,6 +41,10 @@ class PatientArea::AppointmentsController < PatientArea::BaseController
   def cancel
     authorize @appointment
 
+    if @appointment.ended?
+      return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.ended")
+    end
+
     result = Appointments::Cancel.call(appointment: @appointment, actor: current_user)
 
     if result.success?

@@ -4,6 +4,10 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
   def new
     authorize @appointment, :reschedule?
 
+    if @appointment.ended?
+      return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.ended")
+    end
+
     if @appointment.status_cancelled?
       return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.cannot_reschedule_cancelled")
     end
@@ -19,6 +23,10 @@ class PatientArea::ReschedulesController < PatientArea::BaseController
 
   def create
     authorize @appointment, :reschedule?
+
+    if @appointment.ended?
+      return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.ended")
+    end
 
     if @appointment.status_cancelled?
       return redirect_to patient_appointment_path(@appointment), alert: t("flash.appointments.cannot_reschedule_cancelled")

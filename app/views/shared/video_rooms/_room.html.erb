@@ -11,12 +11,6 @@
     </div>
 
     <div class="flex flex-col items-start gap-3 md:items-end">
-      <% if testing_mode %>
-        <div class="rounded-[20px] border border-[#D8E5EF] bg-white px-5 py-4 text-sm text-slate-500 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-          <%= t("video_rooms.room.testing_notice") %>
-        </div>
-      <% end %>
-
       <div class="flex flex-wrap items-center gap-2">
         <div id="technical_issue">
           <%= render Ui::ButtonComponent.new(

@@ -13,6 +13,10 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
   def accept
     authorize @appointment
 
+    if @appointment.ended?
+      return redirect_to professional_appointment_path(@appointment), alert: t("flash.appointments.ended")
+    end
+
     result = Appointments::Accept.call(appointment: @appointment, actor: current_user)
 
     if result.success?
@@ -24,6 +28,10 @@ class ProfessionalArea::AppointmentsController < ProfessionalArea::BaseControlle
 
   def cancel
     authorize @appointment
+
+    if @appointment.ended?
+      return redirect_to professional_appointment_path(@appointment), alert: t("flash.appointments.ended")
+    end
 
     result = Appointments::Cancel.call(appointment: @appointment, actor: current_user)
 

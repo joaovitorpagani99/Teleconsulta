@@ -4,9 +4,9 @@
        if video_appointment.nil?
          nil
        elsif current_user.patient?
-         patient_appointment_video_room_path(video_appointment, appointment_video_room_params(video_appointment))
+         patient_appointment_video_room_path(video_appointment)
        else
-         professional_appointment_video_room_path(video_appointment, appointment_video_room_params(video_appointment))
+         professional_appointment_video_room_path(video_appointment)
        end %>
 
   <section class="flex h-full min-h-0 flex-col bg-white">

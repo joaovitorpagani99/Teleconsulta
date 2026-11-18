@@ -37,7 +37,7 @@ class Appointment < ApplicationRecord
   scope :active, -> { where(status: [ :scheduled, :pending_acceptance ]) }
   scope :upcoming, -> { where("scheduled_at >= ?", Time.current) }
   scope :ordered, -> { order(:scheduled_at) }
-  scope :completed, -> { scheduled.where("ends_at < ?", Time.current) }
+  scope :completed, -> { scheduled.where("ends_at <= ?", Time.current) }
   scope :overlapping, ->(starts_at, ends_at) { where("scheduled_at < ? AND ends_at > ?", ends_at, starts_at) }
 
   validates :scheduled_at, :ends_at, presence: true
@@ -52,14 +52,24 @@ class Appointment < ApplicationRecord
     session_modes.keys.map { |mode| [ I18n.t("appointments.session_modes.#{mode}"), mode ] }
   end
 
-  def video_room_live_now?(early_minutes: 10, late_minutes: 15)
-    return false unless session_mode_video_call? && !status_cancelled?
+  def ended?
+    ends_at.present? && ends_at <= Time.current
+  end
 
-    Time.current.between?(scheduled_at - early_minutes.minutes, ends_at + late_minutes.minutes)
+  def historical?
+    status_cancelled? || ended?
+  end
+
+  def display_status
+    return status unless ended?
+    return "completed" if status_scheduled?
+    return "expired" if status_pending_acceptance?
+
+    status
   end
 
   def video_room_accessible?
-    session_mode_video_call? && !status_cancelled?
+    session_mode_video_call? && !historical?
   end
 
   def video_room_participant?(user)

@@ -1,6 +1,50 @@
 require "test_helper"
 
 class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
+  test "completed appointment details have no room or modification actions" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      get patient_appointment_url(appointment)
+
+      assert_response :success
+      assert_match "Realizada", response.body
+      assert_select "a[href='#{patient_appointment_video_room_path(appointment)}']", count: 0
+      assert_select "form[action='#{cancel_patient_appointment_path(appointment)}']", count: 0
+    end
+  end
+
+  test "cannot cancel a completed appointment" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      patch cancel_patient_appointment_url(appointment)
+
+      assert_redirected_to patient_appointment_url(appointment)
+      assert_equal I18n.t("flash.appointments.ended"), flash[:alert]
+      assert appointment.reload.status_scheduled?
+    end
+  end
+
+  test "completed appointments appear in history and leave upcoming sessions" do
+    sign_in users(:patient_user)
+    appointment = appointments(:camila_juliana)
+
+    travel_to(appointment.ends_at) do
+      get patient_appointments_url(tab: :history)
+
+      assert_response :success
+      assert_select "a[href='#{patient_appointment_path(appointment)}']", text: "Ver detalhes"
+      assert_match "Realizada", response.body
+
+      get patient_appointments_url
+
+      assert_select "a[href='#{patient_appointment_path(appointment)}']", count: 0
+    end
+  end
+
   test "requires login for index" do
     get patient_appointments_url
 
@@ -95,7 +139,8 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match professionals(:juliana).full_name, response.body
     assert_match "Minhas consultas", response.body
     assert_match patient_appointment_path(appointments(:camila_juliana)), response.body
-    assert_match "Entrar agora para testar", response.body
+    assert_match "Entrar na sala", response.body
+    assert_no_match "Entrar agora para testar", response.body
   end
 
   test "shows patient recurring tab placeholder" do
@@ -117,7 +162,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     get patient_appointments_url(tab: :history)
 
     assert_response :success
-    assert_match "Consultas canceladas", response.body
+    assert_match "Consultas encerradas e canceladas", response.body
     assert_match appointment.professional.full_name, response.body
   end
 
@@ -131,7 +176,8 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     assert_match appointments(:camila_juliana).professional.full_name, response.body
     assert_match "Reagendar consulta", response.body
     assert_match "Cancelar consulta", response.body
-    assert_match "Entrar agora para testar", response.body
+    assert_match "Entrar na sala", response.body
+    assert_no_match "Entrar agora para testar", response.body
   end
 
   test "shows pending acceptance message on patient appointment details" do
@@ -166,7 +212,7 @@ class PatientArea::AppointmentsControllerTest < ActionDispatch::IntegrationTest
     get patient_appointments_url(tab: :history)
 
     assert_response :success
-    assert_match "Consultas canceladas", response.body
+    assert_match "Consultas encerradas e canceladas", response.body
     assert_match appointment.professional.full_name, response.body
     assert_match "Cancelada", response.body
   end

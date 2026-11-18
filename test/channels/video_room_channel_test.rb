@@ -9,6 +9,27 @@ class VideoRoomChannelTest < ActionCable::Channel::TestCase
     raise Minitest::Assertion, "#{label}: #{error.message}"
   end
 
+  test "rejects subscriptions after the appointment ends" do
+    appointment = appointments(:camila_juliana)
+    stub_connection current_user: users(:patient_user)
+
+    travel_to(appointment.ends_at) do
+      subscribe appointment_id: appointment.id
+
+      assert subscription.rejected?
+    end
+  end
+
+  test "rejects subscriptions for cancelled appointments" do
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled)
+    stub_connection current_user: users(:patient_user)
+
+    subscribe appointment_id: appointment.id
+
+    assert subscription.rejected?
+  end
+
   test "paciente entra na stream da consulta" do
     stub_connection current_user: users(:patient_user)
 

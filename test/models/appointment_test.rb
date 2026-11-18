@@ -112,19 +112,50 @@ class AppointmentTest < ActiveSupport::TestCase
     assert_includes appointment.errors[:ends_at], "deve ser maior que o horário inicial"
   end
 
-  test "video room is live close to scheduled time" do
+  test "confirmed appointment becomes completed at its scheduled end" do
     appointment = appointments(:camila_juliana)
 
-    travel_to(appointment.scheduled_at - 5.minutes) do
-      assert appointment.video_room_live_now?
+    travel_to(appointment.ends_at) do
+      assert appointment.ended?
+      assert appointment.historical?
+      assert_equal "completed", appointment.display_status
+      assert_includes Appointment.completed, appointment
+      assert_not appointment.video_room_accessible?
     end
   end
 
-  test "video room is not live outside allowed window" do
+  test "ongoing appointment stays scheduled until its end" do
     appointment = appointments(:camila_juliana)
 
-    travel_to(appointment.scheduled_at - 20.minutes) do
-      assert_not appointment.video_room_live_now?
+    travel_to(appointment.ends_at - 1.second) do
+      assert_not appointment.historical?
+      assert_equal "scheduled", appointment.display_status
+      assert_not_includes Appointment.completed, appointment
+      assert appointment.video_room_accessible?
+    end
+  end
+
+  test "cancelled appointment never becomes completed" do
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :cancelled)
+
+    travel_to(appointment.ends_at) do
+      assert appointment.historical?
+      assert_equal "cancelled", appointment.display_status
+      assert_not_includes Appointment.completed, appointment
+      assert_not appointment.video_room_accessible?
+    end
+  end
+
+  test "unconfirmed appointment expires without counting as completed" do
+    appointment = appointments(:camila_juliana)
+    appointment.update!(status: :pending_acceptance)
+
+    travel_to(appointment.ends_at) do
+      assert appointment.historical?
+      assert_equal "expired", appointment.display_status
+      assert_not_includes Appointment.completed, appointment
+      assert_not appointment.video_room_accessible?
     end
   end
 

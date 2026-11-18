@@ -7,8 +7,8 @@
   <% end %>
 
   <div class="flex flex-wrap items-center gap-2">
-    <span class="<%= [ "inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(appointment.status) ].join(" ") %>">
-      <%= appointment_status_label(appointment.status) %>
+    <span class="<%= [ "inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(appointment.display_status) ].join(" ") %>">
+      <%= appointment_status_label(appointment.display_status) %>
     </span>
     <%= yield %>
   </div>

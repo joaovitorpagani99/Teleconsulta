@@ -18,8 +18,8 @@
             <h1 class="mt-2 font-[Poppins] text-[34px] font-bold leading-tight text-[#16364A]"><%= @appointment.patient.user.full_name %></h1>
           </div>
 
-          <span class="<%= [ "inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(@appointment.status) ].join(" ") %>">
-            <%= appointment_status_label(@appointment.status) %>
+          <span class="<%= [ "inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1", appointment_status_classes(@appointment.display_status) ].join(" ") %>">
+            <%= appointment_status_label(@appointment.display_status) %>
           </span>
         </div>
 
@@ -38,7 +38,7 @@
           </div>
           <div class="rounded-[22px] border border-[#E7EEF8] bg-[#F8FBFF] p-5">
             <p class="text-xs font-medium uppercase tracking-[0.08em] text-slate-400">Status</p>
-            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]"><%= appointment_status_label(@appointment.status) %></p>
+            <p class="mt-2 font-[Poppins] text-[24px] font-semibold text-[#16364A]"><%= appointment_status_label(@appointment.display_status) %></p>
           </div>
         </div>
       </div>
@@ -50,25 +50,25 @@
         </p>
 
         <div class="mt-8 space-y-3">
-          <% if @appointment.session_mode_video_call? && !@appointment.status_cancelled? %>
+          <% if @appointment.video_room_accessible? %>
             <div class="rounded-[20px] border border-[#D8E5EF] bg-white p-4">
               <p class="font-[Poppins] text-base font-semibold text-[#16364A]">Sala de video</p>
               <p class="mt-2 font-[Inter] text-sm leading-6 text-slate-500">
-                <%= appointment_video_room_hint(@appointment) %>
+                <%= t("appointments.video_room.hint") %>
               </p>
 
               <%= render Ui::ButtonComponent.new(
-                label: appointment_video_room_label(@appointment),
+                label: t("appointments.video_room.join"),
                 variant: :secondary,
                 size: :lg,
                 pill: true,
-                href: professional_appointment_video_room_path(@appointment, appointment_video_room_params(@appointment)),
+                href: professional_appointment_video_room_path(@appointment),
                 class: "mt-4 w-full justify-center"
               ) %>
             </div>
           <% end %>
 
-          <% if @appointment.status_pending_acceptance? %>
+          <% if @appointment.status_pending_acceptance? && !@appointment.ended? %>
             <%= render Ui::ButtonComponent.new(
               label: "Aceitar consulta",
               variant: :success,
@@ -79,7 +79,7 @@
             ) %>
           <% end %>
 
-          <% unless @appointment.status_cancelled? %>
+          <% unless @appointment.historical? %>
             <%= render Ui::ConfirmDialogComponent.new(
               trigger_label: t("appointments.cancel_dialog.trigger"),
               title: t("appointments.cancel_dialog.title"),
@@ -89,7 +89,7 @@
             ) %>
           <% else %>
             <div class="rounded-[20px] border border-slate-200 bg-white p-4 text-sm text-slate-600">
-              Esta consulta já foi cancelada.
+              <%= t("appointments.history.read_only") %>
             </div>
           <% end %>
         </div>
